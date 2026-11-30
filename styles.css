@@ -5449,7 +5449,7 @@ body > footer {
 }
 
 /* MODALE MENTIONS LEGALES : <dialog> natif, fermé au clic extérieur ou sur
-   « Fermer ». Le fond est le noir des panneaux du site, la seule couleur
+   « Fermer ». L'ouverture est un volet qui part du centre (voir plus bas). Le fond est le noir des panneaux du site, la seule couleur
    est l'accent du pied de page. */
 .mentions {
     position: fixed;
@@ -5470,22 +5470,26 @@ body > footer {
     backdrop-filter: blur(5px);
     -webkit-backdrop-filter: blur(5px);
 }
-/* ouverture de fenêtre : le panneau se déploie depuis son centre, le voile
-   s'assombrit en même temps ; l'animation repart à chaque réouverture
+/* ouverture de volet : la case garde sa taille finale, c'est une fente
+   centrale qui s'élargit jusqu'aux deux bords et découvre le contenu. Le
+   voile s'assombrit en même temps ; l'animation repart à chaque réouverture
    puisque [open] disparaît à la fermeture */
 .mentions[open] .mentions-boite {
-    animation: mentionsOuverture 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: mentionsOuverture 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 .mentions[open]::backdrop {
     animation: mentionsVoile 0.24s ease both;
 }
 @keyframes mentionsOuverture {
-    from { opacity: 0; transform: translateY(14px) scale(0.94); }
-    to { opacity: 1; transform: none; }
+    from { clip-path: inset(0 50% 0 50%); }
+    to { clip-path: inset(0 0 0 0); }
 }
 @keyframes mentionsVoile {
     from { opacity: 0; }
     to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .mentions[open] .mentions-boite { animation: none; }
 }
 .mentions-boite {
     max-height: 86vh;
