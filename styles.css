@@ -5256,6 +5256,9 @@ body > footer {
     --pied-doux: rgba(255, 255, 255, 0.68);
     --pied-trait: rgba(255, 255, 255, 0.24);
     --pied-accent: var(--color-neon-pink);
+    /* voile bleu semi-opaque : les pois du fond restent perceptibles, mais
+       le texte du colophon se lit sans eux */
+    --pied-fond: rgba(18, 50, 180, 0.86);
 }
 /* la page photo a son propre noir, un peu plus clair que celui du site */
 .pied-fusion { --pied-fond: #0d0d0f; }
