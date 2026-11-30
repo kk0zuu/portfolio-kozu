@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Bebas+Neue&family=Bungee&family=Cinzel:wght@900&family=Playfair+Display:ital,wght@1,900&family=Schoolbell&family=Space+Grotesk:wght@400;700&family=Special+Elite&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=18">
+    <link rel="stylesheet" href="styles.css?v=19">
     <style>
     /* la barre reste invisible tant que son animation d'apparition n'est pas prête :
        plus d'éclair de la barre à sa place définitive au chargement */
@@ -94,6 +94,8 @@
     </script>
 </head>
 <body>
+    <a class="lien-evitement" href="#contenu">Aller au contenu</a>
+
     <!-- Voile de retour au choix des domaines : ce vert pâle tient l'écran
          pendant le chargement, puis s'efface sur les bulles qui gonflent -->
     <div class="sas-domaines-voile" id="sasDomaines" aria-hidden="true"></div>
@@ -130,6 +132,10 @@
             </g>
         </svg>
     </div>
+
+    <!-- Tout le contenu de la page, du hero au choix des domaines : c'est la
+         cible du lien d'évitement. Les sas et le pied de page restent dehors. -->
+    <main id="contenu" tabindex="-1">
 
     <!-- Section Accueil / Hero -->
     <section class="hero-section">
@@ -178,7 +184,7 @@
                              <span class="logiciel-nom">Blender</span>
                          </a>
                          <a class="logiciel" draggable="false" href="https://fr.wikipedia.org/wiki/SolidWorks" target="_blank" rel="noopener noreferrer" title="SolidWorks — Wikipédia (nouvel onglet)">
-                             <img src="images/accueil/logo%20solidworks.png" alt="SolidWorks" draggable="false">
+                             <img src="images/accueil/logo%20solidworks.webp" alt="SolidWorks" draggable="false">
                              <span class="logiciel-nom">SolidWorks</span>
                          </a>
                          <a class="logiciel" draggable="false" href="https://fr.wikipedia.org/wiki/Adobe_Photoshop" target="_blank" rel="noopener noreferrer" title="Photoshop — Wikipédia (nouvel onglet)">
@@ -206,7 +212,7 @@
                              <span class="logiciel-nom">Lightroom</span>
                          </a>
                          <a class="logiciel" draggable="false" href="https://fr.wikipedia.org/wiki/Affinity_(logiciel)" target="_blank" rel="noopener noreferrer" title="Affinity — Wikipédia (nouvel onglet)">
-                             <img src="images/accueil/Affinity-Symbol.png" alt="Affinity" draggable="false">
+                             <img src="images/accueil/Affinity-Symbol.webp" alt="Affinity" draggable="false">
                              <span class="logiciel-nom">Affinity</span>
                          </a>
                          <a class="logiciel" draggable="false" href="https://fr.wikipedia.org/wiki/DaVinci_Resolve" target="_blank" rel="noopener noreferrer" title="DaVinci Resolve — Wikipédia (nouvel onglet)">
@@ -214,7 +220,7 @@
                              <span class="logiciel-nom">DaVinci Resolve</span>
                          </a>
                          <a class="logiciel" draggable="false" href="https://fr.wikipedia.org/wiki/Wondershare_Filmora" target="_blank" rel="noopener noreferrer" title="Filmora — Wikipédia (nouvel onglet)">
-                             <img src="images/accueil/filmora_logo.png" alt="Filmora" draggable="false">
+                             <img src="images/accueil/filmora_logo.webp" alt="Filmora" draggable="false">
                              <span class="logiciel-nom">Filmora</span>
                          </a>
                          <a class="logiciel" draggable="false" href="https://fr.wikipedia.org/wiki/Darktable" target="_blank" rel="noopener noreferrer" title="Darktable — Wikipédia (nouvel onglet)">
@@ -222,7 +228,7 @@
                              <span class="logiciel-nom">Darktable</span>
                          </a>
                          <a class="logiciel" draggable="false" href="https://fr.wikipedia.org/wiki/Krita" target="_blank" rel="noopener noreferrer" title="Krita — Wikipédia (nouvel onglet)">
-                             <img src="images/accueil/Krita-logo-150x150.png" alt="Krita" draggable="false">
+                             <img src="images/accueil/Krita-logo-150x150.webp" alt="Krita" draggable="false">
                              <span class="logiciel-nom">Krita</span>
                          </a>
                          <a class="logiciel" draggable="false" href="https://fr.wikipedia.org/wiki/Canva" target="_blank" rel="noopener noreferrer" title="Canva — Wikipédia (nouvel onglet)">
@@ -247,7 +253,7 @@
 
              <div class="intro-image-container">
                  <div class="intro-image-placeholder drop-zone clip-hex" data-id="img-profile">
-                     <img src="images/accueil/05_183fc2ef0c4709a81b47ec1e20999c5c.png" alt="Ian Profil">
+                     <img src="images/accueil/05_183fc2ef0c4709a81b47ec1e20999c5c.webp" alt="Ian Profil">
                  </div>
              </div>
 
@@ -270,21 +276,21 @@
             <!-- Les 3 bulles superposées au centre au repos, dispersées en spirale au scroll -->
             <a href="numerique.html" class="bubble-card bubble-num hover-target">
                 <div class="bubble-image-wrapper">
-                    <img src="images/accueil/02_af72ee5478ca9db6199c640db507af59.png" alt="Numérique">
+                    <img src="images/accueil/02_af72ee5478ca9db6199c640db507af59.webp" alt="Numérique">
                 </div>
                 <span class="handwritten-label">numérique</span>
             </a>
 
             <a href="photographie.html" class="bubble-card bubble-photo hover-target">
                 <div class="bubble-image-wrapper">
-                    <img src="images/accueil/03_9b36c6f0a79addda2cf8e05171d85a90.png" alt="Photographie">
+                    <img src="images/accueil/03_9b36c6f0a79addda2cf8e05171d85a90.webp" alt="Photographie">
                 </div>
                 <span class="handwritten-label">photographie</span>
             </a>
 
             <a href="plastique.html" class="bubble-card bubble-plastique hover-target">
                 <div class="bubble-image-wrapper">
-                    <img src="images/accueil/04_522930a20c07431fd085187381ddb4b6.png" alt="Scéno Plastique">
+                    <img src="images/accueil/04_522930a20c07431fd085187381ddb4b6.webp" alt="Scéno Plastique">
                 </div>
                 <span class="handwritten-label">projet plastique</span>
             </a>
@@ -292,6 +298,8 @@
 
         <p class="domain-note">Chaque domaine a été pensé comme un monde à part : découvrez chacun de ces mondes dans des visuels qui leur sont propres.</p>
     </section>
+
+    </main>
 
     <!-- Pied de page : signature, domaines, contact -->
     <footer class="pied-site" role="contentinfo">

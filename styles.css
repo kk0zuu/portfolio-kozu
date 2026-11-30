@@ -34,7 +34,7 @@
     position: fixed;
     inset: 0;
     z-index: -1;
-    background-image: url('images/accueil/fond accueil.jpg');
+    background-image: url('images/accueil/fond accueil.webp');
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
@@ -2646,11 +2646,11 @@ body.photo-choice .subnav-btn.active {
 
 /* Gradients and color themes */
 .photo-split-side.side-pro .photo-split-bg {
-    background-image: url('images/photographie/pro/10_52846f04b6567ee9301c27025dc6afe6.jpg');
+    background-image: url('images/photographie/pro/10_52846f04b6567ee9301c27025dc6afe6.webp');
 }
 
 .photo-split-side.side-exp .photo-split-bg {
-    background-image: url('images/photographie/expressive/08_46f920ee78c7a5399f47f6cbb604d31e.jpg');
+    background-image: url('images/photographie/expressive/08_46f920ee78c7a5399f47f6cbb604d31e.webp');
 }
 
 .photo-split-side.side-pro::before {
@@ -5981,4 +5981,49 @@ body.contact-page .flow-pre-badge {
     :is([href], button, .bubble-img-card) {
         cursor: none;
     }
+}
+
+/* ==================================================== */
+/* LIEN D'ÉVITEMENT                                     */
+/* Premier élément focusable de chaque page : il amène  */
+/* au <main> d'un coup de Tab, sans traverser la barre. */
+/* Hors écran tant qu'il n'a pas le focus, il reprend   */
+/* la forme commune (rectangle à coins arrondis).       */
+/* ==================================================== */
+
+.lien-evitement {
+    position: fixed;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 5000;
+    padding: 0.7rem 1.15rem;
+    border-radius: var(--forme-bouton);
+    background: #0B0B0C;
+    color: #ffffff;
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-decoration: none;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+    transform: translateY(calc(-100% - 1.5rem));
+    transition: transform 0.18s ease;
+}
+
+.lien-evitement:focus,
+.lien-evitement:focus-visible {
+    transform: translateY(0);
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lien-evitement { transition: none; }
+}
+
+/* la cible du lien reçoit le focus sans dessiner de cadre :
+   elle n'est pas un contrôle, seulement le début du contenu */
+#contenu:focus,
+#pmRail:focus {
+    outline: none;
 }

@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Bebas+Neue&family=Bungee&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=18">
+<link rel="stylesheet" href="styles.css?v=19">
 <style>
 body.pm-page{background:var(--color-bg-end);color:#0B0B0C;overflow:hidden;height:100vh;}
 
@@ -377,6 +377,7 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
 </style>
 </head>
 <body class="pm-page sans-lightbox">
+<a class="lien-evitement" href="#pmRail">Aller au contenu</a>
 <nav class="top-bar">
     <div class="logo"><a href="index.html">Ian Bossut‑Gandou</a></div>
     <div class="nav-links">
@@ -402,7 +403,7 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
     <p class="pm-sous">Quatre familles de travail, quatre boosters. Choisis une famille, ouvre le paquet à la main, puis retourne les cartes des projets.</p>
 </header>
 
-<main class="pm-rail" id="pmRail">
+<main class="pm-rail" id="pmRail" tabindex="-1">
     <div class="pm-halo"></div>
     <div class="pm-piste" id="pmPiste"></div>
     <div class="pm-commandes">
@@ -506,8 +507,8 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
                     appels: { 0: [51, 24, 5.4] },
                     court: "Statue hybride de 2 mètres, armature d'acier soudé et cœur de résine rétroéclairé.",
                     texte: "Pièce maîtresse de la scénographie présentée aux portes ouvertes des ateliers d'artistes de Romainville. Une créature exogène et composite, tirée de l'univers de « Xenogenesis » d'Octavia E. Butler : fusion entre biologie extraterrestre et carcasse industrielle. L'armature est en acier soudé, le modelage organique, et le cœur s'éclaire grâce à un luminaire relié de la tête au torse, dans une coque de résine recouverte de papier de soie. Métal, caoutchouc, polystyrène, bois, mousse et tissu de récupération composent l'ensemble.",
-                    img: IMG + '02_28d06172a4c479a682aa43bec4ef60c7.png',
-                    gal: ['03_20669edbc4ac873f2adcf09c9959a374.png', '04_fffd9b57d692bd8f4db605b7572ac6d5.png', '09_59c03689fef58f2149bb31096f953455.png', '10_e9ba94837ee049afbf351c8d145f5a2e.jpg', '11_2aceb0e1a45ceb0b51fa3bf7ad421477.jpg'],
+                    img: IMG + '02_28d06172a4c479a682aa43bec4ef60c7.webp',
+                    gal: ['03_20669edbc4ac873f2adcf09c9959a374.webp', '04_fffd9b57d692bd8f4db605b7572ac6d5.webp', '09_59c03689fef58f2149bb31096f953455.webp', '10_e9ba94837ee049afbf351c8d145f5a2e.webp', '11_2aceb0e1a45ceb0b51fa3bf7ad421477.webp'],
                     notes: [{ t: 'Le cœur s’éclaire de la tête au torse', c: 'magenta' }, { t: '2 m · soudure & moulage', c: '' }]
                 },
                 {
@@ -522,8 +523,8 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
                     leg: ['Vue de face', 'Gant porté'],
                     court: "Griffe articulée entièrement façonnée en papier, hommage au film de Cocteau.",
                     texte: "Mitaine et griffe articulée réalisées pour « Le Manège de Peau d'Âne », entièrement façonnées en différents types de papier transformé : gaufrage, pliage, superposition. Le travail combine la finesse du textile et l'aspect organique écailleux d'une créature fantastique, en hommage au gant de la Bête dans l'adaptation cinématographique de 1946 de Jean Cocteau.",
-                    img: IMG + '34_45635c69d25f869be00c89f816eec382.png',
-                    gal: ['36_6ad399318e058490ba90f626d033ab53.png', '38_11e277786db0763578f93714d72eab01.png'],
+                    img: IMG + '34_45635c69d25f869be00c89f816eec382.webp',
+                    gal: ['36_6ad399318e058490ba90f626d033ab53.webp', '38_11e277786db0763578f93714d72eab01.webp'],
                     notes: [{ t: 'Gaufrage, pliage, superposition', c: 'verte' }]
                 }
             ]
@@ -545,8 +546,8 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
                     appels: { 0: [46, 24, 3.4] },
                     court: "Main imprimée en 3D, paume thermoformable et phalanges articulées.",
                     texte: "Prothèse de poignet et de main fonctionnelle inspirée du concept UNYQ QuickFit, conçue sous SolidWorks et Blender pour lier esthétique avant-gardiste, légèreté et faisabilité mécanique. La paume, originellement droite, est ajourée afin de pouvoir être courbée en la plongeant dans l'eau chaude. Phalanges articulées, prototype complet avec poignet et pouce, testé porté. L'objectif : rendre les prothèses accessibles.",
-                    img: IMG + '17_f79010cf20759aa212ec61164427b56e.png',
-                    gal: ['19_bcdebaa647b163b29e2fba618e07a3c2.png', '20_d096b91978ad2b2601f40c4772757edf.png', '21_b262f60691af01dd3a19e8a94a89713a.png'],
+                    img: IMG + '17_f79010cf20759aa212ec61164427b56e.webp',
+                    gal: ['19_bcdebaa647b163b29e2fba618e07a3c2.webp', '20_d096b91978ad2b2601f40c4772757edf.webp', '21_b262f60691af01dd3a19e8a94a89713a.webp'],
                     notes: [{ t: 'Paume thermoformable dans l’eau chaude', c: '' }, { t: 'Rendre accessible les prothèses', c: 'verte' }]
                 },
                 {
@@ -562,8 +563,8 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
                     appels: { 0: [22, 28, 3.2] },
                     court: "Plastron de samouraï et broche Lys du Japon tressés en pâtes alimentaires.",
                     texte: "Un matériau culinaire du quotidien élevé au rang de costume d'apparat. Le plastron s'inspire des armures de samouraï : motifs modulaires tressés, consolidation et laquage pour un rendu sculptural. L'ensemble est complété par une broche minutieuse représentant un Lys du Japon, entièrement en pâtes, colle et fil de nylon.",
-                    img: IMG + '47_815784672e31edfd8bc3b0766e52e434.jpg',
-                    gal: ['49_3686ebd67c3bfaa2678d54254237c479.jpg', '51_941fd54f69cd78fd9507685657de37f6.png'],
+                    img: IMG + '47_815784672e31edfd8bc3b0766e52e434.webp',
+                    gal: ['49_3686ebd67c3bfaa2678d54254237c479.webp', '51_941fd54f69cd78fd9507685657de37f6.webp'],
                     notes: [{ t: 'Pâtes, colle & fil de nylon', c: 'magenta' }]
                 }
             ]
@@ -580,8 +581,8 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
                     tags: ['Sérigraphie', 'Sashiko', 'Feutrage', 'Flocage', 'Tataki-zomé', 'Cyanotype', 'Vitrail'],
                     court: "Sérigraphie, broderie Sashiko, feutrage, Tataki-zomé et cyanotype sur verre.",
                     texte: "Exploration de procédés anciens et de techniques d'impression artisanales : sérigraphie manuelle, broderie japonaise Sashiko, feutrage de laine, flocage, empreintes botaniques Tataki-zomé, vitrail et tirages photographiques au cyanotype sur verre. Une recherche constante sur la matière et le dialogue entre les supports.",
-                    img: IMG + '69_94ab5347ad06838f357973ef666a4530.jpg',
-                    gal: ['70_2137c299188046eafd1bf63be0222832.png', '72_ace719fcc25037b6e21eb1a1779227bf.png', '73_32d69283160c23bb78a1b9b85d1d0e4f.png', '74_5b35156c92645623b0e7ebab2dfb912e.png', '75_cee81defe328870e7545fedddcbcf009.png'],
+                    img: IMG + '69_94ab5347ad06838f357973ef666a4530.webp',
+                    gal: ['70_2137c299188046eafd1bf63be0222832.webp', '72_ace719fcc25037b6e21eb1a1779227bf.webp', '73_32d69283160c23bb78a1b9b85d1d0e4f.webp', '74_5b35156c92645623b0e7ebab2dfb912e.webp', '75_cee81defe328870e7545fedddcbcf009.webp'],
                     notes: [{ t: 'Cyanotype sur verre & Sashiko', c: 'magenta' }, { t: 'Vitrail & empreintes frappées', c: '' }]
                 }
             ]
@@ -597,8 +598,8 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
                     tags: ['Feutre', 'Stylo', 'Pointillisme', 'Hachures', 'Aquarelle', 'Lavis', 'Croquis sur le vif'],
                     court: "Croquis sur le vif, hachures, pointillisme, caricatures et lavis.",
                     texte: "Du trait vif au feutre noir à la minutie du pointillisme, chaque technique explore une facette du rendu graphique et de la spontanéité. Études anatomiques, volumes sculptés par hachures, caricatures et carnets de croquis sur le vif, jusqu'aux lavis d'aquarelle.",
-                    img: IMG + '58_f52fcdedd21de6617f60d74b047382e8.jpg',
-                    gal: ['56_b78a87349c4c6bc1afecc823932f47de.jpg', '57_734d16edbc01e0b59a6b91f810d408fa.png', '60_dbeedfd80e1717044178bceb12649842.jpg', '61_3bd850bc428f42d2b590fe7792c54ccc.png', '62_20e020d9f7a22505387a9b04b5383f2d.png'],
+                    img: IMG + '58_f52fcdedd21de6617f60d74b047382e8.webp',
+                    gal: ['56_b78a87349c4c6bc1afecc823932f47de.webp', '57_734d16edbc01e0b59a6b91f810d408fa.webp', '60_dbeedfd80e1717044178bceb12649842.webp', '61_3bd850bc428f42d2b590fe7792c54ccc.webp', '62_20e020d9f7a22505387a9b04b5383f2d.webp'],
                     notes: [{ t: 'Croquis sur le vif & pointillisme', c: 'verte' }]
                 }
             ]

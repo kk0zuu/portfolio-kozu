@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Nabla:EDPT@0..200&EHLT@0..2&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=18" />
+<link rel="stylesheet" href="styles.css?v=19" />
 <link rel="stylesheet" href="jeux.css" />
 <style>
 :root{
@@ -106,6 +106,8 @@ h1 em .mot-cache{font-palette:--num-titre;color:var(--blanc)}
 #capNom{font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:#dcdcdc}
 #capMeta{font-size:.6rem;letter-spacing:.13em;text-transform:uppercase;color:#666;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cap .droit{font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:#c9c9c9;white-space:nowrap}
+/* annonce vocale de l'aperçu : visible seulement des lecteurs d'écran */
+.num-live{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
 
 /* ---------- rayon ---------- */
 .rayon{
@@ -816,6 +818,7 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
 </style>
 </head>
 <body class="sans-lightbox">
+    <a class="lien-evitement" href="#contenu">Aller au contenu</a>
     <script>
     (function () {
       var vert = document.createElement('div');
@@ -863,7 +866,7 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
     </div>
 
     <div class="wrap">
-      <main class="split">
+      <main class="split" id="contenu" tabindex="-1">
         <div class="list">
           <h1>
             <span class="mot"><span>Le</span><span class="mot-cache" aria-hidden="true">Le</span></span>
@@ -880,6 +883,7 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
         <aside class="preview">
           <div class="frame">
             <img id="apercu" alt="" />
+            <p class="num-live" id="apercuLive" aria-live="polite"></p>
             <div class="vide" id="vide"><strong id="videNom"></strong><span>visuels à venir</span></div>
             <span class="ghost" id="ghost">01</span>
           </div>
@@ -1018,29 +1022,29 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
           id:'chris-soleil', nom:'Chris & Soleil', discipline:'Série animée · 2D/3D hybride', annee:'En cours', layout:'chris',
           texte:"Drame psychologique et horreur poétique : après une rupture brutale, un lycéen hanté par ses traumatismes sombre dans une psychose hallucinatoire. Développement d’une série animée hybride 2D/3D : écriture, recherches graphiques et character design.",
           media:[
-            { t:'image', src:'images/numerique/chris-soleil/concept_chris_etoile.jpg', alt:'Chris de profil, dessiné au trait sur fond noir, face à une grande étoile jaune' },
-            { t:'image', src:'images/numerique/chris-soleil/planche_chris_5vues.jpg', alt:'Planche de rotation de Chris : cinq vues à l’échelle, face, trois quarts, profil et dos' },
-            { t:'image', src:'images/numerique/chris-soleil/recherche_chris_teinte_1-2.jpg', alt:'Recherche de carnation — Chris, peau violette, rapport 1:2' },
-            { t:'image', src:'images/numerique/chris-soleil/recherche_chris_teinte_1-3.jpg', alt:'Recherche de carnation — Chris, cheveux teints en violet, rapport 1:3' },
-            { t:'image', src:'images/numerique/chris-soleil/recherche_chris_teinte_1-6.jpg', alt:'Recherche de carnation — Chris, peau violette et hoodie lavande, rapport 1:6' },
-            { t:'image', src:'images/numerique/chris-soleil/recherche_chris_teinte_0-6.jpg', alt:'Recherche de carnation — Chris, carnation naturelle, rapport 0:6' },
-            { t:'image', src:'images/numerique/chris-soleil/recherche_soleil_crayon.png', alt:'Soleil — recherche au crayon et surligneur jaune, mains levées' },
-            { t:'image', src:'images/numerique/chris-soleil/concept_soleil_forme.jpg', alt:'Soleil — forme pleine, être de lumière translucide' },
-            { t:'image', src:'images/numerique/chris-soleil/concept_entite_visage.jpg', alt:'Le visage solaire — gros plan sur fond noir' },
-            { t:'image', src:'images/numerique/chris-soleil/concept_entite_corps.png', alt:'Entité — corps entier jaune accompagné d’une bulle de dialogue' }
+            { t:'image', src:'images/numerique/chris-soleil/concept_chris_etoile.webp', alt:'Chris de profil, dessiné au trait sur fond noir, face à une grande étoile jaune' },
+            { t:'image', src:'images/numerique/chris-soleil/planche_chris_5vues.webp', alt:'Planche de rotation de Chris : cinq vues à l’échelle, face, trois quarts, profil et dos' },
+            { t:'image', src:'images/numerique/chris-soleil/recherche_chris_teinte_1-2.webp', alt:'Recherche de carnation — Chris, peau violette, rapport 1:2' },
+            { t:'image', src:'images/numerique/chris-soleil/recherche_chris_teinte_1-3.webp', alt:'Recherche de carnation — Chris, cheveux teints en violet, rapport 1:3' },
+            { t:'image', src:'images/numerique/chris-soleil/recherche_chris_teinte_1-6.webp', alt:'Recherche de carnation — Chris, peau violette et hoodie lavande, rapport 1:6' },
+            { t:'image', src:'images/numerique/chris-soleil/recherche_chris_teinte_0-6.webp', alt:'Recherche de carnation — Chris, carnation naturelle, rapport 0:6' },
+            { t:'image', src:'images/numerique/chris-soleil/recherche_soleil_crayon.webp', alt:'Soleil — recherche au crayon et surligneur jaune, mains levées' },
+            { t:'image', src:'images/numerique/chris-soleil/concept_soleil_forme.webp', alt:'Soleil — forme pleine, être de lumière translucide' },
+            { t:'image', src:'images/numerique/chris-soleil/concept_entite_visage.webp', alt:'Le visage solaire — gros plan sur fond noir' },
+            { t:'image', src:'images/numerique/chris-soleil/concept_entite_corps.webp', alt:'Entité — corps entier jaune accompagné d’une bulle de dialogue' }
           ]
         },
         {
           id:'oko', nom:'O.K.O.', discipline:'Character design · Pré-production', annee:'2025', layout:'galerie', lineTests:true,
           texte:"Bible graphique et conception de personnages pour une série de science-fiction animée : model sheets avec lignes directrices, expressions faciales, attitudes clés et roughs préparatoires. Une recherche sur l'anatomie, les proportions en rotation et le character design.",
           media:[
-            { t:'image', src:'images/numerique/18_1ba4f9180334c64e750ef27e469e5fd0.jpg', alt:'O.K.O. — recherche de posture' },
-            { t:'image', src:'images/numerique/19_de0c81f3d80deadfd482d8a215283de4.jpg', alt:'O.K.O. — attitudes dynamiques' },
-            { t:'image', src:'images/numerique/20_390c468e5c9cc3fb472118838d9da45d.jpg', alt:'O.K.O. — costume et accessoires' },
-            { t:'image', src:'images/numerique/21_a9eacbf095aef4a652028863f9f91ca5.jpg', alt:'O.K.O. — silhouette et ombres' },
-            { t:'image', src:'images/numerique/22_03cd516d256e4a804789008a87a110ba.jpg', alt:'O.K.O. — expression dramatique' },
-            { t:'image', src:'images/numerique/23_f1a996ef7063a1c60d3dd7f8e3827c15.jpg', alt:'O.K.O. — mise en scène narrative' },
-            { t:'image', src:'images/numerique/24_84531fccee09c070a69e36a727099ab7.jpg', alt:'O.K.O. — color script' }
+            { t:'image', src:'images/numerique/18_1ba4f9180334c64e750ef27e469e5fd0.webp', alt:'O.K.O. — recherche de posture' },
+            { t:'image', src:'images/numerique/19_de0c81f3d80deadfd482d8a215283de4.webp', alt:'O.K.O. — attitudes dynamiques' },
+            { t:'image', src:'images/numerique/20_390c468e5c9cc3fb472118838d9da45d.webp', alt:'O.K.O. — costume et accessoires' },
+            { t:'image', src:'images/numerique/21_a9eacbf095aef4a652028863f9f91ca5.webp', alt:'O.K.O. — silhouette et ombres' },
+            { t:'image', src:'images/numerique/22_03cd516d256e4a804789008a87a110ba.webp', alt:'O.K.O. — expression dramatique' },
+            { t:'image', src:'images/numerique/23_f1a996ef7063a1c60d3dd7f8e3827c15.webp', alt:'O.K.O. — mise en scène narrative' },
+            { t:'image', src:'images/numerique/24_84531fccee09c070a69e36a727099ab7.webp', alt:'O.K.O. — color script' }
           ]
         },
         {
@@ -1072,32 +1076,32 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
           id:'branding', nom:'Design de marque / branding', discipline:'Branding · Motion · Textile', annee:'2025', layout:'kozu',
           texte:"Développement de l'univers visuel de la marque <strong>kozu™</strong>. Du logotype vectoriel aux animations typographiques en boucle, en passant par le flocage textile sur t-shirt et la mise en situation via un mock-up 3D photoréaliste animé sur After Effects.",
           media:[
-            { t:'image', src:'images/numerique/05_1e365268da58e8032271a4e990033a76.png', alt:'kozu™ — logotype' },
-            { t:'image', src:'images/numerique/06_9e58fb5af1259c036b72a99efca7edfd.png', alt:'kozu™ — flocage textile' },
-            { t:'image', src:'images/numerique/07_8f9b74c1f1891a91be3dda10353c6812.png', alt:'kozu™ — mock-up produit' },
-            { t:'image', src:'images/numerique/08_a74f477b7b70f109cf2ee40047f3db60.png', alt:'kozu™ — contenu publicitaire' },
-            { t:'image', src:'images/numerique/09_40afe9e7bdfe374919fc4c8155ff17c1.png', alt:'kozu™ — déclinaison' }
+            { t:'image', src:'images/numerique/05_1e365268da58e8032271a4e990033a76.webp', alt:'kozu™ — logotype' },
+            { t:'image', src:'images/numerique/06_9e58fb5af1259c036b72a99efca7edfd.webp', alt:'kozu™ — flocage textile' },
+            { t:'image', src:'images/numerique/07_8f9b74c1f1891a91be3dda10353c6812.webp', alt:'kozu™ — mock-up produit' },
+            { t:'image', src:'images/numerique/08_a74f477b7b70f109cf2ee40047f3db60.webp', alt:'kozu™ — contenu publicitaire' },
+            { t:'image', src:'images/numerique/09_40afe9e7bdfe374919fc4c8155ff17c1.webp', alt:'kozu™ — déclinaison' }
           ]
         },
         {
           id:'prints', nom:'Les moches sont de sortie', discipline:'Affiche · Édition', annee:'2024', layout:'moches',
           texte:"Un exercice stylistique délibérément brut et provocateur qui joue le contre-pied des canons graphiques : typographies éclatées, contrastes stridents et composition en collage pour un évènement populaire fictif. Les Moches sont de sortie, et elles ne demandent pas la permission.",
           media:[
-            { t:'image', src:'images/numerique/01_d49d9e546c0a86773aaaadc543f2b410.jpg', alt:'Affiche 01 — composition brute' },
-            { t:'image', src:'images/numerique/02_a989ddcdd7e09faefe73458099171daf.jpg', alt:'Affiche 02 — typographie éclatée' },
-            { t:'image', src:'images/numerique/03_9984c527724fbcce6e014031c6a30863.jpg', alt:'Affiche 03 — déclinaison' },
-            { t:'image', src:'images/numerique/04_e2c94755da7ad6435fd65261a801418b.jpg', alt:'Affiche 04 — déclinaison' }
+            { t:'image', src:'images/numerique/01_d49d9e546c0a86773aaaadc543f2b410.webp', alt:'Affiche 01 — composition brute' },
+            { t:'image', src:'images/numerique/02_a989ddcdd7e09faefe73458099171daf.webp', alt:'Affiche 02 — typographie éclatée' },
+            { t:'image', src:'images/numerique/03_9984c527724fbcce6e014031c6a30863.webp', alt:'Affiche 03 — déclinaison' },
+            { t:'image', src:'images/numerique/04_e2c94755da7ad6435fd65261a801418b.webp', alt:'Affiche 04 — déclinaison' }
           ]
         },
         {
           id:'retouches', nom:'Retouches expérimentales', discipline:'Lightroom · Photoshop', annee:'2024', layout:'retouches',
           texte:"Lorsque je retouche mes photos, j’apprécie parfois me tenter à autre chose, sortir de ma zone de confort. En détournant les courbes de tonalité et l’étalonnage de Lightroom et Photoshop, chaque cliché devient une toile numérique à l’ambiance singulière.",
           media:[
-            { t:'image', src:'images/numerique/10_4a9b52a1b7d5fca22259fb7739f55070.jpg', alt:'Retouche — tonalités solaires' },
-            { t:'image', src:'images/numerique/11_bada61941b265902d7e718db9c03b481.jpg', alt:'Retouche — contraste crépusculaire' },
-            { t:'image', src:'images/numerique/12_d163c6f4b27cf615b240947bd0329ded.jpg', alt:'Retouche — saturation texturée' },
-            { t:'image', src:'images/numerique/13_4d039d1b15cb5a334292ea93a2985a95.jpg', alt:'Retouche — étalonnage libre' },
-            { t:'image', src:'images/numerique/14_d4fea54dc4d1ea632185bf760aa5d286.jpg', alt:'Retouche — expérimentation' }
+            { t:'image', src:'images/numerique/10_4a9b52a1b7d5fca22259fb7739f55070.webp', alt:'Retouche — tonalités solaires' },
+            { t:'image', src:'images/numerique/11_bada61941b265902d7e718db9c03b481.webp', alt:'Retouche — contraste crépusculaire' },
+            { t:'image', src:'images/numerique/12_d163c6f4b27cf615b240947bd0329ded.webp', alt:'Retouche — saturation texturée' },
+            { t:'image', src:'images/numerique/13_4d039d1b15cb5a334292ea93a2985a95.webp', alt:'Retouche — étalonnage libre' },
+            { t:'image', src:'images/numerique/14_d4fea54dc4d1ea632185bf760aa5d286.webp', alt:'Retouche — expérimentation' }
           ]
         }
       ]
@@ -1110,22 +1114,22 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
           id:'site-web', nom:'Site web', discipline:'Conception & développement · HTML, CSS, JavaScript', annee:'2026',
           texte:"Ce portfolio est un projet à part entière : chaque page est écrite à la main en HTML, CSS et JavaScript, sans framework ni outil de compilation. Le rayonnage du Numérique, les deux axes de la Photographie, le rail de boosters de la Plastique et l’accueil ont chacun leur système, leur mise en page et leurs transitions, tenus ensemble par un style partagé (barre de navigation, curseur, formes arrondies). GSAP anime la spirale des bulles et la flèche qui traverse les domaines ; le site ne charge que du texte et des images.",
           media:[
-            { t:'image', src:'images/numerique/site/01_accueil.jpg', alt:'Accueil : le titre suspendu à ses cordes et les trois bulles de domaine' },
-            { t:'image', src:'images/numerique/site/02_numerique.jpg', alt:'Numérique : les rayons et l’aperçu de la catégorie' },
-            { t:'image', src:'images/numerique/site/03_plastique.jpg', alt:'Projets plastiques : le rail des familles en boosters' },
-            { t:'image', src:'images/numerique/site/04_photographie.jpg', alt:'Photographie : l’écran de choix entre Studio & Pro et Expressive' }
+            { t:'image', src:'images/numerique/site/01_accueil.webp', alt:'Accueil : le titre suspendu à ses cordes et les trois bulles de domaine' },
+            { t:'image', src:'images/numerique/site/02_numerique.webp', alt:'Numérique : les rayons et l’aperçu de la catégorie' },
+            { t:'image', src:'images/numerique/site/03_plastique.webp', alt:'Projets plastiques : le rail des familles en boosters' },
+            { t:'image', src:'images/numerique/site/04_photographie.webp', alt:'Photographie : l’écran de choix entre Studio & Pro et Expressive' }
           ]
         },
         {
           id:'jeu-ordinateur', nom:'Mini-jeu · Ordinateur', discipline:'Souris & clavier', annee:'',
           texte:"Le rayon perdu : un pixel RPG à parcourir aux ZQSD pour retrouver les coffres cachés, puis à ouvrir avec E ou Entrée. Chaque trésor est un clin d’œil aux projets du site, et la porte du fond ne s’ouvre qu’une fois le rayon fouillé.",
-          media:[{ t:'image', src:'images/numerique/jeu_ordinateur_thumb.png', alt:'Coffre ouvert dans le mini-jeu de pixel RPG, objet trouvé affiché sous le rayon sombre' }],
+          media:[{ t:'image', src:'images/numerique/jeu_ordinateur_thumb.webp', alt:'Coffre ouvert dans le mini-jeu de pixel RPG, objet trouvé affiché sous le rayon sombre' }],
           game:'desktop'
         },
         {
           id:'jeu-mobile', nom:'Mini-jeu · Mobile & tablette', discipline:'Tactile', annee:'',
           texte:"Cadrage : le téléphone devient l’appareil photo. On incline l’appareil pour balayer la scène et garder le sujet dans le viseur, le temps que la mise au point se fasse.",
-          media:[{ t:'image', src:'images/numerique/jeu_mobile_thumb.png', alt:'Viseur photo du mini-jeu mobile, sujet magenta dans la grille de mise au point sur une scène nocturne' }],
+          media:[{ t:'image', src:'images/numerique/jeu_mobile_thumb.webp', alt:'Viseur photo du mini-jeu mobile, sujet magenta dans la grille de mise au point sur une scène nocturne' }],
           game:'mobile'
         }
       ]
@@ -1134,6 +1138,7 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
 
   var liste = document.getElementById('liste');
   var apercu = document.getElementById('apercu');
+  var apercuLive = document.getElementById('apercuLive');
   var vide = document.getElementById('vide');
   var videNom = document.getElementById('videNom');
   var ghost = document.getElementById('ghost');
@@ -1156,7 +1161,8 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
     return null;
   }
 
-  function afficherApercu(src) {
+  function afficherApercu(src, alt) {
+    apercu.alt = alt || '';
     if (apercu.getAttribute('src') === src) { apercu.classList.add('on'); return; }
     apercu.classList.remove('on');
     apercu.onload = function () { apercu.classList.add('on'); };
@@ -1173,12 +1179,18 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
       (pieces(cat) ? ' · ' + deux(pieces(cat)) + ' pièces' : ' · jeux à venir');
     var m = premiereImage(cat);
     if (m) {
-      afficherApercu(m.src);
+      afficherApercu(m.src, m.alt);
       vide.classList.remove('on');
+      /* l'image est décrite par son alt ; la zone live annonce, elle,
+         la catégorie et le projet, ce que l'alt d'un visuel ne dit pas */
+      apercuLive.textContent = 'Aperçu ' + cat.num + ' · ' + cat.nom + ' : ' +
+        (m.alt || 'visuel du premier projet') + '.';
     } else {
       apercu.classList.remove('on');
+      apercu.alt = '';
       videNom.innerHTML = cat.nom;
       vide.classList.add('on');
+      apercuLive.textContent = 'Aperçu ' + cat.num + ' · ' + cat.nom + ' : visuels à venir.';
     }
   }
 
@@ -1555,11 +1567,11 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
       '<div class="ms-grille">' +
         '<div class="ms-gauche">' +
           '<figure class="ms-img">' +
-            '<img src="images/numerique/16_e31dfbf98e4d486652a458baeca373b7.png" alt="Model sheets — trois angles du personnage" loading="lazy" />' +
+            '<img src="images/numerique/16_e31dfbf98e4d486652a458baeca373b7.webp" alt="Model sheets — trois angles du personnage" loading="lazy" />' +
           '</figure>' +
           '<div class="ms-bas">' +
             '<figure class="ms-img">' +
-              '<img src="images/numerique/15_735a455c85f4169a19e1dd3f406c8b4b.png" alt="Portraits — face et profil" loading="lazy" />' +
+              '<img src="images/numerique/15_735a455c85f4169a19e1dd3f406c8b4b.webp" alt="Portraits — face et profil" loading="lazy" />' +
             '</figure>' +
             '<div class="ms-legende">' +
               '<div>' +
@@ -1577,7 +1589,7 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
         '</div>' +
         '<div class="ms-droite">' +
           '<figure class="ms-img">' +
-            '<img src="images/numerique/17_1f7f222a355086b2e2ec2cd5871f4ff1.jpg" alt="Rough — visage au crayon et baskets" loading="lazy" />' +
+            '<img src="images/numerique/17_1f7f222a355086b2e2ec2cd5871f4ff1.webp" alt="Rough — visage au crayon et baskets" loading="lazy" />' +
           '</figure>' +
           '<aside class="ms-drop">' +
             '<p class="ms-boite">Conception et pré-production d’une série de science-fiction</p>' +
@@ -1611,7 +1623,7 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
     return '<section class="lt">' +
       '<div class="lt-haut">' +
         '<figure class="lt-img">' +
-          '<img src="images/numerique/34_61f4d04131de4741de0b71abbf140ca8.png" alt="Étude de visage — cheveux mauves, iris cyan" loading="lazy" />' +
+          '<img src="images/numerique/34_61f4d04131de4741de0b71abbf140ca8.webp" alt="Étude de visage — cheveux mauves, iris cyan" loading="lazy" />' +
         '</figure>' +
         '<div class="lt-croquis">' +
           '<div class="lt-reperes">' +
@@ -1624,17 +1636,17 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
             '</svg>' +
           '</div>' +
           '<figure class="lt-img lt-crayon">' +
-            '<img src="images/numerique/28_0a39c2fea73aa4a973d01025c40ad3e3.jpg" alt="Planche de recherches au crayon" loading="lazy" />' +
+            '<img src="images/numerique/28_0a39c2fea73aa4a973d01025c40ad3e3.webp" alt="Planche de recherches au crayon" loading="lazy" />' +
           '</figure>' +
         '</div>' +
       '</div>' +
       '<div class="lt-bas">' +
         '<figure class="lt-img lt-vide"><span>Line-test à venir</span></figure>' +
         '<figure class="lt-img">' +
-          '<img src="images/numerique/33_3d00f28f6fb5ad6588728d8a201aee2c.png" alt="Yuniko — pose encrée et mise en couleur" loading="lazy" />' +
+          '<img src="images/numerique/33_3d00f28f6fb5ad6588728d8a201aee2c.webp" alt="Yuniko — pose encrée et mise en couleur" loading="lazy" />' +
         '</figure>' +
         '<figure class="lt-img">' +
-          '<img src="images/numerique/32_2ad66dc051c87aea06566413ec09ec8c.jpg" alt="Yuniko — planche finalisée avec décor" loading="lazy" />' +
+          '<img src="images/numerique/32_2ad66dc051c87aea06566413ec09ec8c.webp" alt="Yuniko — planche finalisée avec décor" loading="lazy" />' +
         '</figure>' +
       '</div>' +
     '</section>';

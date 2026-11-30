@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=18">
+    <link rel="stylesheet" href="styles.css?v=19">
     <style>
     /* ==================================================== */
     /* PAGE 404 : la charte du choix des domaines            */
@@ -230,6 +230,7 @@
 </style>
 </head>
 <body class="page-404">
+    <a class="lien-evitement" href="#contenu">Aller au contenu</a>
     <nav class="top-bar">
         <div class="logo"><a href="index.html">Ian Bossut‑Gandou</a></div>
         <div class="nav-links">
@@ -248,7 +249,7 @@
         </svg>
     </div>
 
-    <main class="erreur">
+    <main class="erreur" id="contenu" tabindex="-1">
         <div class="erreur-etoiles" aria-hidden="true">
             <!-- anneau intérieur : ~380 px du centre, jamais sur le texte -->
             <span class="erreur-cercle" style="--duree: 96s;  --retard: 0.00;"><span class="erreur-orbite" style="--rayon: min(40vh, 29vw);"><span class="erreur-etoile" style="--t: 24px;"></span></span></span>
