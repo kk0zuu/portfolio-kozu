@@ -5475,10 +5475,10 @@ body > footer {
    voile s'assombrit en même temps ; l'animation repart à chaque réouverture
    puisque [open] disparaît à la fermeture */
 .mentions[open] .mentions-boite {
-    animation: mentionsOuverture 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: mentionsOuverture 0.55s cubic-bezier(0.65, 0, 0.35, 1) both;
 }
 .mentions[open]::backdrop {
-    animation: mentionsVoile 0.24s ease both;
+    animation: mentionsVoile 0.4s ease both;
 }
 @keyframes mentionsOuverture {
     from { clip-path: inset(0 50% 0 50%); }
