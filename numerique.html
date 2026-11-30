@@ -589,8 +589,8 @@ h1 em .mot-cache{font-palette:--num-titre;color:var(--blanc)}
 /* ---------- sas d'entrée ---------- */
 body.sas-actif{overflow:hidden}
 .wrap,.portes-zone,.num-foot{transition:opacity .95s ease,transform 1.2s cubic-bezier(.2,.8,.2,1)}
-/* le colophon reste en retrait sur la page noire */
-.num-foot{opacity:.7}
+/* le colophon reste en retrait sur la page noire, et respire sous le bouton */
+.num-foot{opacity:.55;margin-top:clamp(3.5rem,7vw,6rem)}
 body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacity:0;transform:scale(1.025)}
 
 .sas{position:fixed;inset:0;z-index:2000;pointer-events:none}
