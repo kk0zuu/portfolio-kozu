@@ -1083,6 +1083,9 @@
         window.addEventListener('scrollend', majerHero, { passive: true });
 
         function installer(bloc, url) {
+            /* le bloc arrive toujours en haut : une position de défilement gardée
+               de la page de choix le poserait au milieu, voire en bas, du domaine */
+            window.scrollTo(0, 0);
             choix.style.display = 'none';
             bloc.hidden = false;
             /* le retour au choix laisse un opacity:0 en style inline sur le bloc :
@@ -1137,6 +1140,13 @@
                 if (typeof window.construireTambour === 'function') window.construireTambour();
                 return;
             }
+
+            /* le défilement est bloqué pendant toute l'ouverture : une molette
+               tournée avant l'installation du bloc faisait atterrir l'axe tout
+               en bas, une fois la page de choix remplacée par son contenu */
+            var largeurBarre = window.innerWidth - document.documentElement.clientWidth;
+            document.documentElement.style.overflow = 'hidden';
+            if (largeurBarre > 0) document.body.style.paddingRight = largeurBarre + 'px';
 
             /* la suite du titre attend, décalée à droite, que le mot soit arrivé */
             if (suite) gsap.set(suite, { x: 90, opacity: 0 });
@@ -1211,6 +1221,10 @@
 
             var tl = gsap.timeline({
                 onComplete: function () {
+                    /* la page est installée : le défilement reprend, calé en haut */
+                    document.documentElement.style.overflow = '';
+                    document.body.style.paddingRight = '';
+                    window.scrollTo(0, 0);
                     poserPage();
                     body.classList.remove('photo-etape-en-cours');
                     cotes.forEach(function (c) { c.classList.remove('cote-actif'); });
