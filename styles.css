@@ -1463,6 +1463,13 @@ body.contact-page .logiciels-aide-point {
     box-shadow: 2px 4px 0px var(--color-neon-pink);
 }
 
+/* Photographie : l'ombre magenta reste sous le bouton, centrée, au lieu de
+   partir vers la droite */
+body.photo-choice .subnav-btn:hover,
+body.photo-choice .subnav-btn.active {
+    box-shadow: 0 4px 0px var(--color-neon-pink);
+}
+
 /* --- LA BULLE DE PROJET (CAPSULE LIQUID-SCRAPBOOK) --- */
 .project-bubble {
     background: #FFFFFF;
