@@ -1505,7 +1505,7 @@
   /* ------------------------------ export ------------------------------ */
   window.MiniJeux = {
     monter: function (racine, type) {
-      racine.innerHTML = '';
+      racine.replaceChildren();
       if (type === 'mobile') jeuCadrage(racine);
       else jeuRayon(racine);
     }

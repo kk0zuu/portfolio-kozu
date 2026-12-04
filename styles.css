@@ -325,6 +325,7 @@ body.hovering .cursor-spiral {
 /* --- HERO SECTION --- */
 .hero-section {
     min-height: 100vh;
+    min-height: 100dvh;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -1762,6 +1763,7 @@ body.photo-choice .subnav-btn.active {
     left: 0;
     width: 100vw;
     height: 100vh;
+    height: 100dvh;
     background: rgba(0, 0, 0, 0.92);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
@@ -2507,6 +2509,8 @@ body.photo-choice .subnav-btn.active {
 .editorial-footer-nav a {
     color: #444444;
     text-decoration: underline;
+    text-decoration-thickness: max(1px, 0.08em);
+    text-underline-offset: 0.18em;
     font-size: 0.95rem;
     transition: color 0.2s ease;
 }
@@ -2606,6 +2610,7 @@ body.photo-choice .subnav-btn.active {
     position: relative;
     width: 100%;
     min-height: 100vh;
+    min-height: 100dvh;
     margin-top: 0;
     display: flex;
     overflow: hidden;
@@ -3207,6 +3212,8 @@ body.photo-choice .subnav-btn.active {
 .pr-footer-nav a {
     color: #444444;
     text-decoration: underline;
+    text-decoration-thickness: max(1px, 0.08em);
+    text-underline-offset: 0.18em;
     font-size: inherit;
     transition: color 0.2s ease;
 }
@@ -6026,4 +6033,21 @@ body.contact-page .flow-pre-badge {
 #contenu:focus,
 #pmRail:focus {
     outline: none;
+}
+
+/* --------------------------------------------------------------------------
+   POINTEURS SANS SURVOL NI PRÉCISION (tactile, stylet, télécommande)
+   Le curseur maison ne suit que la souris : sans lui, `cursor: none` laisserait
+   la page sans aucun repère. On rend donc le curseur du système sur ces
+   appareils et on retire le rond personnalisé, qui resterait figé.
+   -------------------------------------------------------------------------- */
+@media (hover: none), (pointer: coarse) {
+    *,
+    *::before,
+    *::after {
+        cursor: auto !important;
+    }
+    .custom-cursor {
+        display: none !important;
+    }
 }

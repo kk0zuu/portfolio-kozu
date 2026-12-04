@@ -395,7 +395,7 @@ if (cursor) {
         /* nombre de pastilles du motif de départ : les répétitions qui suivent
            ne doivent pas doubler les liens dans le parcours au clavier */
         const nbMotif = groupe.querySelectorAll('.logiciel').length;
-        piste.innerHTML = '';
+        piste.replaceChildren();
         piste.appendChild(groupe);
 
         let garde = 0;
@@ -1513,7 +1513,7 @@ mm.add({
     }
 
     function creerChamp(racine, depart) {
-        racine.innerHTML = '';
+        racine.replaceChildren();
         const plan = document.createElement('div');
         plan.className = 'ciel-plan';
         racine.appendChild(plan);
@@ -3295,7 +3295,7 @@ if (!document.body.classList.contains('photo-fusion')) construireTambour();
     function verifier() {
         // les lettres se lisent de gauche à droite, quel que soit l'ordre
         // dans lequel on les a posées
-        var mot = posees.slice().sort(function (a, b) { return a.slotCase - b.slotCase; }).map(function (c) {
+        var mot = posees.toSorted(function (a, b) { return a.slotCase - b.slotCase; }).map(function (c) {
             var carte = c.el.querySelector('.ransom-card');
             return (carte ? carte.textContent : '').trim();
         }).join('');
@@ -3343,7 +3343,7 @@ if (!document.body.classList.contains('photo-fusion')) construireTambour();
        lettres déjà posées ne bougent pas — pour laisser entrer la suite du mot.
        Elle se referme en douceur dès que TIAS n'y est plus. */
     function compacter() {
-        var ordre = posees.slice().sort(function (a, b) { return a.slotCase - b.slotCase; });
+        var ordre = posees.toSorted(function (a, b) { return a.slotCase - b.slotCase; });
         var change = false;
         for (var i = 0; i < ordre.length; i++) {
             if (ordre[i].slotCase !== i) { ordre[i].slotCase = i; change = true; }
