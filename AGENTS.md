@@ -6,6 +6,11 @@
 > `<script>` propre à chaque page. Chaque page de domaine a **son propre système** ; il n'y a
 > aucune abstraction commune. Ce document décrit ces systèmes un par un et donne les recettes
 > exactes pour ajouter un projet ou une catégorie sans rien casser.
+>
+> **Pour ajouter du contenu, le mode d'emploi opérationnel est
+> [`AJOUTER-UN-PROJET.md`](AJOUTER-UN-PROJET.md)** : recettes page par page, champs de données,
+> vérifications et livraison. Les sections 4 à 7 ci-dessous restent la référence détaillée du
+> fonctionnement de chaque page.
 
 ---
 
@@ -782,15 +787,16 @@ Ajouter un objet dans `CATS` (`id`, `num` suivant, `nom`, `def`, `projets`), pui
 ## 7. Accueil — `index.html`
 
 L'accueil n'a pas de système de contenu : trois bulles `.bubble-card` en dur, positionnées par
-une **timeline GSAP** (`initSpirale` dans `app.js`), et la section `#choix-domaines` où dérivent
-les étoiles violettes.
+une **timeline GSAP** (`tlSpiral` dans `app.js`, section « SCROLLTRIGGER : SPIRALE DES
+BULLES », avec ses branches `isDesktop` et `isMobile`), et la section `#choix-domaines` où
+dérivent les étoiles violettes.
 
 Ajouter un **quatrième domaine** n'est pas une opération de données. Il faut :
 1. une nouvelle page (voir §9) ;
 2. un `<a class="bubble-card bubble-XXX hover-target">` avec son image et son
    `<span class="handwritten-label">` ;
 3. une règle `z-index` (`.bubble-XXX`) et une rotation du label dans `styles.css` ;
-4. **une tween de position dans `initSpirale`** (branche desktop **et** branche mobile) ;
+4. **une tween de position dans `tlSpiral`** (branche desktop **et** branche mobile) ;
 5. le lien dans la barre de navigation de **tous** les fichiers (`index`, `numerique`,
    `photographie`, `plastique`, `contact`, `404`) ;
 6. son favicon étoile dans `images/favicons/`.
