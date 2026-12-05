@@ -306,6 +306,10 @@
     .hero-section {
         padding-left: var(--marge-mobile);
         padding-right: var(--marge-mobile);
+        /* Le body réserve 3rem en haut pour la barre fixe : sans cette
+           remontée, le hero se centrait à partir de cette réserve et le bloc
+           d'accueil (intro + titre) tombait 48 px sous le milieu de l'écran. */
+        margin-top: -3rem;
     }
 
     /* « et voici mon » prend sa ligne, « PORTFOLIO » la suivante : deux lignes
