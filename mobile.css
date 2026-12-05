@@ -1004,6 +1004,28 @@
         transform: scale(0.982);
     }
 
+    /* Ouverture par le volet (comme au bureau) : la vignette a déjà grandi
+       jusqu'à la place du visuel, donc la fiche se pose d'un coup — sans
+       glisser depuis le bas ni faire grossir une image déjà en place. */
+    .projet.volet-on:not(.fermeture) {
+        transition: none;
+    }
+
+    .projet.volet-on:not(.fermeture) .hero > img,
+    .projet.volet-on:not(.fermeture) .hero > video {
+        animation: none;
+    }
+
+    /* le texte de la fiche, lui, se lève doucement sous le visuel */
+    .projet.volet-on.on .projet-corps {
+        animation: num-corps-in 0.45s cubic-bezier(0.22, 0.8, 0.24, 1) both;
+    }
+
+    @keyframes num-corps-in {
+        from { opacity: 0; transform: translateY(14px); }
+        to { opacity: 1; transform: none; }
+    }
+
     @media (prefers-reduced-motion: reduce) {
         .projet,
         .projet.on,
@@ -1012,7 +1034,8 @@
         }
 
         .projet.on .hero > img,
-        .projet.on .hero > video {
+        .projet.on .hero > video,
+        .projet.volet-on.on .projet-corps {
             animation: none;
         }
     }
@@ -1022,10 +1045,25 @@
         height: 54dvh;
     }
 
-    /* le titre de la fiche projet commence sous la capsule, pas dessous */
+    /* Le titre de la fiche projet commence sous la capsule, pas dessous ; et
+       il passe du semis 3 × 2 du bureau à une colonne de mots plus grands :
+       à 7,2 vw les morceaux tombaient à 28 px et se faisaient rogner par leur
+       case. Ici chaque mot prend sa ligne, garde son décalage et sa montée. */
     .hero-titre {
         padding: calc(var(--barre-titre-top) + var(--barre-titre-h) + 0.9rem) 0.9rem 0.9rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 0.04em;
+        --num-titre-taille: clamp(2.4rem, 12vw, 3.6rem);
     }
+
+    .hero-titre .chunk:nth-child(1) { align-self: flex-start; }
+    .hero-titre .chunk:nth-child(2) { align-self: flex-end; }
+    .hero-titre .chunk:nth-child(3) { align-self: center; }
+    .hero-titre .chunk:nth-child(4) { align-self: flex-start; }
+    .hero-titre .chunk:nth-child(5) { align-self: flex-end; }
+    .hero-titre .chunk:nth-child(6) { align-self: center; }
 
     /* le retour de la fiche projet descend sous la capsule : il restait
        caché derrière elle, hors d'atteinte au pouce */
