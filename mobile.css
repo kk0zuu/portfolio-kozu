@@ -1854,12 +1854,13 @@
         background: rgba(11, 11, 12, 0.9);
     }
 
+    /* la barre de retour passe sous la capsule du titre, pas derrière */
     .pm-cartes-tete {
         position: sticky;
         top: 0;
         z-index: 12;
         margin-top: 0;
-        padding: calc(0.5rem + env(safe-area-inset-top)) var(--marge-mobile) 0.5rem;
+        padding: calc(var(--barre-titre-top) + var(--barre-titre-h) + 0.4rem) var(--marge-mobile) 0.5rem;
         gap: 0.6rem;
         background: linear-gradient(rgba(14, 14, 16, 0.92), rgba(14, 14, 16, 0.72));
         border-bottom: 1px solid rgba(255, 255, 255, 0.14);
@@ -1900,14 +1901,32 @@
         text-overflow: ellipsis;
     }
 
+    /* les cartes ne sont plus une grille mais une pile : elles gardent la
+       taille d'une vraie carte et se posent l'une sur l'autre, à plat */
     .pm-grille {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 0.8rem;
-        padding: 0.9rem var(--marge-mobile) 1.2rem;
+        position: relative;
+        display: block;
+        flex: 1 1 auto;
+        min-height: 0;
         margin: 0;
+        padding: 0 var(--marge-mobile);
         max-width: none;
-        align-self: auto;
-        align-content: start;
+        align-self: stretch;
+    }
+
+    .pm-item {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: min(80vw, 19rem);
+        margin: 0;
+        touch-action: pan-y;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    /* la carte qu'on tient passe devant toute la pile */
+    .pm-item.pm-saisie {
+        z-index: 200 !important;
     }
 
     .pm-face {
@@ -3534,27 +3553,14 @@
         100% { opacity: 0; }
     }
 
-    /* les cartes se posent l'une après l'autre à l'ouverture */
-    .pm-cartes.on .pm-grille .pm-item {
-        animation: pm-item-entre 0.42s cubic-bezier(0.2, 0.7, 0.3, 1) both;
-    }
-
-    .pm-cartes.on .pm-grille .pm-item:nth-child(2) { animation-delay: 0.06s; }
-    .pm-cartes.on .pm-grille .pm-item:nth-child(3) { animation-delay: 0.12s; }
-    .pm-cartes.on .pm-grille .pm-item:nth-child(4) { animation-delay: 0.18s; }
-    .pm-cartes.on .pm-grille .pm-item:nth-child(5) { animation-delay: 0.24s; }
-    .pm-cartes.on .pm-grille .pm-item:nth-child(n + 6) { animation-delay: 0.3s; }
-
-    @keyframes pm-item-entre {
-        from { opacity: 0; transform: translateY(26px) scale(0.96); }
-        to { opacity: 1; transform: none; }
-    }
+    /* Les cartes n'ont pas d'animation CSS d'arrivée : leur entrée est celle du
+       bureau (sortie de la pile du paquet), jouée par GSAP. Une animation CSS
+       sur le même élément écraserait le transform qui les place. */
 
     @media (prefers-reduced-motion: reduce) {
         .pm-scene-pack,
         .pm-scene-main,
-        .pm-scene-onglet,
-        .pm-cartes.on .pm-grille .pm-item {
+        .pm-scene-onglet {
             animation: none !important;
         }
     }
