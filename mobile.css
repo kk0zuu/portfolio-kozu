@@ -76,6 +76,16 @@
         border-color: rgba(255, 255, 255, 0.15);
     }
 
+    /* Pendant la traversée, la capsule prend le ton de la page où l'on va
+       (`barre-titre-sombre` sur <html>, posé par le dock au clic) : sur
+       l'accueil, elle ne reste pas claire au-dessus du voile sombre de
+       Numérique, de Contact ou de Plastique. La classe ne survit pas au
+       chargement : la page d'arrivée a déjà son propre ton. */
+    html.barre-titre-sombre .barre-titre {
+        background: rgba(20, 20, 25, 0.94);
+        border-color: rgba(255, 255, 255, 0.15);
+    }
+
     /* sur Photographie, quand le domaine tient l'écran, la capsule se retire
        avec la même course que ci-dessus */
     body.photo-fusion.etape-domaine .barre-titre {
@@ -242,11 +252,12 @@
        LE DOCK PENDANT LA TRAVERSÉE
        ----------------------------------------------------------------------
        Sur le téléphone, un changement de page passe par un voile (vert du
-       numérique, bleu de contact, étoiles de plastique…). Le dock reste au
-       premier plan pendant ces passages : il ne disparaît pas sous le voile,
-       il prend simplement le ton de la page où l'on va (`dock-sombre`), posé
-       au clic, donc avant le chargement. À l'arrivée, la page a déjà son ton :
-       rien ne s'anime après coup, aucun flash.
+       numérique, bleu de contact, étoiles de plastique…). Le dock et la
+       capsule du titre restent au premier plan pendant ces passages : ils ne
+       disparaissent pas sous le voile, ils prennent simplement le ton de la
+       page où l'on va (`dock-sombre`, `barre-titre-sombre`), posé au clic,
+       donc avant le chargement. À l'arrivée, la page a déjà son ton : rien ne
+       s'anime après coup, aucun flash.
 
        Exception : la traversée vers Photographie, dont les volets ferment
        devant tout (styles.css, `.sas-photo` et les volets du choix d'axe, à
@@ -269,7 +280,8 @@
 
     @media (prefers-reduced-motion: reduce) {
         .dock-mobile,
-        .dock-mobile a { transition: none; }
+        .dock-mobile a,
+        .barre-titre { transition: none; }
     }
 
     /* Les écrans plein cadre de Plastique passent par-dessus le dock. */

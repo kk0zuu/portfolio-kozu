@@ -4660,6 +4660,11 @@ if (!document.body.classList.contains('photo-fusion') && !MOBILE_LEGER) construi
         '404.html': 'clair'
     };
 
+    /* Photographie : ses volets ferment devant les deux capsules (1460), qui
+       se découvrent avec la page. Le titre n'a donc pas à changer de ton
+       pendant ce passage, contrairement aux autres destinations. */
+    var TONS_SANS_BARRE = { 'photographie.html': true };
+
     document.addEventListener('click', function (e) {
         if (!dock) return;
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button === 1) return;
@@ -4678,7 +4683,21 @@ if (!document.body.classList.contains('photo-fusion') && !MOBILE_LEGER) construi
            les volets (1460) passent devant, et c'est voulu */
         dock.classList.add('dock-transition');
         dock.classList.toggle('dock-sombre', ton === 'sombre');
+
+        /* la capsule du titre est l'autre face du même objet : elle prend le
+           ton de la destination en même temps, sinon elle resterait claire
+           sur le voile sombre de Numérique (ou de Contact, de Plastique) */
+        if (!TONS_SANS_BARRE[nom]) {
+            document.documentElement.classList.toggle('barre-titre-sombre', ton === 'sombre');
+        }
     }, true);
+
+    /* retour par le cache : la classe est sur <html>, elle survit à la
+       restauration ; la page retrouve son propre ton */
+    window.addEventListener('pageshow', function (e) {
+        if (!e.persisted) return;
+        document.documentElement.classList.remove('barre-titre-sombre');
+    });
 
     accorder();
 })();
