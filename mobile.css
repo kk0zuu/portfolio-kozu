@@ -220,6 +220,18 @@
         color: #ffffff;
     }
 
+    /* Numérique : son sas d'entrée (deux volets noirs à 2000, le volet vert
+       à 2100) s'ouvre devant tout, et emportait les deux barres avec lui.
+       Tant que le sas joue — `sas-actif` est posé par la page à l'arrivée et
+       retiré quand les volets s'ouvrent — le titre et le dock restent
+       posés au-dessus : ils ne clignotent pas et on peut encore naviguer.
+       Le reste du temps ils reprennent leur rang (1250 et 900), sous la
+       visionneuse (1500) : une image plein écran les couvre toujours. */
+    body.sans-lightbox.sas-actif .barre-titre,
+    body.sans-lightbox.sas-actif .dock-mobile {
+        z-index: 2200;
+    }
+
     body.sans-lightbox .dock-mobile a[aria-current="page"] {
         color: #ffffff;
         background: rgba(255, 255, 255, 0.22);
