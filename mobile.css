@@ -480,7 +480,10 @@
         padding-right: var(--marge-mobile);
     }
 
+    /* minmax(0, 1fr) et non 1fr : la légende de l'aperçu ne doit pas
+       imposer sa largeur mini (elle sortait la colonne à 611 px, hors écran) */
     .split {
+        grid-template-columns: minmax(0, 1fr);
         gap: 0;
     }
 
@@ -495,21 +498,43 @@
     }
 
     /* L'aperçu ne fonctionne qu'au survol : sur mobile il devient un diaporama
-       qui défile tout seul les catégories, au-dessus de la liste. */
+       qui défile tout seul, posé **sous** la liste des catégories. */
     .preview {
         display: block;
         position: static;
         top: auto;
+        order: 0;
+        margin-top: 1.4rem;
         padding: 0.3rem 0 0.2rem;
     }
 
     .frame {
+        width: 100%;
         border-radius: 1rem;
     }
 
+    /* une seule ligne de légende, quelle que soit la catégorie : la case
+       garde la même hauteur d'un visuel à l'autre */
     .preview .cap {
         padding-top: 0.45rem;
         gap: 0.4rem;
+        flex-wrap: nowrap;
+    }
+
+    .preview .cap .gauche {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    #capNom,
+    #capMeta {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .preview .cap .droit {
+        flex: 0 0 auto;
     }
 
     .diapo-points {
