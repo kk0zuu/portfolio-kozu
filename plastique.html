@@ -375,7 +375,7 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
             border-radius: 8px;
         }
 </style>
-    <link rel="stylesheet" href="mobile.css?v=85" media="(max-width: 768px)">
+    <link rel="stylesheet" href="mobile.css?v=89" media="(max-width: 768px)">
 </head>
 <body class="pm-page sans-lightbox">
 <a class="lien-evitement" href="#pmRail">Aller au contenu</a>
@@ -654,16 +654,17 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
 
     /* les consignes de la page, réécrites pour le doigt */
     if (MOBILE) {
-        var aidePm = document.querySelector('.pm-aide');
-        if (aidePm) aidePm.textContent = 'Glisse la piste de gauche à droite pour changer de famille · tire la languette du paquet pour l’ouvrir';
+        var sousTitrePm = document.querySelector('.pm-sous');
+        if (sousTitrePm) sousTitrePm.textContent = 'Glisse pour faire tourner la roue, touche un paquet pour l’ouvrir en plein écran, puis tire sa languette.';
         var aideCartes = document.querySelector('.pm-cartes-aide');
         if (aideCartes) aideCartes.textContent = 'Glisse la carte du dessus pour passer à la suivante · touche-la pour la retourner, puis « Voir le projet »';
     }
 
     function placer() {
-        /* au doigt, la piste horizontale remplace la roue : aucun transform à
-           poser, on recale seulement le paquet courant au centre */
-        if (MOBILE) { centrer(etat.actif, 'auto'); return; }
+        /* au doigt, c'est la roue du téléphone qui place les paquets ; au
+           chargement elle se pose d'un coup, sinon les quatre partent du même
+           point et se répandent à l'écran */
+        if (MOBILE) { poserRoue(true); return; }
         var total = CATS.length;
         var demi = Math.floor(total / 2);
         // rayon borné pour que la roue tienne dans la fenêtre
@@ -705,18 +706,76 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
         if (etat.focus >= 0) return;
         var total = CATS.length;
         etat.actif = ((n % total) + total) % total;
-        if (MOBILE) { centrer(etat.actif, 'smooth'); return; }
+        if (MOBILE) {
+            /* la roue tourne jusqu'au paquet demandé */
+            gsap.to(mobileAngle, {
+                v: etat.actif,
+                duration: 0.6,
+                ease: 'power2.out',
+                overwrite: true,
+                onUpdate: function () { poserRoue(true, true); },
+                onComplete: function () { poserRoue(true); }
+            });
+            return;
+        }
         placer();
     }
 
-    /* amène le booster i au centre de la piste et met le compteur à jour */
-    function centrer(i, comportement) {
-        var b = boosters[i];
-        if (!b) return;
-        var gauche = b.offsetLeft - (piste.clientWidth - b.offsetWidth) / 2;
-        if (comportement === 'auto') piste.scrollLeft = gauche;
-        else piste.scrollTo({ left: gauche, behavior: comportement || 'smooth' });
-        compteur.textContent = deux(i + 1) + ' / ' + deux(CATS.length);
+    /* ---------- la roue du téléphone ----------
+       Le cercle du bureau, resserré pour la poche : deux boosters de chaque
+       côté sur un arc de 46°, la perspective du rail faisant le relief. Le
+       doigt fait tourner la roue ; posé sur un paquet et glissé doucement, il
+       l'incline comme la souris sur PC. */
+    var MOBILE_PAS = 46;
+    var MOBILE_RAYON = 300;
+    var mobileAngle = { v: 0 };
+    var mobileFocus = -1;
+
+    function poseRoue(d) {
+        var a = d * MOBILE_PAS * Math.PI / 180;
+        var abs = Math.abs(d);
+        return {
+            x: Math.sin(a) * MOBILE_RAYON,
+            z: -(1 - Math.cos(a)) * MOBILE_RAYON,
+            rotationY: -d * 34,
+            scale: 1,
+            opacity: abs > 1.5 ? 0 : 1 - abs * 0.1,
+            zIndex: Math.round(30 - abs * 4)
+        };
+    }
+
+    function poserRoue(immediat, muet) {
+        var n = CATS.length;
+
+        boosters.forEach(function (b, i) {
+            var cible;
+
+            if (mobileFocus >= 0) {
+                var focus = i === mobileFocus;
+                var dd = i - mobileFocus;
+                cible = focus
+                    ? { x: 0, y: 0, z: 0, rotationY: 0, scale: 1.14, opacity: 1, zIndex: 50 }
+                    : { x: dd * 420, y: 0, z: -320, rotationY: dd * 24, scale: 0.68, opacity: 0, zIndex: 10 };
+                b.classList.toggle('focus', focus);
+                b.style.pointerEvents = focus ? 'auto' : 'none';
+            } else {
+                var d = i - mobileAngle.v;
+                while (d > n / 2) d -= n;
+                while (d < -n / 2) d += n;
+                cible = poseRoue(d);
+                cible.transformPerspective = 1050;
+                b.classList.remove('focus');
+                b.style.pointerEvents = Math.abs(d) > 1.2 ? 'none' : 'auto';
+            }
+
+            if (immediat) gsap.set(b, cible);
+            else gsap.to(b, Object.assign({ duration: 0.55, ease: 'power2.out', overwrite: 'auto' }, cible));
+        });
+
+        if (muet) return;
+        var actif = ((Math.round(mobileAngle.v) % n) + n) % n;
+        etat.actif = actif;
+        compteur.textContent = deux(actif + 1) + ' / ' + deux(n);
     }
 
     /* ---------- mise au point ---------- */
@@ -725,6 +784,16 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
         etat.actif = i;
         document.body.classList.add('pm-focus');
         voile.classList.add('on');
+
+        /* au doigt, la mise au point est la roue elle-même : le paquet vient
+           en plein écran, les autres sortent par les côtés */
+        if (MOBILE) {
+            mobileFocus = i;
+            mobileAngle.v = i;
+            poserRoue(false);
+            compteur.textContent = deux(i + 1) + ' / ' + deux(CATS.length);
+            return;
+        }
 
         boosters.forEach(function (b, k) {
             var c = (k === i);
@@ -752,14 +821,17 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
 
     function sortirFocus() {
         etat.focus = -1;
+        mobileFocus = -1;
         document.body.classList.remove('pm-focus');
         voile.classList.remove('on');
         boosters.forEach(function (b) {
             b.classList.remove('focus', 'tire');
             b.style.pointerEvents = 'auto';
-            gsap.set(b.querySelector('.pm-poignee'), { opacity: 0, pointerEvents: 'none' });
+            /* au doigt la languette reste toujours attrapable */
+            if (!MOBILE) gsap.set(b.querySelector('.pm-poignee'), { opacity: 0, pointerEvents: 'none' });
             reinit(b);
         });
+        if (MOBILE) { poserRoue(false); return; }
         placer();
     }
 
@@ -808,48 +880,56 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
             return l;
         }
 
-        // même perspective au survol que les cartes projets, en plus marqué
-        b.addEventListener('pointermove', function (e) {
-            if (MOBILE || etat.focus >= 0) return;
-            var r = pack.getBoundingClientRect();
-            var px = (e.clientX - r.left) / r.width - 0.5;
-            var py = (e.clientY - r.top) / r.height - 0.5;
+                /* Même perspective qu'au survol sur PC : le paquet suit le pointeur,
+           l'épaisseur noire part du côté opposé. Exposée sur l'élément pour
+           que le doigt s'en serve aussi (voir la roue du téléphone). */
+        function incliner(px, py) {
             var cy = Math.max(-0.5, Math.min(0.5, px)) * 46;
             var cx = Math.max(-0.5, Math.min(0.5, py)) * -46;
             gsap.to(bloc(), {
                 rotationY: cy,
                 rotationX: cx,
                 transformPerspective: 780,
-                duration: 0.35,
+                duration: 0.3,
                 ease: 'power2.out',
                 overwrite: 'auto'
             });
             gsap.to(inclinaison, {
                 ry: cy,
                 rx: cx,
-                duration: 0.35,
+                duration: 0.3,
                 ease: 'power2.out',
                 overwrite: 'auto',
                 onUpdate: majRelief
             });
+        }
+
+        function redresser() {
+            gsap.to(bloc(), { rotationY: 0, rotationX: 0, duration: 0.45, ease: 'power2.out', overwrite: 'auto' });
+            gsap.to(inclinaison, { ry: 0, rx: 0, duration: 0.45, ease: 'power2.out', overwrite: 'auto', onUpdate: majRelief });
+        }
+
+        b.__incliner = incliner;
+        b.__redresser = redresser;
+
+        b.addEventListener('pointermove', function (e) {
+            if (MOBILE || etat.focus >= 0) return;
+            var r = pack.getBoundingClientRect();
+            incliner((e.clientX - r.left) / r.width - 0.5, (e.clientY - r.top) / r.height - 0.5);
         });
 
         b.addEventListener('pointerleave', function () {
-            gsap.to(bloc(), { rotationY: 0, rotationX: 0, duration: 0.5, ease: 'power2.out', overwrite: 'auto' });
-            gsap.to(inclinaison, { ry: 0, rx: 0, duration: 0.5, ease: 'power2.out', overwrite: 'auto', onUpdate: majRelief });
+            if (MOBILE) return;
+            redresser();
         });
 
         b.addEventListener('click', function (e) {
             if (b.getAttribute('data-tire') === '1') return;
             if (e.target.closest('.pm-poignee')) return;
             if (etat.ouvertes[cat.id]) { ouvrirCartes(cat, b); return; }
-            /* au doigt, le paquet ne s'ouvre pas d'un appui : on tire la
-               languette, comme au bureau. Un appui sur un voisin l'amène au
-               centre, et c'est tout. */
-            if (MOBILE) {
-                if (etat.actif !== i) aller(i);
-                return;
-            }
+            /* au doigt, l'appui court est traité au relâchement (mise au
+               point plein écran) ; le clic qui suit ne fait rien */
+            if (MOBILE) return;
             if (etat.focus === i) return;
             if (etat.focus >= 0) return;
             entrerFocus(i);
@@ -1597,27 +1677,83 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
         aller(etat.actif + (delta < 0 ? 1 : -1));
     });
 
-    /* la piste dit où l'on est : le compteur suit le doigt, cran par cran */
-    var suiviPiste = 0;
-    piste.addEventListener('scroll', function () {
+    /* ---------- le doigt sur la roue ----------
+       Glisser fait tourner le cercle ; s'arrêter sur le paquet de devant et
+       le glisser de quelques pixels l'incline (l'effet du survol PC) ; un
+       appui court l'amène en plein écran, comme le clic sur PC. */
+    var doigt = null;
+
+    piste.addEventListener('pointerdown', function (e) {
         if (!MOBILE || etat.focus >= 0) return;
-        if (suiviPiste) return;
-        suiviPiste = requestAnimationFrame(function () {
-            suiviPiste = 0;
-            var centre = piste.scrollLeft + piste.clientWidth / 2;
-            var meilleur = etat.actif;
-            var ecart = Infinity;
-            boosters.forEach(function (b, i) {
-                var c = b.offsetLeft + b.offsetWidth / 2;
-                var e = Math.abs(c - centre);
-                if (e < ecart) { ecart = e; meilleur = i; }
-            });
-            if (meilleur !== etat.actif) {
-                etat.actif = meilleur;
-                compteur.textContent = deux(meilleur + 1) + ' / ' + deux(CATS.length);
+        if (e.target.closest('.pm-poignee')) return;
+        var b = e.target.closest('.pm-booster');
+        var devant = b && +b.getAttribute('data-i') === etat.actif ? b : null;
+        doigt = {
+            x: e.clientX,
+            y: e.clientY,
+            dx: 0,
+            dy: 0,
+            t0: Date.now(),
+            b: devant,
+            rect: devant ? devant.querySelector('.pm-pack').getBoundingClientRect() : null,
+            angle0: mobileAngle.v,
+            incline: false
+        };
+        if (devant) devant.classList.add('saisie');
+    });
+
+    piste.addEventListener('pointermove', function (e) {
+        if (!doigt) return;
+        var dx = e.clientX - doigt.x;
+        doigt.dx = dx;
+        doigt.dy = e.clientY - doigt.y;
+
+        /* sous 16 px, le doigt incline le paquet ; au-delà, il fait tourner */
+        if (Math.abs(dx) <= 16) {
+            if (doigt.b && doigt.rect) {
+                doigt.incline = true;
+                doigt.b.__incliner(
+                    (e.clientX - doigt.rect.left) / doigt.rect.width - 0.5,
+                    (e.clientY - doigt.rect.top) / doigt.rect.height - 0.5
+                );
             }
-        });
-    }, { passive: true });
+            return;
+        }
+
+        if (doigt.incline && doigt.b) {
+            doigt.incline = false;
+            doigt.b.__redresser();
+        }
+        mobileAngle.v = doigt.angle0 - dx / 150;
+        poserRoue(true, true);
+    });
+
+    function lacherRoue() {
+        if (!doigt) return;
+        var d = doigt;
+        doigt = null;
+        if (d.b) d.b.classList.remove('saisie');
+        if (d.incline && d.b) d.b.__redresser();
+
+        if (Math.abs(d.dx) > 16) {
+            /* la roue se recale sur le paquet le plus proche */
+            gsap.to(mobileAngle, {
+                v: Math.round(mobileAngle.v),
+                duration: 0.45,
+                ease: 'power2.out',
+                overwrite: true,
+                onUpdate: function () { poserRoue(true, true); },
+                onComplete: function () { poserRoue(true); }
+            });
+            return;
+        }
+
+        /* appui court et immobile sur le paquet de devant : mise au point */
+        if (d.b && Math.abs(d.dy) < 16 && Date.now() - d.t0 < 500) entrerFocus(etat.actif);
+    }
+
+    window.addEventListener('pointerup', lacherRoue);
+    window.addEventListener('pointercancel', lacherRoue);
 
     placer();
 

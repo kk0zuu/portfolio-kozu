@@ -1734,46 +1734,38 @@
         margin-top: -2.5px;
     }
 
-    /* La piste : les paquets à la queue leu leu, chacun aimanté au centre de
-       l'écran. Le padding horizontal est la moitié de la largeur d'un paquet
-       (300 px) : le premier et le dernier se centrent comme les autres. */
+    /* La roue du téléphone : une scène en perspective où les paquets tournent
+       en cercle, comme au bureau mais resserrée pour la poche. Le placement
+       (x, z, rotationY, échelle) est calculé par poserRoue, dans la page. */
     .pm-piste {
         position: relative;
         inset: auto;
-        display: flex;
-        align-items: flex-start;
-        height: auto;
-        /* moitié de la largeur du paquet, moins sa marge : le premier et le
-           dernier se centrent comme les autres, sans décalage au repos */
-        padding: 0.3rem calc(50% - 150px - 0.75rem) 0.4rem;
-        overflow-x: auto;
-        overflow-y: hidden;
-        scroll-snap-type: x mandatory;
-        scroll-behavior: smooth;
-        scrollbar-width: none;
-        -ms-overflow-style: none;
-        -webkit-overflow-scrolling: touch;
-        touch-action: pan-x pan-y;
+        height: 24rem;
+        overflow: visible;
+        perspective: 1050px;
+        touch-action: pan-y;
     }
 
-    .pm-piste::-webkit-scrollbar {
-        display: none;
+    /* la perspective crée un contexte d'empilement : sans ce z-index, la roue
+       passerait sous le voile de la mise au point au lieu de venir devant */
+    body.pm-focus .pm-piste {
+        z-index: 45;
     }
 
-    /* le paquet du PC, tel quel ; c'est la piste qui le déplace */
+    /* le paquet du PC, tel quel ; c'est la roue qui le place */
     .pm-booster {
-        position: relative !important;
-        left: auto !important;
-        top: auto !important;
-        flex: 0 0 300px;
+        position: absolute !important;
+        left: 50% !important;
+        top: 50% !important;
         width: 300px;
-        margin: 0 0.75rem !important;
+        margin: -200px 0 0 -150px !important;
         text-align: center;
-        opacity: 1 !important;
-        pointer-events: auto !important;
-        z-index: auto !important;
-        scroll-snap-align: center;
-        scroll-snap-stop: always;
+        will-change: transform;
+    }
+
+    /* pendant qu'on tient le paquet pour l'incliner */
+    .pm-booster.saisie .pm-pack {
+        cursor: grabbing;
     }
 
     /* l'ombre au sol de la roue n'a plus de sol où se poser */
@@ -1803,28 +1795,15 @@
         display: none;
     }
 
-    /* la définition sort de la mise au point : ici, pas de survol, elle se
-       lit sous le paquet */
+    /* la définition n'apparaît qu'en mise au point, comme au bureau */
     .pm-def {
-        position: static;
-        width: 100%;
-        max-width: 300px;
-        margin: 0.9rem auto 0;
-        font-size: 0.8rem;
+        font-size: 0.9rem;
         line-height: 1.45;
-        color: #2A2A2A;
-        opacity: 1;
-        transform: none;
-        pointer-events: auto;
-    }
-
-    .pm-def::before {
-        margin: 0 auto 0.5rem;
     }
 
     .pm-commandes {
         position: static;
-        margin: 0.9rem auto 0;
+        margin: 0.5rem auto 0;
         display: flex;
     }
 
@@ -1834,12 +1813,10 @@
         border-radius: 0.6rem;
     }
 
+    /* la consigne est passée dans le sous-titre : pas de seconde ligne qui
+       viendrait sous le bouton de retour */
     .pm-aide {
-        position: static;
-        margin: 0.9rem auto 0;
-        padding: 0 var(--marge-mobile);
-        font-size: 0.68rem;
-        line-height: 1.55;
+        display: none;
     }
 
     /* --- l'écran des cartes --- */
