@@ -1007,12 +1007,16 @@
         min-height: 100dvh;
         overflow-x: hidden;
         overflow-y: auto;
-        padding-bottom: var(--dock-bas);
+        padding-top: 1.5rem;
+        padding-bottom: calc(var(--dock-bas) + 1rem);
     }
 
+    /* le top de 5.2rem ne vaut que pour la roue PC (position absolute) :
+       en flux, il faisait chevaucher l'en-tête et la première fiche */
     .pm-entete {
         position: relative;
-        padding: 5.1rem var(--marge-mobile) 1.4rem;
+        top: auto;
+        padding: 0.4rem var(--marge-mobile) 1.4rem;
         text-align: left;
     }
 
@@ -1034,7 +1038,9 @@
         position: static;
         inset: auto;
         min-height: 0;
-        padding: 0 var(--marge-mobile) 1.2rem;
+        /* 8rem en bas : la dernière fiche doit passer au-dessus du bouton
+           « Choix des domaines », qui est fixé au-dessus du dock */
+        padding: 0 var(--marge-mobile) 8rem;
     }
 
     .pm-halo {
@@ -1080,30 +1086,41 @@
         flex-direction: column;
         align-items: center;
         gap: 0.55rem;
-        padding: 1rem 0.85rem 1.15rem;
-        background: rgba(255, 255, 255, 0.04);
-        border: 1px solid rgba(255, 255, 255, 0.14);
+        padding: 1.1rem 0.9rem 1.2rem;
+        /* la page est vert pâle : la fiche doit être claire et bordée de noir,
+           pas le voile blanc à 4 % qui ne se voyait que sur fond sombre */
+        background: #FFFDF0;
+        border: 2px solid #0B0B0C;
         border-radius: 1.3rem;
+        box-shadow: 5px 5px 0 #0B0B0C;
     }
 
     .pm-booster .pm-pack {
         width: 100%;
-        max-width: 15rem;
+        max-width: 14rem;
         height: auto;
         aspect-ratio: 3 / 4;
         margin: 0 auto;
+        /* ne dépend plus de l'animation d'arrivée de GSAP */
+        opacity: 1;
         -webkit-tap-highlight-color: transparent;
     }
 
     .pm-booster .pm-pack-nom {
-        font-size: 1.02rem;
+        font-size: 0.92rem;
+        line-height: 1.08;
     }
 
-    /* la pile de cartes et la poignée ne servent plus : c'est le bouton qui
-       ouvre le paquet, sans geste à deviner */
+    .pm-booster .pm-pack-count {
+        font-size: 0.66rem;
+    }
+
+    /* la pile de cartes, la poignée, l'indice et la tranche noire de la roue
+       ne servent plus : c'est le bouton qui ouvre le paquet */
     .pm-booster .pm-pile,
     .pm-booster .pm-poignee,
-    .pm-booster .pm-indice {
+    .pm-booster .pm-indice,
+    .pm-booster .pm-slab {
         display: none;
     }
 
@@ -1117,7 +1134,8 @@
         justify-content: center;
         gap: 0.4rem;
         width: 100%;
-        max-width: 15rem;
+        max-width: 14rem;
+        margin-top: 0.35rem;
         min-height: 2.9rem;
         padding: 0.6rem 0.9rem;
         background: var(--color-neon-pink);
@@ -1143,12 +1161,12 @@
 
     .pm-def {
         position: static;
-        width: auto;
-        max-width: 30rem;
-        margin: 0.15rem auto 0;
-        font-size: 0.8rem;
+        width: 100%;
+        max-width: 14rem;
+        margin: 0.25rem auto 0;
+        font-size: 0.82rem;
         line-height: 1.5;
-        color: #CFCFD2;
+        color: #2A2A2A;
         text-align: left;
         opacity: 1;
         transform: none;
@@ -1164,6 +1182,7 @@
     }
 
     .pm-aide {
+        position: static;
         margin: 1.4rem auto 0;
         font-size: 0.7rem;
         line-height: 1.6;
@@ -1171,7 +1190,8 @@
     }
 
     .pm-cartes-tete {
-        padding-top: 0.9rem;
+        margin-top: 1.7rem;
+        padding-top: 0.4rem;
     }
 
     .pm-grille {
@@ -1192,8 +1212,13 @@
         min-height: 2.75rem;
     }
 
+    /* la planche portait déjà ses propres marges : ne pas les doubler */
     .pm-f-corps {
-        padding: 0 var(--marge-mobile);
+        padding: 0;
+    }
+
+    .pm-pl {
+        padding: 3.4rem var(--marge-mobile) 2.2rem;
     }
 
     .pm-pl-titre {
@@ -1204,6 +1229,8 @@
     .pm-pl-intro {
         font-size: 0.92rem;
         line-height: 1.7;
+        text-align: left;
+        hyphens: none;
     }
 
     .pm-f-foot {
