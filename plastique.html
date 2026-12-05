@@ -376,7 +376,7 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
             border-radius: 8px;
         }
 </style>
-    <link rel="stylesheet" href="mobile.css?v=114" media="(max-width: 768px)">
+    <link rel="stylesheet" href="mobile.css?v=115" media="(max-width: 768px)">
 </head>
 <body class="pm-page sans-lightbox">
 <a class="lien-evitement" href="#pmRail">Aller au contenu</a>
@@ -662,7 +662,7 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
     /* les consignes de la page, réécrites pour le doigt */
     if (MOBILE) {
         var sousTitrePm = document.querySelector('.pm-sous');
-        if (sousTitrePm) sousTitrePm.textContent = 'Quatre familles, quatre boosters. Fais tourner le cercle du doigt, puis touche le sachet pour l’ouvrir.';
+        if (sousTitrePm) sousTitrePm.textContent = 'Quatre familles, quatre boosters. Fais tourner le cercle du doigt, puis touche le sachet du milieu et glisse-le pour le déchirer.';
         var aideCartes = document.querySelector('.pm-cartes-aide');
         if (aideCartes) aideCartes.textContent = 'Balaye la carte de devant : elle passe derrière la pile · touche-la pour la retourner';
     }
@@ -925,9 +925,10 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
             if (MOBILE) {
                 if (vientDeGlisser) return;
                 /* un appui sur un sachet de côté l'amène au centre ; sur celui
-                   du milieu, il se déchire */
+                   du milieu, il ouvre la scène d'ouverture : c'est le
+                   glissement du doigt qui déchire le sachet, pas l'appui */
                 if (etat.actif !== i) { aller(i); return; }
-                dechirer(b, cat);
+                ouvrirScene(cat, b);
                 return;
             }
             if (etat.focus === i) return;
@@ -1079,17 +1080,11 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
                 '<div class="pm-scene-main" aria-hidden="true"></div>' +
             '</div>' +
             '<div class="pm-scene-flash" aria-hidden="true"></div>' +
-            '<p class="pm-scene-aide">Glisse le sachet vers la droite, comme pour arracher le haut.</p>' +
-            '<button class="pm-scene-bouton" type="button">Déchirer le booster</button>';
+            '<p class="pm-scene-aide">Attrape le haut du sachet et glisse-le vers la droite, comme pour l’arracher.</p>';
         document.body.appendChild(scene);
         scenePack = scene.querySelector('.pm-scene-pack');
 
         scene.querySelector('.pm-scene-retour').addEventListener('click', fermerScene);
-        scene.querySelector('.pm-scene-bouton').addEventListener('click', function () {
-            if (sceneParti) return;
-            sceneParti = true;
-            gagnerScene();
-        });
 
         scenePack.addEventListener('pointerdown', function (e) {
             if (sceneParti) return;
@@ -1130,6 +1125,9 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
 
         scenePack.addEventListener('pointerup', lacher);
         scenePack.addEventListener('pointercancel', lacher);
+        /* filet : si la capture du pointeur n'a pas pris, le doigt levé
+           ailleurs laisse quand même le sachet retomber */
+        window.addEventListener('pointerup', function () { if (sceneDrag) lacher(); });
 
         scenePack.addEventListener('keydown', function (e) {
             if (e.key !== 'Enter' && e.key !== ' ') return;
@@ -1145,6 +1143,14 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
         if (!scene) return;
         scene.style.setProperty('--p', p.toFixed(3));
         if (p > 0.02) scene.classList.add('touche');
+        /* un grain au passage du seuil : le sachet cède sous le doigt, on le
+           sent avant de le voir */
+        if (p >= 0.6 && !scene.__seuil) {
+            scene.__seuil = true;
+            if (navigator.vibrate) { try { navigator.vibrate(12); } catch (err) {} }
+        } else if (p < 0.55) {
+            scene.__seuil = false;
+        }
     }
 
     function ouvrirScene(cat, b) {
@@ -1155,6 +1161,7 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
         sceneBooster = b;
         sceneDrag = null;
         sceneParti = false;
+        scene.__seuil = false;
         scene.classList.remove('gagne', 'tire', 'rate', 'touche');
         scene.querySelector('.pm-scene-nom').textContent = cat.nom;
         scene.querySelector('.pm-scene-titre').textContent = cat.nom;
@@ -1177,6 +1184,7 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
         sceneBooster = null;
         sceneDrag = null;
         sceneParti = false;
+        scene.__seuil = false;
         majScene(0);
     }
 

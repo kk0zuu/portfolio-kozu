@@ -3481,8 +3481,23 @@
         background: linear-gradient(158deg, #FFFDF0 0%, #F4EBFF 55%, #E6F6DC 100%);
         border-bottom: 2px dashed rgba(11, 11, 12, 0.38);
         transform-origin: 0 100%;
-        transform: translate3d(0, calc(var(--p) * -62%), 0) rotate(calc(var(--p) * -2.5deg));
+        /* le bandeau se décolle vers la droite et vers le haut, comme une
+           languette qu'on arrache : c'est le doigt qui mène, `--p` suit la
+           course en continu (aucune transition, sinon le geste traîne) */
+        transform: translate3d(calc(var(--p) * 26%), calc(var(--p) * -62%), 0) rotate(calc(var(--p) * -6deg));
+        will-change: transform;
         box-shadow: 0 5px 12px rgba(0, 0, 0, 0.16);
+    }
+
+    /* le geste abandonné : le haut du sachet retombe avec un petit reproche */
+    .pm-scene.rate .pm-scene-haut {
+        animation: pm-scene-rate 0.45s cubic-bezier(0.3, 0, 0.4, 1);
+    }
+
+    @keyframes pm-scene-rate {
+        0% { transform: translate3d(calc(var(--p) * 26%), calc(var(--p) * -62%), 0) rotate(calc(var(--p) * -6deg)); }
+        45% { transform: translate3d(-2.4%, 2.5%, 0) rotate(0.9deg); }
+        100% { transform: translate3d(0, 0, 0) rotate(0); }
     }
 
     /* l'arête déchirée du sachet, sous la fente */
@@ -3561,11 +3576,16 @@
         left: 0;
         top: calc(30% - 6px);
         z-index: 5;
-        width: calc(var(--p) * 100%);
+        /* la fente s'allonge en `scaleX` et non en `width` : le doigt la suit
+           à chaque image sans refaire la mise en page */
+        width: 100%;
         height: 6px;
         border-radius: 4px;
         background: linear-gradient(90deg, #FF00FF, #FFFFFF 60%, #35A11A);
         box-shadow: 0 0 18px rgba(255, 255, 255, 0.9), 0 0 34px rgba(255, 0, 255, 0.8);
+        transform: scaleX(var(--p));
+        transform-origin: 0 50%;
+        will-change: transform;
         opacity: calc(var(--p) * 1.4);
     }
 
@@ -3665,28 +3685,6 @@
         color: rgba(255, 255, 255, 0.66);
     }
 
-    .pm-scene-bouton {
-        position: relative;
-        z-index: 2;
-        min-height: 2.9rem;
-        margin-top: 0.3rem;
-        padding: 0 1.2rem;
-        border: 2px solid #FFFDF0;
-        border-radius: 0.6rem;
-        background: transparent;
-        color: #FFFDF0;
-        font-family: var(--font-bungee);
-        font-size: 0.6rem;
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
-        -webkit-tap-highlight-color: transparent;
-    }
-
-    .pm-scene-bouton:active {
-        background: #FFFDF0;
-        color: #0B0B0C;
-    }
-
     /* le coup de flash quand le paquet cède */
     .pm-scene-flash {
         position: absolute;
@@ -3708,9 +3706,9 @@
     }
 
     .pm-scene.gagne .pm-scene-fente {
-        width: 100%;
+        transform: scaleX(1);
         opacity: 1;
-        transition: width 0.18s ease-out, opacity 0.18s ease-out;
+        transition: transform 0.18s ease-out, opacity 0.18s ease-out;
     }
 
     .pm-scene.gagne .pm-scene-corps {
@@ -3753,7 +3751,8 @@
     @media (prefers-reduced-motion: reduce) {
         .pm-scene-pack,
         .pm-scene-main,
-        .pm-scene-onglet {
+        .pm-scene-onglet,
+        .pm-scene.rate .pm-scene-haut {
             animation: none !important;
         }
     }
