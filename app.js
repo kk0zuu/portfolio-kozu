@@ -4492,6 +4492,31 @@ if (!document.body.classList.contains('photo-fusion') && !MOBILE_LEGER) construi
         });
     });
 
+    /* Fermeture au pouce : l'ouverture jouée à l'envers. Le <dialog> se ferme
+       vraiment à la fin de l'animation (la fente se referme sur le contenu) ;
+       ailleurs, ou en mouvement réduit, il se ferme d'un coup comme avant. */
+    var ecranMobile = window.matchMedia('(max-width: 768px)');
+    var calme = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    function fermerMentions(boite) {
+        if (!boite.open) return;
+        if (!ecranMobile.matches || calme.matches) { boite.close(); return; }
+        if (boite.classList.contains('mentions-sortie')) return;
+        boite.classList.add('mentions-sortie');
+        var fait = false;
+        function fin() {
+            if (fait) return;
+            fait = true;
+            boite.classList.remove('mentions-sortie');
+            boite.close();
+        }
+        var interieur = boite.querySelector('.mentions-boite');
+        if (interieur) interieur.addEventListener('animationend', fin, { once: true });
+        /* filet : l'animation peut être coupée (onglet caché, mouvement réduit
+           activé entre-temps) — la boîte doit se fermer quoi qu'il arrive */
+        setTimeout(fin, 560);
+    }
+
     ouvrants.forEach(function (btn) {
         btn.addEventListener('click', function () {
             var cible = btn.getAttribute('data-ouvrir-mentions');
@@ -4507,10 +4532,21 @@ if (!document.body.classList.contains('photo-fusion') && !MOBILE_LEGER) construi
         /* le clic sur le fond de la boîte (::backdrop) a la boîte pour cible ;
            les clics dans le contenu, eux, partent des enfants */
         boite.addEventListener('click', function (e) {
-            if (e.target === boite) boite.close();
+            if (e.target !== boite) return;
+            /* le clic extérieur fermerait la boîte d'un coup (closedby) : on
+               le retient pour laisser jouer la fermeture animée */
+            e.preventDefault();
+            fermerMentions(boite);
+        });
+        /* Échap et le clic extérieur passent par « cancel » : on le retient le
+           temps de jouer la fermeture, sinon la boîte disparaîtrait d'un coup */
+        boite.addEventListener('cancel', function (e) {
+            if (!ecranMobile.matches || calme.matches) return;
+            e.preventDefault();
+            fermerMentions(boite);
         });
         var fermer = boite.querySelector('[data-fermer-mentions]');
-        if (fermer) fermer.addEventListener('click', function () { boite.close(); });
+        if (fermer) fermer.addEventListener('click', function () { fermerMentions(boite); });
         /* l'événement « close » n'est pas toujours délivré (onglet en
            arrière-plan, moteur ancien) : l'attribut open est le signal fiable,
            y compris quand Échap ferme la boîte sans passer par nos boutons */

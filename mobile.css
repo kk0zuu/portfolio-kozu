@@ -2212,6 +2212,30 @@
         border-radius: 0.85rem;
     }
 
+    /* Fermeture : l'animation d'apparition jouée à l'envers — la fente
+       centrale se referme sur le contenu, le voile s'éclaircit, puis la boîte
+       se ferme pour de bon (app.js attend la fin de l'animation). */
+    /* noms propres à la fermeture : réutiliser ceux de l'ouverture ne relance
+       pas l'animation (déjà terminée), le navigateur la saute à son dernier
+       état et la fente se fermait d'un coup */
+    @keyframes mentionsFermeture {
+        from { clip-path: inset(0 0 0 0); }
+        to { clip-path: inset(0 50% 0 50%); }
+    }
+
+    @keyframes mentionsVoileFermeture {
+        from { opacity: 1; }
+        to { opacity: 0; }
+    }
+
+    .mentions.mentions-sortie .mentions-boite {
+        animation: mentionsFermeture 0.42s cubic-bezier(0.65, 0, 0.35, 1) both;
+    }
+
+    .mentions.mentions-sortie::backdrop {
+        animation: mentionsVoileFermeture 0.32s ease both;
+    }
+
     /* ======================================================================
        MODE LÉGER — même identité, moins de calculs
        Tout ce qui suit ne s'applique qu'au téléphone : la version PC garde
