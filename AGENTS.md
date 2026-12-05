@@ -798,6 +798,19 @@ Ajouter un objet dans `CATS` (`id`, `num` suivant, `nom`, `def`, `projets`), pui
   seule carte reçoit deux dos vides (`.pm-item--dos`, `.pm-face--vide`) pour que la pile se
   lise quand même ; sa carte sort puis revient devant. `focusin` amène au premier rang la
   carte atteinte au clavier.
+  **Le vol des cartes est celui du bureau** : `volerEntree()` fait partir les cartes de la
+  place du sachet, les fait sortir par le haut puis redescendre en pile ; `volerSortie()`
+  fait l'inverse et les fait rentrer dans le sachet. Pendant le vol, `.pm-cartes.vol` rend
+  le fond de l'écran transparent et `body.pm-cartes-vol` remonte la piste à `z-index: 70`
+  pour que le sachet passe devant les cartes (même figure que le `zIndex: 70` du bureau :
+  sans ça la piste, bloquée à 40 par `perspective`, ne peut pas dépasser l'écran des cartes
+  à 60). Le fond noir revient 380 ms après la fermeture, sinon il clignote sur le sachet.
+  **Le sachet reste déchiré jusqu'au rechargement**, comme sur PC : la pile `.pm-pile`
+  reparaît dans son ouverture et un nouvel appui rouvre les cartes sans rejouer la
+  déchirure. Comme `.pm-pile` n'existe pas sur un sachet au repos au doigt, elle n'est
+  affichée que par `.pm-booster.ouverte` et se mesure en `cqw` (largeur du `.pm-booster`,
+  devenu conteneur de requête) avec les valeurs du bureau : 108 cqw de large, 27,3 cqw de
+  haut, cartes de 93,3 × 124,3 cqw.
 - **Une famille sans projet fait planter la construction** du rail : le paquet empile
   `cat.projets[0].img`. Toujours au moins un projet par famille.
 - `notes[].c` est injecté tel quel dans l'attribut `class` : seules les valeurs `''`,

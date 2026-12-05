@@ -1838,11 +1838,14 @@
 
     /* la largeur du sachet tient compte de la hauteur d'écran : sur un petit
        téléphone il rétrécit, sur un grand il ne prend pas toute la largeur */
+    /* conteneur de requête : la pile de cartes du sachet ouvert se mesure
+       en cqw, donc à la largeur du sachet, quelle que soit sa taille */
     .pm-booster {
         position: absolute;
         left: 50%;
         top: 44%;
         width: min(54vw, 13.5rem, 33vh);
+        container-type: inline-size;
         margin: 0;
         text-align: center;
         transform-origin: 50% 50%;
@@ -1987,9 +1990,28 @@
         display: none;
     }
 
-    /* la pile qui dépasse du sachet n'a pas la place sous un sachet de poche */
+    /* la pile qui dépasse du sachet n'a pas la place sous un sachet au repos ;
+       sur un sachet ouvert, elle reparaît et épouse sa taille (les valeurs du
+       bureau, ramenées en cqw : 1cqw = 1 % de la largeur du sachet) */
     .pm-pile {
         display: none;
+    }
+
+    .pm-booster.ouverte .pm-pile {
+        display: block;
+        left: 50%;
+        top: 6cqw;
+        bottom: auto;
+        width: 108cqw;
+        height: 27.3cqw;
+        margin-left: -54cqw;
+    }
+
+    .pm-booster.ouverte .pm-pile i {
+        top: 4cqw;
+        width: 93.3cqw;
+        height: 124.3cqw;
+        margin-left: -46.7cqw;
     }
 
     /* la définition ne s'affiche que sous le sachet du milieu, lisible au
@@ -2038,8 +2060,21 @@
         justify-content: flex-start;
         /* opaque : derrière, le rail ne doit pas transparaître sous les cartes */
         background: #0B0B0C;
+        transition: opacity 0.3s ease, visibility 0.3s, background-color 0.35s ease;
         overscroll-behavior: contain;
         -webkit-overflow-scrolling: touch;
+    }
+
+    /* pendant le vol des cartes, l'écran laisse voir le sachet : le fond noir
+       revient seulement une fois les cartes posées */
+    .pm-cartes.vol {
+        background: transparent;
+    }
+
+    /* le sachet doit passer devant les cartes qui sortent de lui, comme sur
+       PC où il est remonté au-dessus de l'écran des cartes le temps du vol */
+    body.pm-cartes-vol .pm-piste {
+        z-index: 70;
     }
 
     /* la barre de retour passe sous la capsule du titre, pas derrière */

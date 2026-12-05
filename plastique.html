@@ -376,7 +376,7 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
             border-radius: 8px;
         }
 </style>
-    <link rel="stylesheet" href="mobile.css?v=117" media="(max-width: 768px)">
+    <link rel="stylesheet" href="mobile.css?v=118" media="(max-width: 768px)">
 </head>
 <body class="pm-page sans-lightbox">
 <a class="lien-evitement" href="#pmRail">Aller au contenu</a>
@@ -628,6 +628,7 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
     var SOBRE = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     var pileEls = [];
     var pileAnime = false;
+    var minuteurVol = null;
 
     function deux(n) { return (n < 10 ? '0' : '') + n; }
 
@@ -1282,13 +1283,14 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
         });
     }
 
-    function monterPile(cat) {
+    function monterPile(cat, sansEntree) {
         if (cat.projets.length === 1) grille.insertAdjacentHTML('beforeend', dosVide() + dosVide());
         pileEls = Array.prototype.slice.call(grille.querySelectorAll('.pm-item'));
         pileAnime = false;
         pilePlacer(0);
         brancherPile();
-        if (SOBRE) return;
+        /* le vol depuis le sachet (voir volerEntree) remplace l'apparition */
+        if (SOBRE || sansEntree) return;
 
         gsap.from(pileEls, { opacity: 0, duration: 0.35, stagger: 0.06, clearProps: 'opacity' });
 
@@ -1303,6 +1305,113 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
                       onComplete: function () { pilePlacer(0); }
                   });
               } });
+    }
+
+    /* ---------- au doigt : les cartes sortent du sachet ----------
+       Même vol qu'à la souris, à l'échelle du pouce : les cartes de la pile
+       partent de la place du sachet, montent hors de l'écran, puis
+       redescendent se poser en pile. Le sachet passe devant elles tant
+       qu'elles en sortent (body.pm-cartes-vol), et l'écran des cartes reste
+       transparent pour qu'on les voie voyager. */
+    function volerEntree(b) {
+        var pack = b.querySelector('.pm-pack');
+        var items = pileEls.slice();
+        if (!items.length || !pack || SOBRE) return;
+
+        clearTimeout(minuteurVol);
+        document.body.classList.add('pm-cartes-vol');
+        cartesEl.classList.add('vol');
+        cartesEl.classList.add('en-attente');
+        pileAnime = true;
+
+        var pr = pack.getBoundingClientRect();
+        var n = items.length;
+        var tl = gsap.timeline();
+        var finMontee = 0;
+
+        items.forEach(function (item, i) {
+            var r = item.getBoundingClientRect();
+            var dx = (pr.left + pr.width / 2) - (r.left + r.width / 2);
+            var dy = pr.top - r.top;
+            var sc = pr.width / r.width;
+            item.style.pointerEvents = 'none';
+            gsap.set(item, { x: dx, y: dy, scale: sc, rotation: i % 2 ? 2 : -2, opacity: 1, zIndex: n - i });
+            /* juste de quoi sortir entièrement par le haut de l'écran */
+            var course = pr.top + r.height * sc + 80;
+            tl.to(item, { y: dy - course, duration: 0.5, ease: 'power2.inOut' }, i * 0.07);
+            finMontee = Math.max(finMontee, i * 0.07 + 0.5);
+        });
+
+        /* cartes hors champ : le sachet repasse derrière, l'en-tête reparaît */
+        tl.add(function () {
+            document.body.classList.remove('pm-cartes-vol');
+            cartesEl.classList.remove('en-attente');
+        }, finMontee);
+
+        items.forEach(function (item, i) {
+            var fin = placeDe(i);
+            tl.to(item, {
+                x: fin.x, y: fin.y, scale: fin.scale, rotation: fin.rotation,
+                duration: 0.7, ease: 'power3.out'
+            }, finMontee + 0.22 + i * 0.06);
+        });
+
+        tl.add(function () {
+            cartesEl.classList.remove('vol');
+            pilePlacer(0);
+            pileAnime = false;
+        }, finMontee + 0.24 + n * 0.06 + 0.7);
+
+        /* filet de sécurité si les animations sont suspendues */
+        setTimeout(function () {
+            if (!document.body.classList.contains('pm-cartes-vol')) return;
+            document.body.classList.remove('pm-cartes-vol');
+            cartesEl.classList.remove('vol');
+            pilePlacer(0);
+            pileAnime = false;
+        }, 4000);
+    }
+
+    /* le retour : les cartes quittent l'écran par le haut, le sachet
+       reparaît, puis elles redescendent dedans et l'écran s'efface */
+    function volerSortie(b) {
+        var pack = b ? b.querySelector('.pm-pack') : null;
+        var items = pileEls.slice();
+        if (!items.length || !pack || SOBRE) { terminerFermeture(); return; }
+
+        pileAnime = true;
+        cartesEl.classList.add('en-attente');
+
+        var pr = pack.getBoundingClientRect();
+        var tl = gsap.timeline({ onComplete: terminerFermeture });
+        var finMontee = 0;
+
+        items.forEach(function (item, i) {
+            var r = item.getBoundingClientRect();
+            item.style.pointerEvents = 'none';
+            item.__cible = {
+                x: (pr.left + pr.width / 2) - (r.left + r.width / 2),
+                y: pr.top - r.top,
+                scale: pr.width / r.width,
+                rotation: i % 2 ? 2 : -2
+            };
+            var y = Number(gsap.getProperty(item, 'y')) || 0;
+            tl.to(item, { y: y - (r.top + r.height + 80), duration: 0.45, ease: 'power2.inOut' }, i * 0.06);
+            finMontee = Math.max(finMontee, i * 0.06 + 0.45);
+        });
+
+        /* cartes hors champ : le rail reparaît, le sachet passe devant elles */
+        tl.add(function () {
+            document.body.classList.add('pm-cartes-vol');
+            cartesEl.classList.add('vol');
+        }, Math.max(0, finMontee - 0.15));
+
+        items.forEach(function (item, i) {
+            tl.to(item, Object.assign({ duration: 0.5, ease: 'power2.out' }, item.__cible), finMontee + 0.1 + i * 0.06);
+        });
+
+        /* filet de sécurité si les animations sont suspendues */
+        setTimeout(terminerFermeture, 3200);
     }
 
     function ouvrirCartes(cat, b) {
@@ -1329,7 +1438,12 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
             document.body.classList.add('pm-cartes-ouvertes');
             cartesEl.scrollTop = 0;
             b.classList.add('cartes-sorties');
-            monterPile(cat);
+            clearTimeout(minuteurVol);
+            /* le vol ne part que du sachet mis au point : ouvert depuis la
+               roue, il ne joue pas et les cartes se posent simplement */
+            var vole = b.classList.contains('focus');
+            monterPile(cat, vole);
+            if (vole) volerEntree(b);
             return;
         }
 
@@ -1382,8 +1496,8 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
         var items = Array.prototype.slice.call(grille.querySelectorAll('.pm-item'));
 
         if (!items.length || !pack) { terminerFermeture(); return; }
-        /* au doigt, pas de vol de cartes : l'écran s'efface en fondu (CSS) */
-        if (MOBILE) { terminerFermeture(); return; }
+        /* au doigt, les cartes remontent puis rentrent dans le sachet */
+        if (MOBILE) { volerSortie(b); return; }
 
         var pile = b.querySelector('.pm-pile i:nth-child(2)') || pack;
         var pr = pile.getBoundingClientRect();
@@ -1432,21 +1546,23 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
             pileEls.forEach(function (el) { gsap.killTweensOf(el); });
             pileEls = [];
             pileAnime = false;
+            /* le fond noir de l'écran revient après l'effacement : le remettre
+               tout de suite ferait clignoter un cadre sombre sur le sachet
+               ouvert, qui doit rester visible derrière */
+            clearTimeout(minuteurVol);
+            minuteurVol = setTimeout(function () {
+                cartesEl.classList.remove('vol');
+                document.body.classList.remove('pm-cartes-vol');
+            }, 380);
         }
         grille.replaceChildren();
         if (catCourante) {
             var b = boosters[CATS.indexOf(catCourante)];
             if (b) {
                 b.classList.remove('cartes-sorties');
-                /* Au doigt, le sachet se referme : sans la pile de cartes du
-                   bureau, un paquet déchiré et vide ne montrerait plus rien.
-                   On garde seulement le souvenir qu'il a été ouvert : l'appui
-                   suivant rouvrira les cartes sans rejouer la déchirure. */
-                if (MOBILE) {
-                    b.classList.remove('ouverte');
-                    var packFerme = b.querySelector('.pm-pack');
-                    if (packFerme) packFerme.classList.remove('ouverte');
-                }
+                /* le sachet reste ouvert jusqu'au rechargement, comme sur PC :
+                   la pile reparaît dans son ouverture et l'appui suivant
+                   rouvre les cartes sans rejouer la déchirure */
                 gsap.set(b, { zIndex: 50 });
             }
         }
