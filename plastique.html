@@ -375,7 +375,7 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
             border-radius: 8px;
         }
 </style>
-    <link rel="stylesheet" href="mobile.css?v=1" media="(max-width: 768px)">
+    <link rel="stylesheet" href="mobile.css?v=4" media="(max-width: 768px)">
 </head>
 <body class="pm-page sans-lightbox">
 <a class="lien-evitement" href="#pmRail">Aller au contenu</a>
@@ -617,6 +617,9 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
     var flou = document.getElementById('pmFlou');
     var boosters = [];
     var catCourante = null;
+    /* Sous 768 px, le rail circulaire et le geste de déchirure sont remplacés
+       par des fiches et un bouton : voir la couche mobile.css. */
+    var MOBILE = window.matchMedia('(max-width: 768px)').matches;
 
     function deux(n) { return (n < 10 ? '0' : '') + n; }
 
@@ -646,7 +649,32 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
         piste.appendChild(b);
         boosters.push(b);
         brancher(b, cat, i);
+
+        /* mobile : un vrai bouton, pour que l'ouverture ne soit plus un geste
+           à deviner. Il n'existe pas au-dessus de 768 px. */
+        if (MOBILE) {
+            var boutonOuvrir = document.createElement('button');
+            boutonOuvrir.type = 'button';
+            boutonOuvrir.className = 'pm-ouvrir';
+            boutonOuvrir.textContent = 'Ouvrir le booster';
+            boutonOuvrir.addEventListener('click', function (e) {
+                e.stopPropagation();
+                if (etat.ouvertes[cat.id]) { ouvrirCartes(cat, b); return; }
+                dechirer(b, cat);
+            });
+            b.appendChild(boutonOuvrir);
+        }
     });
+
+    /* les consignes de la page, réécrites pour le doigt (mobile uniquement) */
+    if (MOBILE) {
+        var sousTitrePm = document.querySelector('.pm-sous');
+        if (sousTitrePm) sousTitrePm.textContent = "Quatre familles, quatre boosters. Touche un paquet pour l'ouvrir, puis retourne les cartes des projets.";
+        var aidePm = document.querySelector('.pm-aide');
+        if (aidePm) aidePm.textContent = 'Touche un booster pour l’ouvrir.';
+        var aideCartes = document.querySelector('.pm-cartes-aide');
+        if (aideCartes) aideCartes.textContent = 'Touche une carte pour la retourner · touche « Voir le projet » pour l’ouvrir.';
+    }
 
     function placer() {
         var total = CATS.length;
@@ -784,7 +812,7 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
 
         // même perspective au survol que les cartes projets, en plus marqué
         b.addEventListener('pointermove', function (e) {
-            if (etat.focus >= 0) return;
+            if (MOBILE || etat.focus >= 0) return;
             var r = pack.getBoundingClientRect();
             var px = (e.clientX - r.left) / r.width - 0.5;
             var py = (e.clientY - r.top) / r.height - 0.5;
@@ -816,6 +844,14 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
         b.addEventListener('click', function (e) {
             if (b.getAttribute('data-tire') === '1') return;
             if (e.target.closest('.pm-poignee')) return;
+            if (e.target.closest('.pm-ouvrir')) return;
+            /* mobile : un appui suffit à ouvrir le paquet, sans mise au point
+               ni glisser à deviner */
+            if (MOBILE) {
+                if (etat.ouvertes[cat.id]) { ouvrirCartes(cat, b); return; }
+                dechirer(b, cat);
+                return;
+            }
             if (etat.ouvertes[cat.id]) { ouvrirCartes(cat, b); return; }
             if (etat.focus === i) return;
             if (etat.focus >= 0) return;
@@ -952,7 +988,7 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
             var timer = null;
 
             item.addEventListener('pointermove', function (e) {
-                if (carte.classList.contains('retournee')) return;
+                if (MOBILE || carte.classList.contains('retournee')) return;
                 var r = item.getBoundingClientRect();
                 var px = (e.clientX - r.left) / r.width - 0.5;
                 var py = (e.clientY - r.top) / r.height - 0.5;
@@ -1001,6 +1037,15 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
         cartesEl.scrollTop = 0;
         b.classList.add('cartes-sorties');
 
+        /* mobile : pas de vols de cartes calculés sur une pile masquée, la
+           grille se pose simplement au-dessus du flou */
+        if (MOBILE) {
+            gsap.set(b, { zIndex: 45 });
+            cartesEl.classList.remove('en-attente');
+            flou.classList.add('on');
+            return;
+        }
+
         var items = Array.prototype.slice.call(grille.querySelectorAll('.pm-item'));
         var pile = b.querySelector('.pm-pile i:nth-child(2)') || pack;
         var pr = pile.getBoundingClientRect();
@@ -1038,6 +1083,7 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
     }
 
     function fermerCartes() {
+        if (MOBILE) { terminerFermeture(); return; }
         var b = boosters[CATS.indexOf(catCourante)];
         var pack = b ? b.querySelector('.pm-pack') : null;
         var items = Array.prototype.slice.call(grille.querySelectorAll('.pm-item'));

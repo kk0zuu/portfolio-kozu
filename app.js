@@ -1508,7 +1508,13 @@ mm.add({
     function trame() {
         const w = window.innerWidth;
         const h = window.innerHeight;
-        const pas = Math.round(Math.max(200, Math.min(w, h) / 4));
+        /* sous 768 px, les étoiles se resserrent et rapetissent : le ciel
+           reste lisible sur un écran de poche, au lieu de quatre grosses
+           étoiles perdues. Au-dessus, la trame d'origine est intacte. */
+        const mobile = window.matchMedia('(max-width: 768px)').matches;
+        const pas = mobile
+            ? Math.round(Math.max(96, Math.min(w, h) / 6))
+            : Math.round(Math.max(200, Math.min(w, h) / 4));
         return { pas: pas, L: (Math.ceil(Math.max(w, h) / pas) + 1) * pas, w: w, h: h };
     }
 
@@ -2408,6 +2414,12 @@ if (!document.body.classList.contains('photo-fusion')) construireTambour();
     // saisir une lettre
     function brancher(c) {
         c.el.addEventListener('pointerdown', function (e) {
+            /* au doigt, le premier appui vaut aussi activation : sans ça, il
+               faudrait un geste « perdu » avant de pouvoir saisir une lettre */
+            if (!actif) {
+                sourisVue = true;
+                activer();
+            }
             if (!actif || e.button !== 0) return;
             e.preventDefault();
             if (c.dansCase && window.caseSecrete) window.caseSecrete.retirer(c);
@@ -2524,7 +2536,8 @@ if (!document.body.classList.contains('photo-fusion')) construireTambour();
     };
 
     window.addEventListener('pointermove', function (e) {
-        if (e.pointerType === 'mouse' || e.pointerType === '') sourisVue = true;
+        var tactile = window.matchMedia('(max-width: 768px)').matches;
+        if (e.pointerType === 'mouse' || e.pointerType === '' || (tactile && e.pointerType === 'touch')) sourisVue = true;
         if (!actif) activer();
 
         var now = performance.now();

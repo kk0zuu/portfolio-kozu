@@ -816,7 +816,7 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
             border-radius: 8px;
         }
 </style>
-    <link rel="stylesheet" href="mobile.css?v=1" media="(max-width: 768px)">
+    <link rel="stylesheet" href="mobile.css?v=4" media="(max-width: 768px)">
 </head>
 <body class="sans-lightbox">
     <a class="lien-evitement" href="#contenu">Aller au contenu</a>
@@ -1202,13 +1202,75 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
     b.innerHTML = '<span class="idx">' + cat.num + '</span>' +
                   '<span class="cn">' + cat.nom + '</span>' +
                   '<span class="cc">' + cat.projets.length + ' projets</span>';
-    b.addEventListener('mouseenter', function () { apercuCat(i); });
-    b.addEventListener('focus', function () { apercuCat(i); });
+    b.addEventListener('mouseenter', function () { apercuCat(i); if (window.__diapoSync) window.__diapoSync(i); });
+    b.addEventListener('focus', function () { apercuCat(i); if (window.__diapoSync) window.__diapoSync(i); });
     b.addEventListener('click', function () { ouvrirRayon(i); });
     liste.appendChild(b);
   });
 
   apercuCat(0);
+
+  /* ---------------- l'aperçu en diaporama, sous 768 px ----------------
+     Sans survol, l'aperçu resterait figé sur la première catégorie. Il défile
+     donc tout seul, et les pastilles permettent de revenir sur une famille.
+     Au-dessus de 768 px, rien n'est créé : le survol reste maître. */
+  (function diaporamaMobile() {
+    if (!window.matchMedia('(max-width: 768px)').matches) return;
+    var bloc = document.querySelector('.preview');
+    if (!bloc) return;
+
+    var points = document.createElement('div');
+    points.className = 'diapo-points';
+    points.setAttribute('role', 'group');
+    points.setAttribute('aria-label', 'Choisir la catégorie de l’aperçu');
+    var boutons = [];
+    var courant = 0;
+    var minuteur = null;
+
+    function choisir(i) {
+      courant = i;
+      boutons.forEach(function (b, k) {
+        if (k === i) b.setAttribute('aria-current', 'true');
+        else b.removeAttribute('aria-current');
+      });
+      apercuCat(i);
+    }
+
+    CATS.forEach(function (cat, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('aria-label', 'Aperçu ' + cat.num + ' · ' + cat.nom);
+      b.addEventListener('click', function () { choisir(i); relancer(); });
+      points.appendChild(b);
+      boutons.push(b);
+    });
+    bloc.appendChild(points);
+
+    function demarrer() {
+      if (minuteur) return;
+      minuteur = setInterval(function () {
+        choisir((courant + 1) % CATS.length);
+      }, 3800);
+    }
+
+    function relancer() {
+      clearInterval(minuteur);
+      minuteur = null;
+      demarrer();
+    }
+
+    choisir(0);
+    window.__diapoSync = choisir;
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    demarrer();
+
+    /* on touche une catégorie : le diapo s'arrête au lieu de changer sous le doigt */
+    liste.addEventListener('pointerdown', function () {
+      clearInterval(minuteur);
+      minuteur = null;
+    }, { passive: true });
+  })();
 
   /* ---------------- rayon ---------------- */
   var rayon = document.getElementById('rayon');
