@@ -4550,3 +4550,169 @@ if (!document.body.classList.contains('photo-fusion') && !MOBILE_LEGER) construi
 
     accorder();
 })();
+
+/* --------------------------------------------------------------------------
+   BARRE DU TITRE — le masthead permanent
+   --------------------------------------------------------------------------
+   Le collage du titre d'accueil (« IAN BOSSUT-GANDOU ») repris en petit, sur
+   une seule ligne, dans une barre fixe collée au bord haut du site. Ce sont
+   les mêmes lettres que le grand titre : mêmes polices une à une, mêmes
+   découpes de ciseaux, même alternance magenta / vert (les listes ci-dessous
+   recopient la génération du hero, section « GÉNÉRATION DU TITRE RANSOM
+   NOTE »). Seule l'amplitude du hasard change : rotations et ombres
+   minuscules, pour que la ligne reste nette à la taille d'un libellé.
+
+   Le masthead s'allume (`barre-titre-vue` sur <html>) : d'emblée sur les
+   pages intérieures, et sur l'accueil seulement quand le grand titre a passé
+   sous le bord haut. Sur les deux axes de Photographie, c'est le CSS qui
+   l'éteint (`body.etape-domaine`). La barre de navigation, elle, est toujours
+   posée sous lui : rien ne bouge quand il apparaît.
+   -------------------------------------------------------------------------- */
+(function initBarreTitre() {
+    const nav = document.querySelector('.top-bar');
+    if (!nav || !document.body) return;
+
+    const mots = [
+        { text: 'IAN', dash: false },
+        { text: 'BOSSUT', dash: false },
+        { text: '-', dash: true },
+        { text: 'GANDOU', dash: false }
+    ];
+
+    const polices = [
+        'ransom-font-archivo',
+        'ransom-font-playfair',
+        'ransom-font-typewriter',
+        'ransom-font-bungee',
+        'ransom-font-cinzel',
+        'ransom-font-bebas',
+        'ransom-font-playfair',
+        'ransom-font-typewriter',
+        'ransom-font-cinzel',
+        'ransom-font-bebas',
+        'ransom-font-archivo',
+        'ransom-font-playfair',
+        'ransom-font-typewriter',
+        'ransom-font-cinzel',
+        'ransom-font-bungee',
+        'ransom-font-bebas'
+    ];
+
+    const contours = [
+        'letter-style-black',
+        'letter-style-white-black-stroke',
+        'letter-style-black-white-stroke'
+    ];
+
+    const hasard = function (a, b) {
+        const valeur = (typeof gsap !== 'undefined' && gsap.utils)
+            ? gsap.utils.random(a, b)
+            : a + Math.random() * (b - a);
+        return valeur.toFixed(1);
+    };
+
+    let lettreIndex = 0;
+    let html = '';
+
+    mots.forEach(function (mot, rang) {
+        if (rang === 1) html += '<span class="ransom-word-space"></span>';
+        else if (rang === 2 || rang === 3) html += '<span class="ransom-dash-space"></span>';
+
+        mot.text.split('').forEach(function (lettre) {
+            const couleur = (lettreIndex % 2 === 0) ? 'ransom-purple' : 'ransom-green';
+            const decoupe = 'clip-cut-' + (lettreIndex % 6);
+            const police = polices[lettreIndex] || 'ransom-font-archivo';
+            const contour = contours[Math.floor(Math.random() * contours.length)];
+            const rot = hasard(-2.6, 2.6);
+            const dy = hasard(-1.2, 1.2);
+            const ox = hasard(-2, 2);
+            const oy = hasard(1.5, 2.5);
+
+            html +=
+                '<span class="ransom-wrapper' + (mot.dash ? '' : ' letter-in-word') + '" ' +
+                'style="--shadow-x:' + ox + 'px; --shadow-y:' + oy + 'px; --shadow-blur:1.5px; ' +
+                'transform:translateY(' + dy + 'px) rotate(' + rot + 'deg);">' +
+                '<span class="ransom-card ' + couleur + ' ' + decoupe + ' ' + police + ' ' + contour + '">' +
+                lettre + '</span></span>';
+
+            lettreIndex++;
+        });
+    });
+
+    const barre = document.createElement('a');
+    barre.className = 'barre-titre';
+    barre.href = 'index.html';
+    barre.setAttribute('aria-label', 'Ian Bossut‑Gandou — retour à l\'accueil');
+
+    const ligne = document.createElement('span');
+    ligne.className = 'barre-titre-lettres';
+    ligne.setAttribute('aria-hidden', 'true');
+    ligne.innerHTML = html;
+    barre.appendChild(ligne);
+
+    /* après le lien d'évitement et avant la barre de navigation : le premier
+       Tab arrive donc sur le titre après « Aller au contenu » */
+    nav.parentNode.insertBefore(barre, nav);
+
+    const racine = document.documentElement;
+    const fichier = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+    const accueil = fichier === '' || fichier === 'index.html';
+
+    const montrer = function () { racine.classList.add('barre-titre-vue'); };
+    const cacher = function () { racine.classList.remove('barre-titre-vue'); };
+
+    if (!accueil) {
+        montrer();
+    } else {
+        const titre = document.getElementById('hero-title');
+        if (titre) {
+            if ('IntersectionObserver' in window) {
+                /* le cadre d'observation commence sous la barre : dès que le
+                   titre sort par le haut, le masthead prend sa place */
+                const observateur = new IntersectionObserver(function (entrees) {
+                    const entree = entrees[entrees.length - 1];
+                    if (!entree) return;
+                    if (entree.isIntersecting) cacher(); else montrer();
+                }, {
+                    rootMargin: '-' + Math.round(barre.offsetHeight || 40) + 'px 0px 0px 0px',
+                    threshold: 0
+                });
+                observateur.observe(titre);
+            } else {
+                let attente = false;
+                const verifier = function () {
+                    attente = false;
+                    const r = titre.getBoundingClientRect();
+                    if (r.bottom <= (barre.offsetHeight || 40)) montrer(); else cacher();
+                };
+                window.addEventListener('scroll', function () {
+                    if (attente) return;
+                    attente = true;
+                    requestAnimationFrame(verifier);
+                }, { passive: true });
+                verifier();
+            }
+        }
+    }
+
+    /* la ligne doit tenir sur une seule ligne : si les lettres ne rentrent pas
+       (très petit écran, zoom du navigateur), on réduit le bloc d'un coup au
+       lieu de laisser le titre sortir de la barre */
+    const ajuster = function () {
+        ligne.style.transform = '';
+        const dispo = barre.clientWidth - 24;
+        const naturel = ligne.scrollWidth;
+        if (dispo > 0 && naturel > dispo) {
+            ligne.style.transform = 'scale(' + (dispo / naturel).toFixed(3) + ')';
+        }
+    };
+
+    ajuster();
+    window.addEventListener('load', ajuster);
+
+    let minuteurAjustage;
+    window.addEventListener('resize', function () {
+        clearTimeout(minuteurAjustage);
+        minuteurAjustage = setTimeout(ajuster, 150);
+    });
+})();

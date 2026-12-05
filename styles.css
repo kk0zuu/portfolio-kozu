@@ -27,6 +27,9 @@
     --font-ransom-typewriter: 'Special Elite', cursive;
     --font-ransom-cinzel: 'Cinzel', serif;
     --font-ransom-tall: 'Bebas Neue', sans-serif;
+
+    /* hauteur de la barre du titre : la barre de navigation se cale dessous */
+    --barre-titre-h: 2.5rem;
 }
 
 /* FOND PHOTOGRAPHIQUE DE L'ACCUEIL : s'efface au fil du scroll */
@@ -63,7 +66,8 @@ body {
 /* Top Bar */
 .top-bar {
     position: fixed;
-    top: 1rem;
+    /* sous la barre du titre, qui occupe le bord haut de l'écran */
+    top: calc(var(--barre-titre-h) + 0.45rem);
     left: 0;
     right: 0;
     margin: 0 1rem;
@@ -185,6 +189,114 @@ body.pm-page .top-bar a:hover {
     from { opacity: 0; transform: scaleX(0.15) scaleY(0.4); filter: blur(4px); }
     55% { opacity: 1; }
     to { opacity: 1; transform: scaleX(1) scaleY(1); filter: blur(0); }
+}
+
+/* ==========================================================================
+   BARRE DU TITRE — le masthead permanent
+   --------------------------------------------------------------------------
+   Le collage du titre d'accueil (« IAN BOSSUT-GANDOU ») repris en petit, sur
+   une seule ligne, dans une barre fixe collée au bord haut. Elle occupe la
+   place au-dessus de la barre de navigation, qui descend d'autant : la barre
+   de navigation est donc toujours posée à `--barre-titre-h` du haut, même
+   quand le masthead s'efface, et rien ne saute.
+
+   États : `barre-titre-vue` sur `<html>` (posée par app.js) l'allume. Sur
+   l'accueil elle reste éteinte tant que le grand titre n'est pas passé
+   dessous ; sur les autres pages elle est allumée d'emblée ; sur les deux
+   axes de Photographie elle s'efface (le domaine tient l'écran) par la règle
+   `body.etape-domaine` plus bas.
+
+   Z-index 1050 : au-dessus de la barre de navigation (1000), sous les volets
+   du choix photo (1100) et sous les voiles de sas (1300 et plus).
+   ========================================================================== */
+.barre-titre {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: var(--barre-titre-h);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 0.75rem;
+    background: var(--color-black);
+    border-bottom: 2px solid rgba(255, 255, 255, 0.16);
+    z-index: 1050;
+    text-decoration: none;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-100%);
+    transition: opacity 0.3s ease,
+                transform 0.36s cubic-bezier(0.22, 0.61, 0.36, 1),
+                visibility 0s linear 0.36s;
+}
+
+html.barre-titre-vue .barre-titre {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: opacity 0.3s ease,
+                transform 0.36s cubic-bezier(0.22, 0.61, 0.36, 1),
+                visibility 0s;
+}
+
+.barre-titre:hover { filter: brightness(1.08); }
+
+.barre-titre:focus-visible {
+    outline: 3px solid var(--color-neon-pink);
+    outline-offset: -3px;
+}
+
+.barre-titre-lettres {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    transform-origin: 50% 50%;
+}
+
+/* les cartes du collage, à l'échelle d'une ligne de texte : mêmes découpes et
+   mêmes couleurs que le grand titre, sans les ombres portées du hero */
+.barre-titre .ransom-wrapper {
+    filter: drop-shadow(var(--shadow-x, 1px) var(--shadow-y, 2px) var(--shadow-blur, 1.5px) rgba(0, 0, 0, 0.5));
+    will-change: auto;
+    transition: none;
+}
+
+.barre-titre .ransom-wrapper.letter-in-word {
+    margin: 0 -0.5px;
+}
+
+.barre-titre .ransom-card {
+    min-width: 0;
+    height: auto;
+    padding: 0.1rem 0.18rem 0.14rem;
+    border-width: 1.5px;
+    font-size: clamp(0.74rem, 1.05vw, 0.95rem);
+    line-height: 1.15;
+}
+
+.barre-titre .ransom-word-space { width: 0.7em; }
+.barre-titre .ransom-dash-space { width: 0.34em; }
+
+/* Sur les deux axes de Photographie, le domaine occupe l'écran : le masthead
+   se retire (la règle est après celle de l'état allumé, à spécificité égale). */
+body.photo-fusion.etape-domaine .barre-titre {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-100%);
+    pointer-events: none;
+    transition: opacity 0.25s ease,
+                transform 0.3s cubic-bezier(0.22, 0.61, 0.36, 1),
+                visibility 0s linear 0.3s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .barre-titre,
+    html.barre-titre-vue .barre-titre,
+    body.photo-fusion.etape-domaine .barre-titre {
+        transition: none;
+    }
 }
 
 * {
