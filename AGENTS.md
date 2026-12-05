@@ -782,7 +782,9 @@ Ajouter un objet dans `CATS` (`id`, `num` suivant, `nom`, `def`, `projets`), pui
   Un appui sur un sachet de côté l'amène au milieu ; un appui sur celui du milieu fait la
   **même mise au point que le survol du bureau** (`entrerFocus()` : voile, sachet à 1,3, les
   autres effacés), avec en plus un recentrage vertical (`centreY`, à 46 % de l'écran) et la
-  languette `.pm-poignee` — 44 px au doigt — qui apparaît avec son indice. C'est elle qu'on
+  languette `.pm-poignee` — 44 px au doigt, qui apparaît avec son indice et garde la
+  pulsation du bureau (`pm-pulse`, 1,9 s en bouche ; elle est exclue de la règle mobile qui
+  arrête les animations en boucle, et coupée en `prefers-reduced-motion`). C'est elle qu'on
   tire d'un bord à l'autre (`debut()` / `suivre()` / `fin()`, seuil 0,72) : même fente, même
   déchirure qu'à la souris (`dechirer()`, le haut du sachet s'envole en `.pm-foil`, puis
   `ouvrirCartes()`). **Il n'y a plus de scène d'ouverture séparée sur mobile** : le geste et

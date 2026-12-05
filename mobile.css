@@ -1905,6 +1905,19 @@
         height: 11px;
     }
 
+    /* même pulsation qu'au bureau (pm-pulse, dans plastique.html) : l'anneau
+       respire pour montrer que c'est cette languette qu'on attrape. Elle est
+       exclue de la règle qui arrête les animations en boucle plus bas. */
+    .pm-booster.focus .pm-poignee {
+        animation: pm-pulse 1.9s ease-out infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .pm-booster.focus .pm-poignee {
+            animation: none;
+        }
+    }
+
     .pm-indice {
         left: 48px;
         top: 30px;
@@ -2925,7 +2938,6 @@
        ni de pulsation continue. */
     .descendre,
     .cs-cosm-tour,
-    .pm-poignee,
     .titre-saisie,
     .titre-saisie-point,
     .hero-section.titre-invite #hero-title > .ransom-wrapper:first-of-type .ransom-card {
