@@ -20,29 +20,34 @@
     }
 
     /* ---------- La capsule du titre ----------
-       Le collage de lettres du masthead garde son identité, mais prend le
-       langage des capsules du site (« Où on va ? », le dock) : noir du site,
-       même rayon de 1rem, mêmes marges latérales que le dock, verre sombre qui
-       laisse deviner la page qui défile dessous. Détachée du bord, elle se lit
-       comme un objet posé sur la page au lieu d'un bandeau collé. */
+       Le collage de lettres du masthead garde son identité, mais prend
+       exactement le verre du dock (`.dock-mobile` plus bas) : même fond, même
+       bordure, même rayon de 1rem, mêmes marges latérales, même ombre. Les
+       deux capsules sont les deux faces du même objet — le titre en haut, la
+       navigation en bas — et suivent ensemble le ton de la page : plaque
+       claire sur les pages claires, plaque fumée sur les pages sombres (règle
+       suivante). Ce sont les valeurs effectives du mode léger : sous 768 px,
+       aucun `backdrop-filter` ne tourne (voir « MODE LÉGER » plus bas), donc
+       le verre est rendu par une teinte presque opaque, pas par un flou.
+       Détachée du bord, elle se lit comme un objet posé sur la page au lieu
+       d'un bandeau collé. */
     .barre-titre {
         top: var(--barre-titre-top);
         left: 0.6rem;
         right: 0.6rem;
         height: var(--barre-titre-h);
         padding: 0 0.85rem;
-        background: rgba(8, 8, 9, 0.86);
-        -webkit-backdrop-filter: blur(14px) saturate(1.2);
-        backdrop-filter: blur(14px) saturate(1.2);
-        border: 1px solid rgba(255, 255, 255, 0.16);
+        background: rgba(255, 255, 255, 0.94);
+        border: 1px solid rgba(255, 255, 255, 0.2);
         border-radius: 1rem;
-        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28),
-                    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.37);
         /* détachée du bord, un simple −100 % la laisserait dépasser : elle
            sort franchement au-dessus de l'écran */
         transform: translateY(calc(-100% - 1rem));
         transition: opacity 0.26s ease,
                     transform 0.34s cubic-bezier(0.22, 0.61, 0.36, 1),
+                    background-color 0.3s ease,
+                    border-color 0.3s ease,
                     visibility 0s linear 0.34s;
     }
 
@@ -50,7 +55,20 @@
         transform: none;
         transition: opacity 0.26s ease,
                     transform 0.34s cubic-bezier(0.22, 0.61, 0.36, 1),
+                    background-color 0.3s ease,
+                    border-color 0.3s ease,
                     visibility 0s;
+    }
+
+    /* Pages au fond sombre : la capsule prend le verre fumé du dock, aux mêmes
+       valeurs que `body.xxx .dock-mobile` plus bas, pour que les deux barres
+       restent la paire claire / fumée d'une page à l'autre. */
+    body.pm-page .barre-titre,
+    body.photo-choice .barre-titre,
+    body.contact-page .barre-titre,
+    body.sans-lightbox .barre-titre {
+        background: rgba(20, 20, 25, 0.94);
+        border-color: rgba(255, 255, 255, 0.15);
     }
 
     /* sur Photographie, quand le domaine tient l'écran, la capsule se retire
