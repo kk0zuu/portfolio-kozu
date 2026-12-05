@@ -1033,12 +1033,31 @@
         right: var(--marge-mobile);
     }
 
-    [data-domaine="pro"] .domain-hero-section [data-bascule] {
-        border-color: rgba(255, 0, 255, 0.55);
+    /* la couleur de l'axe vers lequel on va, disponible pour ses boutons */
+    .photo-domaine-bloc[data-domaine="pro"] {
+        --axe-accent: #358E14;
     }
 
-    [data-domaine="exp"] .domain-hero-section [data-bascule] {
-        border-color: rgba(53, 142, 20, 0.7);
+    .photo-domaine-bloc[data-domaine="exp"] {
+        --axe-accent: #9C1DBD;
+    }
+
+    /* Le bouton qui mène à l'autre axe est le seul plein : blanc, texte noir,
+       ombre dure dans la couleur de la destination. Le retour reste en verre. */
+    body.photo-fusion .domain-hero-section [data-bascule],
+    body.photo-fusion .domain-continuation .subnav-btn {
+        background: #FFFFFF;
+        border: 1.5px solid #0B0B0C;
+        color: #0B0B0C;
+        font-size: 0.68rem;
+        box-shadow: 3px 3px 0 var(--axe-accent, #FF00FF);
+    }
+
+    body.photo-fusion .domain-hero-section [data-bascule]:active,
+    body.photo-fusion .domain-continuation .subnav-btn:active {
+        background: #FFFFFF;
+        transform: translate(2px, 2px);
+        box-shadow: 1px 1px 0 var(--axe-accent, #FF00FF);
     }
 
     /* ---- La scène ---- */
@@ -2209,6 +2228,22 @@
         font-size: 0.66rem;
     }
 
+    /* Sur Plastique, le retour flotte au-dessus du dock : il lui faut une
+       surface pleine pour rester lisible par-dessus les boosters. */
+    .pm-retour-domaines {
+        bottom: calc(var(--dock-bas) + 0.55rem);
+        background: #FFFDF0;
+        border: 1.5px solid #0B0B0C;
+        border-radius: 0.75rem;
+        box-shadow: 3px 3px 0 #0B0B0C;
+        color: #0B0B0C;
+    }
+
+    .pm-retour-domaines:active {
+        transform: translate(2px, 2px);
+        box-shadow: 1px 1px 0 #0B0B0C;
+    }
+
     /* Ce qui se tape répond tout de suite, sans déplacer la page. */
     .pied-site a:active,
     .pied-site button:active,
@@ -2328,6 +2363,69 @@
 
     .cv-merci {
         font-size: 0.78rem;
+    }
+
+    /* ---------- Les boutons de domaine, même famille partout ---------- */
+
+    /* Le retour aux domaines quitte la pilule : un rectangle à coins
+       arrondis, comme le reste des commandes du site, et 48 px de haut. */
+    .retour-domaines {
+        min-height: 3rem;
+        border-radius: 0.75rem;
+        font-size: 0.7rem;
+        letter-spacing: 0.03em;
+    }
+
+    .retour-domaines:active {
+        background: var(--retour-fond-survol);
+    }
+
+    /* Bandeau de fin d'axe : le retour reste discret, l'autre axe est la
+       seule action mise en avant, dans la couleur de sa destination. */
+    body.photo-fusion .domain-continuation {
+        gap: 0.55rem;
+        padding: 2.2rem var(--marge-mobile) 2.6rem;
+    }
+
+    body.photo-fusion .domain-continuation .subnav-btn,
+    body.photo-fusion .domain-continuation .retour-domaines {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 3rem;
+        padding: 0 1rem;
+        border-radius: 0.75rem;
+        font-size: 0.7rem;
+        letter-spacing: 0.04em;
+    }
+
+    body.photo-fusion .domain-continuation .retour-domaines {
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        background: transparent;
+        box-shadow: none;
+        color: #A9A9B0;
+    }
+
+    /* la flèche magenta reste la signature du retour, même en sombre */
+    body.photo-fusion .domain-continuation .retour-domaines .retour-fleche {
+        color: var(--color-neon-pink);
+    }
+
+    body.photo-fusion .domain-continuation .subnav-btn {
+        border: 1.5px solid #0B0B0C;
+        background: #FFFFFF;
+        color: #0B0B0C;
+        box-shadow: 3px 3px 0 var(--axe-accent, #FF00FF);
+    }
+
+    body.photo-fusion .domain-continuation .subnav-btn:active {
+        background: #FFFFFF;
+        transform: translate(2px, 2px);
+        box-shadow: 1px 1px 0 var(--axe-accent, #FF00FF);
+    }
+
+    body.photo-fusion .domain-continuation .subnav-btn:active {
+        background: rgba(255, 255, 255, 0.16);
     }
 
     /* Sur les axes photo, la barre et « Lire la suite » passent à 44 px. */
