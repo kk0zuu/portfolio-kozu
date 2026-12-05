@@ -13,9 +13,9 @@
         --marge-mobile: clamp(1rem, 4.6vw, 1.35rem);
         --dock-h: 3.7rem;
         --dock-bas: calc(var(--dock-h) + 0.7rem + env(safe-area-inset-bottom));
-        /* la capsule du titre : assez haute pour que le collage de lettres
-           prenne la place qu'il mérite, et détachée du bord haut */
-        --barre-titre-h: 4.1rem;
+        /* la capsule du titre : 44 px de haut, la taille d'un doigt ; elle
+           est posée un peu sous le bord haut, pas collée dessus */
+        --barre-titre-h: 2.75rem;
         --barre-titre-top: 0.55rem;
     }
 
@@ -82,12 +82,11 @@
         transform: translateY(calc(-100% - 1rem));
     }
 
-    /* les lettres remplissent la capsule : la taille suit la largeur de
-       l'écran (la ligne fait seize lettres, elle doit tenir sur une seule),
-       et les tuiles prennent de la hauteur au lieu de flotter au milieu */
+    /* les lettres prennent l'air de la capsule : un peu plus grandes, mais
+       toujours dans ses bords */
     .barre-titre .ransom-card {
-        font-size: clamp(0.86rem, 5.1vw, 2rem);
-        padding: 0.75rem 0.12rem 0.78rem;
+        font-size: 0.86rem;
+        padding: 0.1rem 0.22rem 0.14rem;
     }
 
     html {
@@ -458,12 +457,14 @@
         display: none;
     }
 
+    /* le titre principal prend la largeur des trois affiches : sur un
+       téléphone, c'est lui qu'on doit voir en premier, pas les bulles */
     #hero-title .ransom-card {
-        min-width: clamp(2rem, 9vw, 2.9rem);
-        height: clamp(2.8rem, 12.6vw, 3.9rem);
-        padding: 0.1rem 0.18rem;
+        min-width: clamp(2.5rem, 12.9vw, 3.5rem);
+        height: clamp(3.5rem, 17.8vw, 4.8rem);
+        padding: 0.1rem 0.16rem;
         border-width: 2px;
-        font-size: clamp(1.55rem, 7vw, 2.2rem);
+        font-size: clamp(1.85rem, 9.8vw, 2.6rem);
     }
 
     #hero-title .ransom-wrapper.letter-in-word {
@@ -1821,7 +1822,7 @@
         top: auto !important;
         flex: 0 0 min(72vw, 19rem, 34vh);
         /* la place laissée sous l'en-tête quand elle est plus petite que 34vh */
-        flex: 0 0 min(72vw, 19rem, calc((100dvh - 424px) * 0.75));
+        flex: 0 0 min(72vw, 19rem, calc((100dvh - 400px) * 0.75));
         width: auto;
         margin: 0 !important;
         scroll-snap-align: center;
