@@ -816,7 +816,7 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
             border-radius: 8px;
         }
 </style>
-    <link rel="stylesheet" href="mobile.css?v=71" media="(max-width: 768px)">
+    <link rel="stylesheet" href="mobile.css?v=72" media="(max-width: 768px)">
 </head>
 <body class="sans-lightbox">
     <a class="lien-evitement" href="#contenu">Aller au contenu</a>
@@ -1326,6 +1326,7 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
       projetCourant = null;
     }
     rayon.classList.remove('on');
+    rayon.classList.remove('derriere');
     rayon.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('gele');
     bande.replaceChildren();
@@ -1419,9 +1420,14 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
   }
 
   function entrer(p, v) {
-    /* mobile : pas de volet animé en left/top/width/height (coûteux), la page
-       projet s'ouvre directement */
-    if (window.matchMedia('(max-width: 768px)').matches) { ouvrirProjet(p); return; }
+    /* mobile : la fiche monte depuis le bas par-dessus le rayon, qui recule
+       d'un cran — même geste que l'ouverture du rayon, donc même langage.
+       Pas de volet animé en left/top/width/height : c'est lui qui saccadait. */
+    if (window.matchMedia('(max-width: 768px)').matches) {
+      rayon.classList.add('derriere');
+      ouvrirProjet(p);
+      return;
+    }
     var cible = v.querySelector('img, video') || v;
     var r = cible.getBoundingClientRect();
     rectVignette = { left: r.left, top: r.top, width: r.width, height: r.height };
@@ -2004,6 +2010,7 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
 
   function ouvrirProjet(p) {
     projetCourant = p;
+    projet.classList.remove('fermeture');
 
     var m = p.media[0];
     if (m && m.t === 'image') {
@@ -2062,8 +2069,13 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
     if (!projetCourant) return;
     var p = projetCourant;
     projetCourant = null;
+    projet.classList.add('fermeture');
     projet.classList.remove('on');
     projet.setAttribute('aria-hidden', 'true');
+    rayon.classList.remove('derriere');
+
+    /* mobile : la fiche redescend comme elle est montée, sans volet flottant */
+    if (window.matchMedia('(max-width: 768px)').matches) return;
 
     var retourVers = rectVignette || { left: innerWidth / 2 - 60, top: innerHeight / 2 - 100, width: 120, height: 200 };
     voletAnime(p, plein(), retourVers, function (w) {

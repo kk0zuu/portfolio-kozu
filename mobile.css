@@ -810,6 +810,70 @@
         max-width: none;
     }
 
+    /* --- Page projet : la fiche monte comme le rayon, et redescend pareil ---
+       Même geste et même courbe que l'ouverture du rayon : la fiche ne claque
+       plus d'un coup. `visibility` n'est retardée qu'à la fermeture, pour
+       laisser voir la descente ; pendant celle-ci, la fiche ne capte plus le
+       doigt. */
+    .projet {
+        transform: translateY(100%);
+        visibility: hidden;
+        transition: transform 0.68s cubic-bezier(0.76, 0, 0.24, 1), visibility 0s 0.68s;
+    }
+
+    .projet.on {
+        transform: none;
+        visibility: visible;
+        transition: transform 0.68s cubic-bezier(0.76, 0, 0.24, 1), visibility 0s 0s;
+    }
+
+    .projet.fermeture {
+        pointer-events: none;
+    }
+
+    /* le rayon recule sous la fiche qui le recouvre */
+    .rayon {
+        transition: transform 0.68s cubic-bezier(0.76, 0, 0.24, 1), opacity 0.45s ease, visibility 0.8s;
+    }
+
+    .rayon.derriere {
+        opacity: 0.38;
+        transform: scale(0.985);
+    }
+
+    /* l'image d'ouverture arrive un peu plus grande et se pose */
+    .projet.on .hero > img,
+    .projet.on .hero > video {
+        animation: num-projet-image 0.9s cubic-bezier(0.22, 0.9, 0.24, 1) both;
+    }
+
+    @keyframes num-projet-image {
+        from { transform: scale(1.08); }
+        to { transform: scale(1); }
+    }
+
+    /* le doigt enfonce la carte avant que la fiche ne monte */
+    .vignette .v-img {
+        transition: transform 0.18s ease;
+    }
+
+    .vignette:active .v-img {
+        transform: scale(0.982);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .projet,
+        .projet.on,
+        .rayon {
+            transition: none;
+        }
+
+        .projet.on .hero > img,
+        .projet.on .hero > video {
+            animation: none;
+        }
+    }
+
     /* Page projet : le visuel garde la moitié haute, le texte prend le relais. */
     .hero {
         height: 54dvh;
@@ -849,8 +913,10 @@
         padding-right: var(--marge-mobile);
     }
 
+    /* La fiche se lit en longueur et son visuel du haut est déjà le projet :
+       la flèche « descendre » n'a plus de sens au pouce. */
     .descendre {
-        bottom: calc(var(--dock-bas) + 0.4rem);
+        display: none;
     }
 
     .galerie-grille {
