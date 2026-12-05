@@ -2204,6 +2204,11 @@
         min-height: 2.75rem;
     }
 
+    .pm-retour-focus {
+        min-height: 2.75rem;
+        font-size: 0.66rem;
+    }
+
     /* Ce qui se tape répond tout de suite, sans déplacer la page. */
     .pied-site a:active,
     .pied-site button:active,
