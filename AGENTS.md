@@ -774,6 +774,11 @@ Ajouter un objet dans `CATS` (`id`, `num` suivant, `nom`, `def`, `projets`), pui
   qui pose les sachets sur le cercle (rayon `min(46vw, 220px)`, `rotationY` par cran) ; le
   doigt fait tourner la roue via `etat.glisse` (fraction de cran, de −1 à 1) et `aller()`
   reprend le glissement en cours (`glisse − pas`) pour finir la course au lieu de sauter.
+  **L'invite de la roue** : 900 ms après la fin de l'arrivée des sachets, si personne n'a
+  touché, `nudgeRoue()` décale `etat.glisse` d'un dixième de cran puis revient (0,09 →
+  −0,04 → 0, plastique.html), ce qui fait respirer la roue d'une trentaine de pixels. Une
+  seule fois par visite, jamais pendant la mise au point, sous `prefers-reduced-motion`, et
+  annulée au premier appui sur la piste ou au clavier.
   Un appui sur un sachet de côté l'amène au milieu ; un appui sur celui du milieu fait la
   **même mise au point que le survol du bureau** (`entrerFocus()` : voile, sachet à 1,3, les
   autres effacés), avec en plus un recentrage vertical (`centreY`, à 46 % de l'écran) et la

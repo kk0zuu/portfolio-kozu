@@ -1801,7 +1801,11 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
         piste.addEventListener('pointerdown', function (e) {
             if (etat.focus >= 0) return;
             if (e.target.closest('.pm-poignee')) return;
+            annulerNudge();
             gsap.killTweensOf(etat);
+            /* l'invite avait laissé la roue légèrement décalée : le doigt
+               repart d'un cran bien droit */
+            if (etat.glisse) { etat.glisse = 0; placer(1); }
             departDoigt = { x: e.clientX, y: e.clientY };
             dernierX = e.clientX;
             bougeDoigt = false;
@@ -1851,6 +1855,39 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
         window.addEventListener('pointercancel', lacherDoigt);
     }
 
+    /* ---------- l'invite de la roue ----------
+       Une fois la roue posée, après moins d'une seconde sans geste, elle
+       se décale d'un dixième de cran puis revient : on voit qu'elle tourne.
+       Une seule fois par visite, jamais pendant la mise au point ni sous
+       prefers-reduced-motion, et annulée au premier appui. */
+    var minuteurNudge = null;
+    var nudgeFait = false;
+
+    function annulerNudge() {
+        clearTimeout(minuteurNudge);
+        minuteurNudge = null;
+    }
+
+    function nudgeRoue() {
+        minuteurNudge = null;
+        if (nudgeFait || !MOBILE || SOBRE) return;
+        if (etat.focus >= 0) return;
+        if (cartesEl.classList.contains('on') || fenetre.classList.contains('on')) return;
+        nudgeFait = true;
+        gsap.timeline({ onUpdate: function () { placer(1); } })
+            .to(etat, { glisse: 0.09, duration: 0.45, ease: 'power2.inOut' })
+            .to(etat, { glisse: -0.04, duration: 0.5, ease: 'power2.inOut' })
+            .to(etat, { glisse: 0, duration: 0.55, ease: 'power3.out' });
+    }
+
+    function planifierNudge() {
+        if (!MOBILE || SOBRE) return;
+        annulerNudge();
+        minuteurNudge = setTimeout(nudgeRoue, 900);
+    }
+
+    window.addEventListener('keydown', annulerNudge, true);
+
     placer();
 
     /* Le rayon de la roue dépend de la largeur : sans ce rappel, un
@@ -1875,7 +1912,8 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
         /* les sachets montent l'un après l'autre, à plat, dans la colonne */
         gsap.fromTo(packs,
             { opacity: 0, y: 20 },
-            { opacity: 1, y: 0, duration: 0.5, stagger: 0.09, ease: 'power2.out', clearProps: 'transform' });
+            { opacity: 1, y: 0, duration: 0.5, stagger: 0.09, ease: 'power2.out', clearProps: 'transform',
+              onComplete: planifierNudge });
     } else {
         /* On n'anime que le paquet lui-même : la position dans la roue
            appartient à placer(), on n'y touche pas. */
