@@ -1168,10 +1168,15 @@
        photo plein cadre et un bouton d'entrée lisible au pouce. */
     .photo-split-screen {
         flex-direction: column;
-        gap: 0.8rem;
-        min-height: 100dvh;
-        padding: 4.1rem var(--marge-mobile) calc(var(--dock-bas) + 0.6rem);
-        overflow: visible;
+        gap: 0.55rem;
+        /* les deux axes doivent tenir dans la même hauteur d'écran : plus de
+           min-height, la page ne prend que la fenêtre et les deux fiches se
+           partagent ce qui reste sous l'en-tête et au-dessus du dock */
+        height: 100vh;
+        height: 100dvh;
+        min-height: 0;
+        padding: 4.1rem var(--marge-mobile) calc(var(--dock-bas) + 0.4rem);
+        overflow: hidden;
         counter-reset: axe;
     }
 
@@ -1180,16 +1185,17 @@
         position: static;
         inset: auto;
         order: 0;
+        flex: 0 0 auto;
         width: 100%;
-        padding: 0.2rem 0 0.5rem;
+        padding: 0.1rem 0 0.35rem;
     }
 
     .photo-split-side {
         counter-increment: axe;
         order: 1;
-        flex: 0 0 auto;
-        min-height: 44dvh;
-        padding: 1.15rem;
+        flex: 1 1 0;
+        min-height: 0;
+        padding: 0.9rem 0.95rem;
         border: 1px solid rgba(255, 255, 255, 0.18);
         border-right: 1px solid rgba(255, 255, 255, 0.18);
         border-radius: 1.25rem;
@@ -1204,7 +1210,7 @@
         right: 0.7rem;
         z-index: 2;
         font-family: var(--font-display);
-        font-size: clamp(3.2rem, 15vw, 4.6rem);
+        font-size: clamp(2.2rem, 10vw, 3rem);
         line-height: 1;
         color: rgba(255, 255, 255, 0.22);
         pointer-events: none;
@@ -1230,14 +1236,21 @@
     }
 
     .split-side-title {
-        font-size: clamp(2.15rem, 11vw, 3rem);
+        font-size: clamp(1.5rem, 7.2vw, 2rem);
         line-height: 0.95;
+        margin: 0.3rem 0 0.35rem;
     }
 
+    /* trois lignes suffisent à dire la facette ; au-delà (petits écrans), la
+       fiche déborderait de la hauteur partagée entre les deux axes */
     .split-side-desc {
-        font-size: 0.88rem;
-        line-height: 1.55;
-        max-width: 32ch;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 3;
+        overflow: hidden;
+        font-size: 0.78rem;
+        line-height: 1.45;
+        max-width: 34ch;
     }
 
     /* le retour à la ligne forcé du PC tombe au milieu d'une phrase sur un
@@ -1247,8 +1260,8 @@
     }
 
     .split-side-badge {
-        font-size: 0.74rem;
-        padding: 0.28rem 0.7rem;
+        font-size: 0.6rem;
+        padding: 0.22rem 0.6rem;
     }
 
     .split-side-cta {
@@ -1257,9 +1270,9 @@
         justify-content: space-between;
         gap: 0.8rem;
         width: 100%;
-        min-height: 2.9rem;
-        margin-top: 1rem;
-        padding: 0.65rem 0.95rem;
+        min-height: 2.35rem;
+        margin-top: 0.6rem;
+        padding: 0.4rem 0.75rem;
         border-radius: 0.75rem;
         background: rgba(255, 255, 255, 0.12);
         border: 1px solid rgba(255, 255, 255, 0.3);
@@ -1268,7 +1281,7 @@
         /* le fond du bouton passe en sombre sur mobile (flou coupé) : le texte
            noir du PC devenait illisible, il passe en blanc */
         color: #ffffff;
-        font-size: 0.72rem;
+        font-size: 0.64rem;
     }
 
     /* la pastille « OU » n'a plus de ligne à séparer : le numéro d'axe suffit */
