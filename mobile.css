@@ -487,7 +487,7 @@
         display: flex;
         flex-direction: column;
         align-items: stretch;
-        gap: 1.05rem;
+        gap: 0.55rem;
     }
 
     .organic-container .titre-centre {
@@ -507,105 +507,82 @@
         display: none;
     }
 
-    /* La case devient une fiche : image pleine largeur, barre de titre solide
-       sous elle, ombre décalée comme le reste de l'identité du site. */
+    /* Trois boutons-lignes, pas trois affiches : le choix d'un domaine ne
+       demande qu'un nom et un repère visuel, pas une carte de la hauteur d'un
+       tiers d'écran. Chaque ligne fait la taille d'un pouce et l'épine de
+       couleur à gauche rappelle la couleur du domaine dans la navigation
+       (magenta / vert / néon). Pas de numéro, pas de flèche : le libellé et
+       l'ombre décalée suffisent à dire où l'on va. */
     .bubble-card {
         position: relative;
         top: auto;
         left: auto;
         width: 100%;
         height: auto;
+        min-height: 3.1rem;
         display: flex;
-        flex-direction: column;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        padding: 0.5rem 0.9rem 0.5rem 0.75rem;
         transform: none !important;
         opacity: 1 !important;
         overflow: hidden;
         background: var(--color-white);
         border: 2px solid var(--color-black);
-        border-radius: 1.1rem;
-        box-shadow: 5px 5px 0 var(--color-black);
+        border-left-width: 5px;
+        border-radius: 0.75rem;
+        box-shadow: 3px 3px 0 var(--color-black);
         -webkit-tap-highlight-color: transparent;
+        transition: box-shadow 0.12s ease, translate 0.12s ease;
     }
 
+    /* l'épine de couleur de chaque domaine, la même que dans le dock */
+    .bubble-num { border-left-color: #C224EB; }
+    .bubble-photo { border-left-color: #358E14; }
+    .bubble-plastique { border-left-color: #C8FF00; }
+
+    /* Les trois visuels de domaine ne sont qu'une lettre sur une feuille
+       (T, O, O) : à la taille d'une ligne ils ne disent plus rien. La ligne
+       se contente donc du nom, et garde l'affiche en mémoire sur PC. */
     .bubble-card .bubble-image-wrapper {
-        width: 100%;
-        height: auto;
-        aspect-ratio: 16 / 10;
-        border: 0;
-        border-radius: 0;
-        box-shadow: none;
+        display: none;
     }
 
-    /* Le rond du PC zoome l'image à 165 % pour remplir le cercle : sur une
-       affiche en paysage, ce zoom couperait le cadrage. On le retire. */
-    .bubble-card .bubble-image-wrapper img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        transform: none;
+    /* pas de survol au doigt : la ligne ne bouge pas sous le doigt ; elle
+       s'enfonce au contraire de son ombre, comme une touche */
+
+    .bubble-card:active {
+        translate: 2px 2px;
+        box-shadow: 1px 1px 0 var(--color-black);
     }
 
-    /* pas de survol au doigt : la fiche ne bouge pas sous le doigt */
-    .bubble-card:hover .bubble-image-wrapper,
-    .bubble-card:hover .bubble-image-wrapper img {
-        transform: none;
-        box-shadow: none;
-    }
-
-    .bubble-card:active .bubble-image-wrapper img {
-        opacity: 0.82;
-    }
-
-    /* La barre de titre, sous l'image : numéro, nom du domaine, flèche.
-       Étiquette 3 de chaque fiche a la même place : plus de bulles de tailles
-       différentes où le libellé devait se battre pour tenir. */
+    /* Le nom du domaine, seul dans la ligne, à sa taille de lecture : plus de
+       barre de titre sous l'image, plus de numéro ni de flèche. */
     .bubble-card .handwritten-label,
     .bubble-photo .handwritten-label,
     .bubble-plastique .handwritten-label {
         position: static;
         left: auto;
         bottom: auto;
-        display: flex;
-        align-items: center;
-        gap: 0.55rem;
-        width: 100%;
+        display: block;
+        width: auto;
         max-width: none;
         margin: 0;
-        padding: 0.7rem 0.9rem;
+        padding: 0;
         border: 0;
-        border-top: 2px solid var(--color-black);
         border-radius: 0;
         background: transparent;
         box-shadow: none;
         color: var(--color-black);
-        font-size: 0.95rem;
+        font-size: 1.05rem;
         line-height: 1.15;
         text-align: left;
+        text-transform: none;
+        letter-spacing: 0;
         white-space: normal;
         transform: none !important;
         opacity: 1 !important;
-    }
-
-    .bubble-card .handwritten-label::before {
-        flex: 0 0 auto;
-        font-family: var(--font-display);
-        font-size: 0.62rem;
-        letter-spacing: 0.12em;
-        color: rgba(0, 0, 0, 0.55);
-    }
-
-    /* le numéro de la fiche, écrit en clair : « 01 », « 02 », « 03 » */
-    .organic-container .bubble-card:nth-of-type(1) .handwritten-label::before { content: "01"; }
-    .organic-container .bubble-card:nth-of-type(2) .handwritten-label::before { content: "02"; }
-    .organic-container .bubble-card:nth-of-type(3) .handwritten-label::before { content: "03"; }
-
-    .bubble-card .handwritten-label::after {
-        content: "→";
-        margin-left: auto;
-        padding-left: 0.4rem;
-        font-family: var(--font-body);
-        font-size: 1.15rem;
-        line-height: 1;
     }
 
     .domain-note {
