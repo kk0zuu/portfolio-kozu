@@ -484,17 +484,6 @@
         overflow: visible;
     }
 
-    /* Une planche verticale : une affiche par domaine, toutes au même format.
-       Chaque fiche = l'image en haut, sa barre de titre en bas. */
-    .organic-container {
-        height: auto;
-        margin: 0;
-        display: flex;
-        flex-direction: column;
-        align-items: stretch;
-        gap: 0.55rem;
-    }
-
     .organic-container .titre-centre {
         position: static;
         order: -1;
@@ -512,58 +501,127 @@
         display: none;
     }
 
-    /* Trois boutons-lignes, pas trois affiches : le choix d'un domaine ne
-       demande qu'un nom et un repère visuel, pas une carte de la hauteur d'un
-       tiers d'écran. Chaque ligne fait la taille d'un pouce et l'épine de
-       couleur à gauche rappelle la couleur du domaine dans la navigation
-       (magenta / vert / néon). Pas de numéro, pas de flèche : le libellé et
-       l'ombre décalée suffisent à dire où l'on va. */
+    /* ---------- Le choix des domaines : trois formes, pas trois affiches ----------
+       Chaque domaine garde son image (les lettres provisoires) dans sa case,
+       et sa case prend sa forme au doigt : cercle au repos, puis écran 16:10
+       pour Numérique, triangle pour Photographie, étoile pour Plastique — la
+       même bascule que sur PC (styles.css, « LA FORME CHANGE AU SURVOL »).
+       Pas de numéro ni de flèche : les trois silhouettes suffisent à dire où
+       l'on va, et tiennent en trois cases. */
+    .organic-container {
+        height: auto;
+        margin: 0;
+        display: grid;
+        grid-template-columns: auto auto auto;
+        justify-content: center;
+        align-items: start;
+        gap: 0;
+    }
+
+    .organic-container .titre-centre {
+        grid-column: 1 / -1;
+        margin-bottom: 0.6rem;
+    }
+
+    /* Le collage : trois tailles, trois hauteurs, deux recouvrements. */
+    html .bubble-num {
+        width: 120px;
+        margin: 2px -8px 0 0;
+        z-index: 1;
+    }
+
+    html .bubble-photo {
+        width: 114px;
+        margin: 22px -10px 0 0;
+        z-index: 2;
+    }
+
+    html .bubble-plastique {
+        width: 118px;
+        margin-top: 0;
+        z-index: 3;
+    }
+
+    /* Variante « trois cases à côté » (à comparer) : même hauteur, alignées. */
+    html.domain-rangee .organic-container {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.55rem;
+    }
+
+    html.domain-rangee .bubble-num,
+    html.domain-rangee .bubble-photo,
+    html.domain-rangee .bubble-plastique {
+        width: 100%;
+        margin: 0;
+        z-index: auto;
+    }
+
     .bubble-card {
         position: relative;
         top: auto;
         left: auto;
         width: 100%;
         height: auto;
-        min-height: 3.1rem;
+        min-height: 0;
         display: flex;
-        flex-direction: row;
+        flex-direction: column;
         align-items: center;
-        justify-content: center;
-        padding: 0.5rem 0.9rem 0.5rem 0.75rem;
+        justify-content: flex-start;
+        padding: 0;
         transform: none !important;
         opacity: 1 !important;
-        overflow: hidden;
-        background: var(--color-white);
-        border: 2px solid var(--color-black);
-        border-left-width: 5px;
-        border-radius: 0.75rem;
-        box-shadow: 3px 3px 0 var(--color-black);
+        overflow: visible;
+        background: transparent;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        z-index: auto;
         -webkit-tap-highlight-color: transparent;
-        transition: box-shadow 0.12s ease, translate 0.12s ease;
     }
 
-    /* l'épine de couleur de chaque domaine, la même que dans le dock */
-    .bubble-num { border-left-color: #C224EB; }
-    .bubble-photo { border-left-color: #358E14; }
-    .bubble-plastique { border-left-color: #C8FF00; }
-
-    /* Les trois visuels de domaine ne sont qu'une lettre sur une feuille
-       (T, O, O) : à la taille d'une ligne ils ne disent plus rien. La ligne
-       se contente donc du nom, et garde l'affiche en mémoire sur PC. */
+    /* la case-image : un carré coupé en rond, papier clair + trait noir. Rien
+       de coûteux à calculer (pas de `filter`), et le rond se change en forme
+       au doigt. */
     .bubble-card .bubble-image-wrapper {
-        display: none;
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 1;
+        padding: 0;
+        /* le rond est un simple border-radius (rien de coûteux à calculer) ;
+           la case est en papier clair, car les affiches sont transparentes
+           autour de leur feuille : sur du noir, la découpe ferait des trous */
+        background: var(--color-white);
+        border: 1.5px solid var(--color-black);
+        border-radius: 50%;
+        clip-path: none;
+        box-shadow: 4px 4px 0 var(--color-black);
+        filter: none;
+        overflow: hidden;
+        transition: border-radius 0.22s ease;
     }
 
-    /* pas de survol au doigt : la ligne ne bouge pas sous le doigt ; elle
-       s'enfonce au contraire de son ombre, comme une touche */
-
-    .bubble-card:active {
-        translate: 2px 2px;
-        box-shadow: 1px 1px 0 var(--color-black);
+    /* L'affiche est recadrée au carré pour que la lettre garde sa présence ;
+       autour d'elle, le papier de la case prend le relais là où l'image est
+       transparente (les images seront remplacées, pas la composition). */
+    .bubble-card .bubble-image-wrapper img {
+        position: relative;
+        z-index: 2;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transform: none;
+        border-radius: 0;
     }
 
-    /* Le nom du domaine, seul dans la ligne, à sa taille de lecture : plus de
-       barre de titre sous l'image, plus de numéro ni de flèche. */
+    /* au doigt, la case prend sa forme de domaine pendant que la page part */
+    .bubble-card:active .bubble-image-wrapper {
+        border-radius: 0;
+        clip-path: var(--forme-survol);
+        box-shadow: none;
+    }
+
+    /* le nom, sous sa forme, dans la même graisse que le reste du site */
     .bubble-card .handwritten-label,
     .bubble-photo .handwritten-label,
     .bubble-plastique .handwritten-label {
@@ -571,24 +629,26 @@
         left: auto;
         bottom: auto;
         display: block;
-        width: auto;
+        width: 100%;
         max-width: none;
-        margin: 0;
+        margin: 0.42rem 0 0;
         padding: 0;
         border: 0;
         border-radius: 0;
         background: transparent;
         box-shadow: none;
         color: var(--color-black);
-        font-size: 1.05rem;
+        font-family: var(--font-display);
+        font-size: 0.7rem;
         line-height: 1.15;
-        text-align: left;
-        text-transform: none;
-        letter-spacing: 0;
+        letter-spacing: 0.01em;
+        text-align: center;
+        text-transform: uppercase;
         white-space: normal;
         transform: none !important;
         opacity: 1 !important;
     }
+
 
     .domain-note {
         margin: 1.15rem 0 0;
