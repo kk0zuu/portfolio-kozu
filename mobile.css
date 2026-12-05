@@ -1827,6 +1827,15 @@
         overflow: visible;
     }
 
+    /* `perspective` fait de la piste un contexte d'empilement : le sachet mis
+       au point, pourtant posé à 50 par GSAP, restait coincé dans la piste
+       (z-index auto), donc sous le voile noir à 30 — invisible et intouchable.
+       Pendant la mise au point, la piste passe devant le voile ; les autres
+       sachets sont déjà effacés, la languette peut être attrapée. */
+    body.pm-focus .pm-piste {
+        z-index: 40;
+    }
+
     /* la largeur du sachet tient compte de la hauteur d'écran : sur un petit
        téléphone il rétrécit, sur un grand il ne prend pas toute la largeur */
     .pm-booster {
@@ -1925,24 +1934,26 @@
         display: none;
     }
 
-    /* l'invite d'ouverture, sur le papier du sachet */
+    /* l'invite d'ouverture, sur le papier du sachet : au doigt elle est plus
+       discrète que la pastille rose du bureau, un simple liseré sur le verre */
     .pm-pack::after {
         content: "Ouvrir";
         position: absolute;
         left: 50%;
-        bottom: 0.85rem;
+        bottom: 0.7rem;
         z-index: 8;
         transform: translateX(-50%);
         display: flex;
         align-items: center;
-        min-height: 2.2rem;
-        padding: 0 0.9rem;
+        min-height: 1.7rem;
+        padding: 0 0.7rem;
+        border: 1px solid rgba(11, 11, 12, 0.24);
         border-radius: var(--forme-bouton);
-        background: var(--color-neon-pink);
-        color: #0B0B0C;
+        background: rgba(255, 255, 255, 0.36);
+        color: rgba(11, 11, 12, 0.6);
         font-family: var(--font-bungee);
-        font-size: 0.58rem;
-        letter-spacing: 0.1em;
+        font-size: 0.5rem;
+        letter-spacing: 0.12em;
         text-transform: uppercase;
     }
 

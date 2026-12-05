@@ -783,7 +783,12 @@ Ajouter un objet dans `CATS` (`id`, `num` suivant, `nom`, `def`, `projets`), pui
   `ouvrirCartes()`). **Il n'y a plus de scène d'ouverture séparée sur mobile** : le geste et
   l'animation sont ceux du bureau, à l'échelle du pouce. `.pm-def` ne s'affiche que sous le
   sachet `.actif`, en clair pendant la mise au point. La largeur du sachet est
-  `min(54vw, 13.5rem, 33vh)` et son nom se règle en `cqw`.
+  `min(54vw, 13.5rem, 33vh)` et son nom se règle en `cqw`. **`perspective` sur `.pm-piste`
+  crée un contexte d'empilement** : le sachet mis au point (z-index 50 posé par GSAP) restait
+  enfermé dans la piste à `z-index: auto`, donc sous le voile noir (30) — invisible et
+  intouchable. `body.pm-focus .pm-piste { z-index: 40 }` le fait passer devant le voile le
+  temps de la mise au point ; ne pas retirer cette règle. La pastille « Ouvrir » du doigt est
+  un liseré clair translucide, pas le rose du bureau.
 - **Sous 768 px, les cartes forment une pile** : `monterPile()` place les `.pm-item` en
   absolu (`pilePlacer()` / `placeDe()`), chaque rang du dessous dépassant de 10 px et
   rétrécissant de 3 %. La carte de devant suit le doigt, et `balayer()` la fait sortir par
