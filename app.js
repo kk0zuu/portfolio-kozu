@@ -4434,3 +4434,77 @@ if (!document.body.classList.contains('photo-fusion')) construireTambour();
         });
     });
 })();
+
+/* --------------------------------------------------------------------------
+   DOCK MOBILE — navigation au pouce, sous 768 px UNIQUEMENT
+   Le dock est construit ici pour ne pas dupliquer cinq liens dans six pages.
+   Au-dessus de 768 px, rien n'est créé : la version PC ne voit aucun changement.
+   -------------------------------------------------------------------------- */
+(function () {
+    var requete = window.matchMedia('(max-width: 768px)');
+    if (!requete) return;
+
+    var ICONES = {
+        accueil: '<path d="M3 10.7 12 3.4l9 7.3"/><path d="M5.6 9.6V21h12.8V9.6"/>',
+        numerique: '<rect x="3.4" y="3.4" width="7" height="7" rx="1.4"/><rect x="13.6" y="3.4" width="7" height="7" rx="1.4"/><rect x="3.4" y="13.6" width="7" height="7" rx="1.4"/><rect x="13.6" y="13.6" width="7" height="7" rx="1.4"/>',
+        photographie: '<path d="M3.4 8.2h3.4l1.6-2.4h7.2l1.6 2.4h3.4V20H3.4z"/><circle cx="12" cy="13.8" r="3.4"/>',
+        plastique: '<path d="M12 3.2 20 7.6v8.8L12 20.8 4 16.4V7.6z"/><path d="M4 7.6 12 12l8-4.4M12 12v8.8"/>',
+        contact: '<rect x="3" y="5.6" width="18" height="12.8" rx="1.6"/><path d="m3.6 7 8.4 5.6L20.4 7"/>'
+    };
+
+    var PAGES = [
+        { cle: 'accueil', nom: 'Accueil', href: 'index.html', accent: '#C224EB', fichiers: ['', 'index.html'] },
+        { cle: 'numerique', nom: 'Numérique', href: 'numerique.html', accent: '#FF00FF', fichiers: ['numerique.html'] },
+        { cle: 'photographie', nom: 'Photo', href: 'photographie.html', accent: '#358E14', fichiers: ['photographie.html'] },
+        { cle: 'plastique', nom: 'Plastique', href: 'plastique.html', accent: '#C8FF00', fichiers: ['plastique.html'] },
+        { cle: 'contact', nom: 'Contact', href: 'contact.html', accent: '#7DA2FF', fichiers: ['contact.html'] }
+    ];
+
+    var fichier = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+    var dock = null;
+
+    function construire() {
+        if (dock) return;
+        dock = document.createElement('nav');
+        dock.className = 'dock-mobile';
+        dock.setAttribute('aria-label', 'Navigation principale');
+
+        PAGES.forEach(function (page) {
+            var lien = document.createElement('a');
+            lien.href = page.href;
+            lien.style.setProperty('--dock-accent', page.accent);
+            if (page.fichiers.indexOf(fichier) !== -1) {
+                lien.setAttribute('aria-current', 'page');
+            }
+            lien.innerHTML =
+                '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONES[page.cle] + '</svg>' +
+                '<span>' + page.nom + '</span>';
+            dock.appendChild(lien);
+        });
+
+        var barre = document.querySelector('.top-bar');
+        if (barre && barre.parentNode) barre.parentNode.insertBefore(dock, barre.nextSibling);
+        else document.body.appendChild(dock);
+        document.body.classList.add('has-dock');
+    }
+
+    function retirer() {
+        if (!dock) return;
+        dock.remove();
+        dock = null;
+        document.body.classList.remove('has-dock');
+    }
+
+    function accorder() {
+        if (requete.matches) construire();
+        else retirer();
+    }
+
+    if (typeof requete.addEventListener === 'function') {
+        requete.addEventListener('change', accorder);
+    } else if (typeof requete.addListener === 'function') {
+        requete.addListener(accorder);
+    }
+
+    accorder();
+})();

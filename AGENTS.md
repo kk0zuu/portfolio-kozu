@@ -42,8 +42,12 @@ Règles héritées de la façon dont le site a été construit, à respecter **�
   `<script>`, ne pas « nettoyer » du CSS au passage.
 - **Pas de nouvelle dépendance.** GSAP 3.12.2 (gsap, ScrollTrigger, MotionPathPlugin) est chargé
   depuis cdnjs ; c'est tout. Pas de bundler, pas de framework, pas de npm.
-- **Travail en 16:9 sur desktop.** Le responsive mobile est traité en fin de projet ; les blocs
-  ajoutés doivent au minimum réutiliser les classes existantes (qui ont déjà leurs `@media`).
+- **Travail en 16:9 sur desktop.** Une couche mobile dédiée existe sous 768 px : tout le CSS
+  est dans **`mobile.css`** (un seul bloc `@media (max-width: 768px)`), chargé par un `<link
+  media="(max-width: 768px)">` placé **après le `<style>` de chaque page** (sinon les styles de
+  page, plus bas dans la cascade, gagneraient). Le dock de navigation est construit par
+  `app.js` uniquement à cette largeur. Au-dessus de 768 px, rien de tout cela ne s'applique ;
+  toute nouvelle règle mobile va dans `mobile.css`, jamais dans la partie PC.
 - Les messages destinés à Ian sont en français, tutoiement.
 
 ---
@@ -85,6 +89,7 @@ Fichiers **obsolètes, ne pas éditer** : `_archive/`, `photo-pro.html`,
   <link rel="icon" type="image/svg+xml" href="images/favicons/etoile-XXX.svg?v=3">
   <link rel="stylesheet" href="styles.css?v=20">
   <style> /* CSS propre à la page */ </style>
+  <link rel="stylesheet" href="mobile.css?v=1" media="(max-width: 768px)">
 </head>
 <body class="page-XXX">
   <a class="lien-evitement" href="#contenu">Aller au contenu</a>
