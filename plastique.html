@@ -375,7 +375,7 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
             border-radius: 8px;
         }
 </style>
-    <link rel="stylesheet" href="mobile.css?v=56" media="(max-width: 768px)">
+    <link rel="stylesheet" href="mobile.css?v=64" media="(max-width: 768px)">
 </head>
 <body class="pm-page sans-lightbox">
 <a class="lien-evitement" href="#pmRail">Aller au contenu</a>
@@ -652,8 +652,14 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
             info.className = 'pm-booster-info';
             info.innerHTML = '<h3 class="pm-booster-nom">' + cat.nom + '</h3>' +
                 '<p class="pm-booster-count">' + cat.projets.length + ' projet' + (cat.projets.length > 1 ? 's' : '') + '</p>' +
-                '<p class="pm-booster-glisse">Glisse la languette →</p>';
+                '<p class="pm-booster-glisse">Touche le paquet →</p>';
             b.appendChild(info);
+
+            /* l'étiquette posée sur le paquet : on voit qu'il s'ouvre */
+            var etiqOuvrir = document.createElement('span');
+            etiqOuvrir.className = 'pm-pack-ouvrir';
+            etiqOuvrir.textContent = 'Ouvrir';
+            b.querySelector('.pm-pack').appendChild(etiqOuvrir);
         }
         piste.appendChild(b);
         boosters.push(b);
@@ -669,7 +675,7 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
             boutonOuvrir.addEventListener('click', function (e) {
                 e.stopPropagation();
                 if (etat.ouvertes[cat.id]) { ouvrirCartes(cat, b); return; }
-                dechirer(b, cat);
+                ouvrirScene(cat, b);
             });
             b.appendChild(boutonOuvrir);
         }
@@ -678,7 +684,7 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
     /* les consignes de la page, réécrites pour le doigt (mobile uniquement) */
     if (MOBILE) {
         var sousTitrePm = document.querySelector('.pm-sous');
-        if (sousTitrePm) sousTitrePm.textContent = "Quatre familles, quatre boosters. Glisse la languette d'un paquet pour le déchirer, ou touche « Ouvrir le booster ».";
+        if (sousTitrePm) sousTitrePm.textContent = "Quatre familles, quatre boosters. Touche un paquet : il s'ouvre en grand, et c'est toi qui le déchires.";
         var aidePm = document.querySelector('.pm-aide');
         if (aidePm) aidePm.textContent = 'Chaque paquet s’ouvre sur ses cartes ; touche une carte pour la retourner.';
         var aideCartes = document.querySelector('.pm-cartes-aide');
@@ -858,7 +864,7 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
                ni glisser à deviner */
             if (MOBILE) {
                 if (etat.ouvertes[cat.id]) { ouvrirCartes(cat, b); return; }
-                dechirer(b, cat);
+                ouvrirScene(cat, b);
                 return;
             }
             if (etat.ouvertes[cat.id]) { ouvrirCartes(cat, b); return; }
@@ -871,9 +877,10 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
             if (etat.ouvertes[cat.id]) { ouvrirCartes(cat, b); return; }
             e.preventDefault();
             e.stopPropagation();
-            /* mobile : la languette se tire directement sur la fiche, sans
-               passer par la mise au point de la roue */
-            if (!MOBILE && etat.focus !== i) entrerFocus(i);
+            /* mobile : la languette ouvre la scène plein écran, c'est là qu'on
+               tire le sachet pour de vrai */
+            if (MOBILE) { ouvrirScene(cat, b); return; }
+            if (etat.focus !== i) entrerFocus(i);
             attrape = true;
             course = Math.max(60, pack.clientWidth - 46);
             b.setAttribute('data-tire', '1');
@@ -966,6 +973,176 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
 
         b.removeAttribute('data-tire');
         setTimeout(function () { ouvrirCartes(cat, b); }, 260);
+    }
+
+    /* ======================================================================
+       OUVERTURE IMMERSIVE D'UN BOOSTER (mobile)
+       Le paquet quitte sa fiche, prend l'écran sur fond noir, une main
+       montre le geste ; on tire la languette, le haut du sachet se soulève,
+       la fente s'allume, l'écran éclate et les cartes arrivent une à une.
+       ====================================================================== */
+    var scene = null;
+    var scenePack = null;
+    var sceneCat = null;
+    var sceneBooster = null;
+    var sceneDrag = null;
+    var sceneProg = 0;
+    var sceneParti = false;
+
+    function construireScene() {
+        scene = document.createElement('div');
+        scene.className = 'pm-scene';
+        scene.id = 'pmScene';
+        scene.setAttribute('role', 'dialog');
+        scene.setAttribute('aria-modal', 'true');
+        scene.setAttribute('aria-label', 'Ouverture du booster');
+        scene.innerHTML =
+            '<button class="pm-scene-retour" type="button">← Boosters</button>' +
+            '<p class="pm-scene-kicker">Série <b></b></p>' +
+            '<p class="pm-scene-nom"></p>' +
+            '<div class="pm-scene-etage">' +
+                '<div class="pm-scene-pack" role="button" tabindex="0" aria-label="Glisser pour déchirer le booster">' +
+                    '<div class="pm-scene-fond"></div>' +
+                    '<div class="pm-scene-interieur" aria-hidden="true"><i></i><i></i><i></i></div>' +
+                    '<div class="pm-scene-corps">' +
+                        '<p class="pm-scene-titre"></p>' +
+                        '<p class="pm-scene-sous"></p>' +
+                    '</div>' +
+                    '<div class="pm-scene-eclat" aria-hidden="true"></div>' +
+                    '<div class="pm-scene-dechirure" aria-hidden="true"></div>' +
+                    '<div class="pm-scene-haut">' +
+                        '<span class="pm-scene-serie">Série <b></b></span>' +
+                        '<span class="pm-scene-num"></span>' +
+                        '<span class="pm-scene-onglet" aria-hidden="true"><i></i></span>' +
+                    '</div>' +
+                    '<div class="pm-scene-fente" aria-hidden="true"></div>' +
+                '</div>' +
+                '<div class="pm-scene-main" aria-hidden="true"></div>' +
+            '</div>' +
+            '<div class="pm-scene-flash" aria-hidden="true"></div>' +
+            '<p class="pm-scene-aide">Glisse le sachet vers la droite, comme pour arracher le haut.</p>' +
+            '<button class="pm-scene-bouton" type="button">Déchirer le booster</button>';
+        document.body.appendChild(scene);
+        scenePack = scene.querySelector('.pm-scene-pack');
+
+        scene.querySelector('.pm-scene-retour').addEventListener('click', fermerScene);
+        scene.querySelector('.pm-scene-bouton').addEventListener('click', function () {
+            if (sceneParti) return;
+            sceneParti = true;
+            gagnerScene();
+        });
+
+        scenePack.addEventListener('pointerdown', function (e) {
+            if (sceneParti) return;
+            if (e.button && e.button !== 0) return;
+            e.preventDefault();
+            sceneDrag = { x: e.clientX };
+            scene.classList.add('tire');
+            try { scenePack.setPointerCapture(e.pointerId); } catch (err) {}
+        });
+
+        scenePack.addEventListener('pointermove', function (e) {
+            if (!sceneDrag) return;
+            var r = scenePack.getBoundingClientRect();
+            var p = (e.clientX - sceneDrag.x) / (r.width * 0.62);
+            p = Math.max(0, Math.min(1, p));
+            majScene(p);
+            if (p >= 1) {
+                sceneDrag = null;
+                sceneParti = true;
+                gagnerScene();
+            }
+        });
+
+        function lacher() {
+            if (!sceneDrag) return;
+            sceneDrag = null;
+            scene.classList.remove('tire');
+            if (sceneProg >= 0.6) {
+                sceneParti = true;
+                gagnerScene();
+            } else {
+                /* le sachet retombe : on a tiré, mais pas assez */
+                scene.classList.add('rate');
+                setTimeout(function () { scene.classList.remove('rate'); }, 500);
+                majScene(0);
+            }
+        }
+
+        scenePack.addEventListener('pointerup', lacher);
+        scenePack.addEventListener('pointercancel', lacher);
+
+        scenePack.addEventListener('keydown', function (e) {
+            if (e.key !== 'Enter' && e.key !== ' ') return;
+            e.preventDefault();
+            if (sceneParti) return;
+            sceneParti = true;
+            gagnerScene();
+        });
+    }
+
+    function majScene(p) {
+        sceneProg = p;
+        if (!scene) return;
+        scene.style.setProperty('--p', p.toFixed(3));
+        if (p > 0.02) scene.classList.add('touche');
+    }
+
+    function ouvrirScene(cat, b) {
+        if (!MOBILE) { dechirer(b, cat); return; }
+        if (!cat || !b) return;
+        if (!scene) construireScene();
+        sceneCat = cat;
+        sceneBooster = b;
+        sceneDrag = null;
+        sceneParti = false;
+        scene.classList.remove('gagne', 'tire', 'rate', 'touche');
+        scene.querySelector('.pm-scene-nom').textContent = cat.nom;
+        scene.querySelector('.pm-scene-titre').textContent = cat.nom;
+        scene.querySelector('.pm-scene-sous').textContent =
+            cat.projets.length + ' projet' + (cat.projets.length > 1 ? 's' : '');
+        Array.prototype.forEach.call(
+            scene.querySelectorAll('.pm-scene-kicker b, .pm-scene-serie b, .pm-scene-num'),
+            function (n) { n.textContent = cat.num; }
+        );
+        majScene(0);
+        scene.classList.add('on');
+        document.body.classList.add('pm-scene-ouverte');
+    }
+
+    function fermerScene() {
+        if (!scene) return;
+        scene.classList.remove('on', 'gagne', 'tire', 'rate');
+        document.body.classList.remove('pm-scene-ouverte');
+        sceneCat = null;
+        sceneBooster = null;
+        sceneDrag = null;
+        sceneParti = false;
+        majScene(0);
+    }
+
+    function gagnerScene() {
+        if (!scene || !sceneCat || !sceneBooster) return;
+        var cat = sceneCat;
+        var b = sceneBooster;
+        majScene(1);
+        scene.classList.add('gagne');
+        sceneDrag = null;
+        if (navigator.vibrate) { try { navigator.vibrate([18, 40, 26]); } catch (err) {} }
+
+        setTimeout(function () {
+            scene.classList.remove('on', 'gagne', 'tire', 'rate');
+            document.body.classList.remove('pm-scene-ouverte');
+            sceneCat = null;
+            sceneBooster = null;
+            sceneParti = false;
+            majScene(0);
+            var pack = b.querySelector('.pm-pack');
+            if (pack) gsap.fromTo(pack, { scale: 0.94 }, { scale: 1, duration: 0.45, ease: 'back.out(2)', overwrite: 'auto' });
+            /* dechirer garde l'état (paquet ouvert, bouton renommé) et fait
+               apparaître les cartes 260 ms plus tard */
+            dechirer(b, cat);
+        }, 520);
     }
 
     /* ---------- cartes qui sortent du paquet ---------- */
@@ -1270,6 +1447,8 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
 
     var dernier = 0;
     window.addEventListener('wheel', function (e) {
+        /* mobile : la page défile normalement, la roue ne balaie pas le rail */
+        if (MOBILE) return;
         if (cartesEl.classList.contains('on') || fenetre.classList.contains('on')) return;
         if (etat.focus >= 0) return;
         var t = Date.now();
@@ -1281,6 +1460,7 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
 
     document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') {
+            if (scene && scene.classList.contains('on')) { fermerScene(); return; }
             if (fenetre.classList.contains('on')) { fermerProjet(); return; }
             if (cartesEl.classList.contains('on')) { fermerCartes(); return; }
             if (etat.focus >= 0) { sortirFocus(); return; }

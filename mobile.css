@@ -2587,10 +2587,34 @@
        suit reprend les règles de la section PLASTIQUE plus haut.
        ========================================================== */
 
+    /* la page défile pour de vrai : le body garde la hauteur de son contenu.
+       (la version PC verrouille `overflow:hidden` pour la roue — ici on rend
+       le défilement au doigt, sinon les fiches sont coupées sous l'écran) */
+    html {
+        height: auto;
+        overflow-y: auto;
+        overscroll-behavior-y: none;
+    }
+
     body.pm-page {
+        position: relative;
+        height: auto;
+        min-height: 100vh;
+        min-height: 100dvh;
+        overflow-x: hidden;
+        overflow-y: auto;
         padding-top: calc(3.8rem + env(safe-area-inset-top));
         padding-bottom: calc(var(--dock-bas) + 1rem);
         overscroll-behavior-y: none;
+    }
+
+    /* le doigt fait défiler la page dès qu'il descend : seules la languette
+       des paquets et la scène d'ouverture gardent le geste pour elles */
+    .pm-rail,
+    .pm-piste,
+    .pm-booster,
+    .pm-booster .pm-pack {
+        touch-action: pan-y;
     }
 
     /* Le retour aux domaines ne flotte plus au-dessus des boosters : posé en
@@ -3012,6 +3036,505 @@
     .pm-pl-tags li {
         font-size: 0.52rem;
         padding: 0.34rem 0.55rem;
+    }
+
+    /* ======================================================================
+       OUVERTURE D'UN BOOSTER — LA SCÈNE
+       Le paquet quitte sa fiche, prend l'écran sur fond noir, une main
+       montre le geste ; on tire la languette, le haut se soulève, une fente
+       de lumière s'allume, l'écran éclate, les cartes sont là.
+       ====================================================================== */
+
+    .pm-scene {
+        --p: 0;
+        position: fixed;
+        inset: 0;
+        z-index: 2000;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.45rem;
+        padding: calc(3.2rem + env(safe-area-inset-top)) 1rem
+            calc(1.2rem + env(safe-area-inset-bottom));
+        background:
+            radial-gradient(85% 50% at 50% 42%, rgba(255, 0, 255, 0.18), rgba(11, 11, 12, 0) 64%),
+            radial-gradient(120% 70% at 50% 108%, rgba(53, 142, 20, 0.18), rgba(11, 11, 12, 0) 62%),
+            #0B0B0C;
+        visibility: hidden;
+        opacity: 0;
+        transition: opacity 0.32s ease, visibility 0.32s;
+        overflow: hidden;
+    }
+
+    .pm-scene.on {
+        visibility: visible;
+        opacity: 1;
+    }
+
+    .pm-scene::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: radial-gradient(120% 100% at 50% 50%, rgba(0, 0, 0, 0) 52%, rgba(0, 0, 0, 0.68) 100%);
+    }
+
+    body.pm-scene-ouverte {
+        overflow: hidden;
+    }
+
+    .pm-scene-retour {
+        position: absolute;
+        z-index: 4;
+        top: calc(0.9rem + env(safe-area-inset-top));
+        left: var(--marge-mobile);
+        min-height: 2.6rem;
+        padding: 0 0.85rem;
+        border: 1px solid rgba(255, 255, 255, 0.32);
+        border-radius: 0.6rem;
+        background: rgba(255, 255, 255, 0.08);
+        color: #FFFFFF;
+        font-family: var(--font-bungee);
+        font-size: 0.58rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .pm-scene-kicker {
+        position: relative;
+        z-index: 2;
+        margin: 0;
+        font-family: var(--font-bungee);
+        font-size: 0.54rem;
+        letter-spacing: 0.24em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.52);
+    }
+
+    .pm-scene-nom {
+        position: relative;
+        z-index: 2;
+        margin: 0;
+        max-width: 20rem;
+        text-align: center;
+        font-family: var(--font-display);
+        font-size: clamp(1.05rem, 5.2vw, 1.45rem);
+        line-height: 1.06;
+        text-transform: uppercase;
+        color: #FFFDF0;
+        text-wrap: balance;
+    }
+
+    .pm-scene-etage {
+        position: relative;
+        z-index: 2;
+        display: grid;
+        place-items: center;
+        margin: 0.4rem 0 0.1rem;
+        width: 100%;
+    }
+
+    .pm-scene-pack {
+        position: relative;
+        width: min(76vw, 320px);
+        aspect-ratio: 3 / 4;
+        border: 3px solid #0B0B0C;
+        outline: 2px solid rgba(255, 255, 255, 0.45);
+        border-radius: 0.75rem;
+        overflow: hidden;
+        touch-action: none;
+        cursor: grab;
+        background: linear-gradient(152deg, #F6EBFF 0%, #FFFFFF 42%, #E9F7E1 100%);
+        box-shadow:
+            0 26px 60px rgba(0, 0, 0, 0.68),
+            0 0 0 6px rgba(255, 255, 255, 0.04),
+            0 0 90px rgba(255, 0, 255, 0.24);
+        transform: scale(calc(1 + var(--p) * 0.03));
+        animation: pm-scene-flotte 5.5s ease-in-out infinite;
+    }
+
+    .pm-scene.tire .pm-scene-pack {
+        cursor: grabbing;
+    }
+
+    .pm-scene-fond {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: repeating-linear-gradient(115deg, rgba(156, 29, 189, 0.08) 0 14px, rgba(53, 142, 20, 0.08) 14px 28px);
+    }
+
+    /* sous le scellé : l'intérieur du sachet, avec le haut des cartes */
+    .pm-scene-interieur {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        z-index: 1;
+        height: 30%;
+        overflow: hidden;
+        background: linear-gradient(180deg, #030304 0%, #101012 64%, #17171A 100%);
+    }
+
+    /* le haut des cartes, en lamelles au fond de la fente */
+    .pm-scene-interieur i {
+        position: absolute;
+        left: 50%;
+        bottom: -52%;
+        width: 56%;
+        height: 66%;
+        margin-left: -28%;
+        border: 2px solid #000;
+        border-radius: 3px;
+        background: linear-gradient(180deg, #FFFDF0, #DDD5C3);
+        box-shadow: 0 -3px 16px rgba(0, 0, 0, 0.85);
+    }
+
+    /* l'ombre portée par le bandeau soulevé, au fond de la fente */
+    .pm-scene-interieur::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0) 58%);
+        pointer-events: none;
+    }
+
+    .pm-scene-interieur i:nth-child(1) { transform: translateX(-36%) rotate(-9deg); }
+    .pm-scene-interieur i:nth-child(2) { transform: rotate(-2deg); }
+    .pm-scene-interieur i:nth-child(3) { transform: translateX(36%) rotate(8deg); }
+
+    /* le haut du sachet : il se soulève à mesure qu'on tire */
+    .pm-scene-haut {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        height: 30%;
+        z-index: 4;
+        background: linear-gradient(158deg, #FFFDF0 0%, #F4EBFF 55%, #E6F6DC 100%);
+        border-bottom: 2px dashed rgba(11, 11, 12, 0.38);
+        transform-origin: 0 100%;
+        transform: translate3d(0, calc(var(--p) * -62%), 0) rotate(calc(var(--p) * -2.5deg));
+        box-shadow: 0 5px 12px rgba(0, 0, 0, 0.16);
+    }
+
+    /* l'arête déchirée du sachet, sous la fente */
+    .pm-scene-dechirure {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: calc(30% - 10px);
+        z-index: 4;
+        height: 11px;
+        background: #FFFDF0;
+        clip-path: polygon(0 100%, 6% 0, 12% 100%, 18% 0, 24% 100%, 30% 0, 36% 100%, 42% 0, 48% 100%, 54% 0, 60% 100%, 66% 0, 72% 100%, 78% 0, 84% 100%, 90% 0, 96% 100%, 100% 0, 100% 100%);
+        opacity: calc(var(--p) * 1.3);
+        pointer-events: none;
+    }
+
+    /* un reflet qui balaie le sachet, comme un film métallisé */
+    .pm-scene-fond::after {
+        content: '';
+        position: absolute;
+        inset: -40% -60%;
+        background: linear-gradient(105deg, rgba(255, 255, 255, 0) 38%, rgba(255, 255, 255, 0.55) 48%, rgba(255, 255, 255, 0) 58%);
+        mix-blend-mode: screen;
+        animation: pm-scene-reflet 4.6s ease-in-out infinite;
+    }
+
+    /* série et numéro restent au bas du bandeau : on les lit pendant
+       qu'il se soulève, et ils partent avec lui à la fin */
+    .pm-scene-serie {
+        position: absolute;
+        left: 3.4rem;
+        bottom: 0.55rem;
+        font-family: var(--font-bungee);
+        font-size: 0.52rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #358E14;
+    }
+
+    .pm-scene-num {
+        position: absolute;
+        right: 0.65rem;
+        bottom: 0.1rem;
+        font-family: var(--font-display);
+        font-size: 1.3rem;
+        color: #0B0B0C;
+    }
+
+    /* la languette qu'on attrape, au bout de la soudure */
+    .pm-scene-onglet {
+        position: absolute;
+        left: 0.55rem;
+        bottom: -1.1rem;
+        z-index: 6;
+        display: grid;
+        place-items: center;
+        width: 2.2rem;
+        height: 2.2rem;
+        border-radius: 50%;
+        border: 2px solid #FFFDF0;
+        background: #0B0B0C;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+        animation: pm-pulse 2.3s ease-out infinite;
+    }
+
+    .pm-scene-onglet i {
+        width: 0.5rem;
+        height: 0.5rem;
+        border-radius: 50%;
+        background: #FF00FF;
+    }
+
+    /* la fente de lumière qui s'allonge avec le geste */
+    .pm-scene-fente {
+        position: absolute;
+        left: 0;
+        top: calc(30% - 6px);
+        z-index: 5;
+        width: calc(var(--p) * 100%);
+        height: 6px;
+        border-radius: 4px;
+        background: linear-gradient(90deg, #FF00FF, #FFFFFF 60%, #35A11A);
+        box-shadow: 0 0 18px rgba(255, 255, 255, 0.9), 0 0 34px rgba(255, 0, 255, 0.8);
+        opacity: calc(var(--p) * 1.4);
+    }
+
+    .pm-scene-eclat {
+        position: absolute;
+        inset: 0;
+        z-index: 3;
+        pointer-events: none;
+        background: radial-gradient(60% 20% at 50% 30%, rgba(255, 255, 255, 0.9), rgba(255, 0, 255, 0.22) 45%, rgba(255, 255, 255, 0) 72%);
+        opacity: calc(var(--p) * 1.1);
+    }
+
+    .pm-scene-corps {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.35rem;
+        padding: 35% 1.1rem 1.2rem;
+        text-align: center;
+    }
+
+    .pm-scene-titre {
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: clamp(0.95rem, 4.4vw, 1.2rem);
+        line-height: 1.1;
+        text-transform: uppercase;
+        color: #0B0B0C;
+        text-wrap: balance;
+    }
+
+    .pm-scene-sous {
+        margin: 0;
+        font-family: var(--font-bungee);
+        font-size: 0.5rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #5A5A5A;
+    }
+
+    /* la main qui montre le geste */
+    .pm-scene-main {
+        position: absolute;
+        z-index: 7;
+        top: 30%;
+        left: 15%;
+        width: 2rem;
+        height: 2rem;
+        margin-top: -1rem;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.96);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+        display: grid;
+        place-items: center;
+        pointer-events: none;
+        transition: opacity 0.25s ease;
+        animation: pm-main-glisse 2.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+    }
+
+    .pm-scene-main::before {
+        content: '';
+        position: absolute;
+        right: 92%;
+        width: 3.2rem;
+        height: 0.22rem;
+        border-radius: 2px;
+        background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.72));
+    }
+
+    .pm-scene-main::after {
+        content: '';
+        width: 0.55rem;
+        height: 0.55rem;
+        margin-right: 0.12rem;
+        border-top: 2px solid #0B0B0C;
+        border-right: 2px solid #0B0B0C;
+        transform: rotate(45deg);
+    }
+
+    .pm-scene.touche .pm-scene-main {
+        opacity: 0;
+        animation: none;
+    }
+
+    .pm-scene-aide {
+        position: relative;
+        z-index: 2;
+        margin: 0.15rem 0 0;
+        max-width: 19rem;
+        text-align: center;
+        font-size: 0.7rem;
+        line-height: 1.5;
+        color: rgba(255, 255, 255, 0.66);
+    }
+
+    .pm-scene-bouton {
+        position: relative;
+        z-index: 2;
+        min-height: 2.9rem;
+        margin-top: 0.3rem;
+        padding: 0 1.2rem;
+        border: 2px solid #FFFDF0;
+        border-radius: 0.6rem;
+        background: transparent;
+        color: #FFFDF0;
+        font-family: var(--font-bungee);
+        font-size: 0.6rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .pm-scene-bouton:active {
+        background: #FFFDF0;
+        color: #0B0B0C;
+    }
+
+    /* le coup de flash quand le paquet cède */
+    .pm-scene-flash {
+        position: absolute;
+        inset: 0;
+        z-index: 9;
+        pointer-events: none;
+        opacity: 0;
+        background: radial-gradient(circle at 50% 42%, #FFFFFF 0%, #FFF6FF 34%, rgba(255, 255, 255, 0) 66%);
+    }
+
+    .pm-scene.gagne .pm-scene-pack {
+        animation: none;
+    }
+
+    .pm-scene.gagne .pm-scene-haut {
+        transform: translate3d(26%, -125%, 0) rotate(-24deg);
+        opacity: 0;
+        transition: transform 0.5s cubic-bezier(0.3, -0.2, 0.7, 1), opacity 0.28s ease 0.12s;
+    }
+
+    .pm-scene.gagne .pm-scene-fente {
+        width: 100%;
+        opacity: 1;
+        transition: width 0.18s ease-out, opacity 0.18s ease-out;
+    }
+
+    .pm-scene.gagne .pm-scene-corps {
+        transform: scale(1.07);
+        transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.3, 1);
+    }
+
+    .pm-scene.gagne .pm-scene-flash {
+        animation: pm-scene-flash 0.6s ease-out forwards;
+    }
+
+    @keyframes pm-scene-reflet {
+        0%, 55% { transform: translateX(-38%); opacity: 0; }
+        68% { opacity: 0.9; }
+        88%, 100% { transform: translateX(38%); opacity: 0; }
+    }
+
+    @keyframes pm-scene-flotte {
+        0%, 100% { transform: translateY(0) scale(calc(1 + var(--p) * 0.03)); }
+        50% { transform: translateY(-9px) scale(calc(1 + var(--p) * 0.03)); }
+    }
+
+    @keyframes pm-main-glisse {
+        0%, 14% { transform: translateX(0); opacity: 0; }
+        22% { opacity: 1; }
+        58% { transform: translateX(min(58vw, 244px)); opacity: 1; }
+        74%, 100% { transform: translateX(min(58vw, 244px)); opacity: 0; }
+    }
+
+    @keyframes pm-scene-flash {
+        0% { opacity: 0; }
+        22% { opacity: 1; }
+        100% { opacity: 0; }
+    }
+
+    /* l'étiquette « ouvrir » posée sur le paquet des fiches */
+    .pm-pack-ouvrir {
+        position: absolute;
+        left: 50%;
+        bottom: 0.5rem;
+        z-index: 6;
+        transform: translateX(-50%);
+        padding: 0.26rem 0.5rem;
+        border-radius: 0.3rem;
+        background: #0B0B0C;
+        color: #FFFDF0;
+        font-family: var(--font-bungee);
+        font-size: 0.5rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        white-space: nowrap;
+        box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9);
+        pointer-events: none;
+        animation: pm-badge-pulse 2.6s ease-in-out infinite;
+    }
+
+    .pm-booster.ouverte .pm-pack-ouvrir {
+        display: none;
+    }
+
+    @keyframes pm-badge-pulse {
+        0%, 100% { transform: translateX(-50%) scale(1); }
+        50% { transform: translateX(-50%) scale(1.07); }
+    }
+
+    /* les cartes se posent l'une après l'autre à l'ouverture */
+    .pm-cartes.on .pm-grille .pm-item {
+        animation: pm-item-entre 0.42s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+    }
+
+    .pm-cartes.on .pm-grille .pm-item:nth-child(2) { animation-delay: 0.06s; }
+    .pm-cartes.on .pm-grille .pm-item:nth-child(3) { animation-delay: 0.12s; }
+    .pm-cartes.on .pm-grille .pm-item:nth-child(4) { animation-delay: 0.18s; }
+    .pm-cartes.on .pm-grille .pm-item:nth-child(5) { animation-delay: 0.24s; }
+    .pm-cartes.on .pm-grille .pm-item:nth-child(n + 6) { animation-delay: 0.3s; }
+
+    @keyframes pm-item-entre {
+        from { opacity: 0; transform: translateY(26px) scale(0.96); }
+        to { opacity: 1; transform: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .pm-scene-pack,
+        .pm-scene-main,
+        .pm-scene-onglet,
+        .pm-pack-ouvrir,
+        .pm-cartes.on .pm-grille .pm-item {
+            animation: none !important;
+        }
     }
 
     /* ======================================================================
