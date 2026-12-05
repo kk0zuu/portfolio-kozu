@@ -27,9 +27,6 @@
     --font-ransom-typewriter: 'Special Elite', cursive;
     --font-ransom-cinzel: 'Cinzel', serif;
     --font-ransom-tall: 'Bebas Neue', sans-serif;
-
-    /* hauteur de la barre du titre : la barre de navigation se cale dessous */
-    --barre-titre-h: 2.5rem;
 }
 
 /* FOND PHOTOGRAPHIQUE DE L'ACCUEIL : s'efface au fil du scroll */
@@ -66,8 +63,7 @@ body {
 /* Top Bar */
 .top-bar {
     position: fixed;
-    /* sous la barre du titre, qui occupe le bord haut de l'écran */
-    top: calc(var(--barre-titre-h) + 0.45rem);
+    top: 1rem;
     left: 0;
     right: 0;
     margin: 0 1rem;
@@ -197,8 +193,9 @@ body.pm-page .top-bar a:hover {
    Le collage du titre d'accueil (« IAN BOSSUT-GANDOU ») repris en petit, sur
    une seule ligne, dans une barre fixe collée au bord haut. Elle occupe la
    place au-dessus de la barre de navigation, qui descend d'autant : la barre
-   de navigation est donc toujours posée à `--barre-titre-h` du haut, même
-   quand le masthead s'efface, et rien ne saute.
+   La hauteur vient de `--barre-titre-h`, définie par la version mobile (c'est
+   là que la barre vit) ; les valeurs de repli ci-dessous la gardent cohérente
+   si la feuille mobile n'est pas chargée.
 
    États : `barre-titre-vue` sur `<html>` (posée par app.js) l'allume. Sur
    l'accueil elle reste éteinte tant que le grand titre n'est pas passé
@@ -214,7 +211,7 @@ body.pm-page .top-bar a:hover {
     top: 0;
     left: 0;
     right: 0;
-    height: var(--barre-titre-h);
+    height: var(--barre-titre-h, 2.5rem);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -296,6 +293,15 @@ body.photo-fusion.etape-domaine .barre-titre {
     html.barre-titre-vue .barre-titre,
     body.photo-fusion.etape-domaine .barre-titre {
         transition: none;
+    }
+}
+
+/* Le masthead est une pièce de la version mobile (voir mobile.css, où il
+   devient une capsule flottante) : sur PC, le titre du site n'a pas de barre
+   permanente et la barre de navigation garde le bord haut. */
+@media (min-width: 769px) {
+    .barre-titre {
+        display: none;
     }
 }
 

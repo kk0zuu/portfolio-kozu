@@ -13,17 +13,63 @@
         --marge-mobile: clamp(1rem, 4.6vw, 1.35rem);
         --dock-h: 3.7rem;
         --dock-bas: calc(var(--dock-h) + 0.7rem + env(safe-area-inset-bottom));
-        /* la barre du titre est plus fine au doigt ; la barre du haut est
-           masquée ici, c'est le dock du bas qui navigue */
-        --barre-titre-h: 2.25rem;
+        /* la capsule du titre : 44 px de haut, la taille d'un doigt ; elle
+           est posée un peu sous le bord haut, pas collée dessus */
+        --barre-titre-h: 2.75rem;
+        --barre-titre-top: 0.55rem;
     }
 
+    /* ---------- La capsule du titre ----------
+       Le collage de lettres du masthead garde son identité, mais prend le
+       langage des capsules du site (« Où on va ? », le dock) : noir du site,
+       même rayon de 1rem, mêmes marges latérales que le dock, verre sombre qui
+       laisse deviner la page qui défile dessous. Détachée du bord, elle se lit
+       comme un objet posé sur la page au lieu d'un bandeau collé. */
     .barre-titre {
-        padding: 0 0.6rem;
+        top: var(--barre-titre-top);
+        left: 0.6rem;
+        right: 0.6rem;
+        height: var(--barre-titre-h);
+        padding: 0 0.85rem;
+        background: rgba(8, 8, 9, 0.86);
+        -webkit-backdrop-filter: blur(14px) saturate(1.2);
+        backdrop-filter: blur(14px) saturate(1.2);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 1rem;
+        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        /* détachée du bord, un simple −100 % la laisserait dépasser : elle
+           sort franchement au-dessus de l'écran */
+        transform: translateY(calc(-100% - 1rem));
+        transition: opacity 0.26s ease,
+                    transform 0.34s cubic-bezier(0.22, 0.61, 0.36, 1),
+                    visibility 0s linear 0.34s;
+    }
+
+    html.barre-titre-vue .barre-titre {
+        transform: none;
+        transition: opacity 0.26s ease,
+                    transform 0.34s cubic-bezier(0.22, 0.61, 0.36, 1),
+                    visibility 0s;
+    }
+
+    /* sur Photographie, quand le domaine tient l'écran, la capsule se retire
+       avec la même course que ci-dessus */
+    body.photo-fusion.etape-domaine .barre-titre {
+        transform: translateY(calc(-100% - 1rem));
+    }
+
+    /* les lettres prennent l'air de la capsule : un peu plus grandes, mais
+       toujours dans ses bords */
+    .barre-titre .ransom-card {
+        font-size: 0.86rem;
+        padding: 0.1rem 0.22rem 0.14rem;
     }
 
     html {
-        scroll-padding-top: 5.2rem;
+        /* le focus et les ancres restent sous la capsule (guide UX : un
+           élément fixe ne doit pas recouvrir ce qui est atteint) */
+        scroll-padding-top: calc(var(--barre-titre-top) + var(--barre-titre-h) + 0.8rem);
         scroll-padding-bottom: calc(var(--dock-bas) + 0.8rem);
     }
 
@@ -1564,8 +1610,8 @@
         min-height: 100dvh;
         overflow-x: hidden;
         overflow-y: auto;
-        /* la barre du titre est fixe : le rail commence dessous */
-        padding-top: calc(var(--barre-titre-h) + 0.9rem);
+        /* la capsule du titre est fixe : le rail commence dessous */
+        padding-top: calc(var(--barre-titre-top) + var(--barre-titre-h) + 0.9rem);
         padding-bottom: calc(var(--dock-bas) + 1rem);
     }
 
