@@ -816,7 +816,7 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
             border-radius: 8px;
         }
 </style>
-    <link rel="stylesheet" href="mobile.css?v=4" media="(max-width: 768px)">
+    <link rel="stylesheet" href="mobile.css?v=6" media="(max-width: 768px)">
 </head>
 <body class="sans-lightbox">
     <a class="lien-evitement" href="#contenu">Aller au contenu</a>
@@ -1249,6 +1249,7 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
     function demarrer() {
       if (minuteur) return;
       minuteur = setInterval(function () {
+        if (document.hidden) return;
         choisir((courant + 1) % CATS.length);
       }, 3800);
     }
@@ -1418,6 +1419,9 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
   }
 
   function entrer(p, v) {
+    /* mobile : pas de volet animé en left/top/width/height (coûteux), la page
+       projet s'ouvre directement */
+    if (window.matchMedia('(max-width: 768px)').matches) { ouvrirProjet(p); return; }
     var cible = v.querySelector('img, video') || v;
     var r = cible.getBoundingClientRect();
     rectVignette = { left: r.left, top: r.top, width: r.width, height: r.height };

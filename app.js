@@ -8,10 +8,18 @@ if (typeof gsap !== 'undefined') {
     }
 }
 
+// --- RÉGIME ALLÉGÉ SOUS 768 px ------------------------------------------------
+// Le mobile ne prend ni le curseur, ni les boucles de particules, ni la 3D, ni
+// les ScrollTriggers de décor : les modules concernés sortent avant de
+// s'installer, ce qui évite les calculs et les images par seconde inutiles.
+// Au-dessus de 768 px, MOBILE_LEGER vaut false et la version PC est intacte.
+const MOBILE_LEGER = window.matchMedia('(max-width: 768px)').matches;
+const POINTEUR_FIN = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
 // --- GESTION DU CURSEUR PERSONNALISÉ ---
 const cursor = document.querySelector('.custom-cursor');
 
-if (cursor) {
+if (cursor && !MOBILE_LEGER && POINTEUR_FIN) {
     /* On écoute le pointeur et non la souris : saisir une lettre annule le
        pointerdown, ce qui coupe les événements souris de compatibilité. Avec
        mousemove, le curseur restait figé dès qu'on attrapait une lettre. */
@@ -54,7 +62,8 @@ if (cursor) {
 (function () {
     const topBar = document.querySelector('.top-bar');
     const navBubble = document.querySelector('.nav-bubble');
-    if (!topBar || !navBubble) return;
+    /* mobile : la barre est masquée, la pastille liquide n'a plus rien à suivre */
+    if (!topBar || !navBubble || MOBILE_LEGER || !POINTEUR_FIN) return;
 
     // Tous les éléments cliquables de la barre : logo + liens nav
     const logoEl = topBar.querySelector('.logo');
@@ -254,7 +263,7 @@ if (cursor) {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const bar = document.querySelector('.top-bar');
-    if (!bar) return;
+    if (!bar || MOBILE_LEGER) return;
 
     /* la page masque la barre dès sa première image : on la garde cachée un
        instant, puis l'animation démarre vraiment */
@@ -351,7 +360,9 @@ if (cursor) {
 // --- BANDEAU DES LOGICIELS : DÉFILEMENT AU SCROLL + GLISSER À LA MAIN ---
 (function () {
     const bande = document.querySelector('.logiciels');
-    if (!bande || typeof gsap === 'undefined') return;
+    /* mobile : le bandeau devient un simple défilement horizontal natif (CSS),
+       sans clones, sans ScrollTrigger et sans va-et-vient permanent */
+    if (!bande || typeof gsap === 'undefined' || MOBILE_LEGER) return;
 
     const glisse = bande.querySelector('.logiciels-glisse');
     const piste = bande.querySelector('.logiciels-piste');
@@ -683,7 +694,7 @@ const heroSection = document.querySelector('.hero-section');
 let tlExplodeRef = null;
 
 // --- 1. APPARITION DU HERO : LE TITRE D'ABORD, DESCENDU AU BOUT DE CORDES ---
-if (introLine && heroSection) {
+if (introLine && heroSection && !MOBILE_LEGER) {
     const tlHero = gsap.timeline({
         delay: 0.1,
         // Les lettres ne deviennent manipulables qu'une fois l'apparition terminée
@@ -829,9 +840,19 @@ if (introLine && heroSection) {
     tlHero.add(() => document.dispatchEvent(new Event('accueil:titre-pose')), finChute);
 }
 
+/* mobile : ni cordes ni chute de quinze lettres, une entrée CSS légère
+   (transform + opacité). Les événements partent après le parse, pour que
+   les modules qui les écoutent soient déjà installés. */
+if (introLine && heroSection && MOBILE_LEGER) {
+    setTimeout(function () {
+        document.dispatchEvent(new Event('hero:intro-done'));
+        document.dispatchEvent(new Event('accueil:titre-pose'));
+    }, 0);
+}
+
 
 // --- 2. SCROLLTRIGGER : ÉPARPILLEMENT / EXPLOSION DU TITRE AU SCROLL VERS LE BAS ---
-if (ransomWrappers.length > 0 && heroSection) {
+if (ransomWrappers.length > 0 && heroSection && !MOBILE_LEGER) {
     tlExplodeRef = gsap.timeline({
         scrollTrigger: {
             trigger: ".hero-section",
@@ -911,6 +932,15 @@ mm.add({
 
     // Rien à animer sur les pages sans bulles de domaine (ex. contact)
     if (!document.querySelector('.bubble-card')) return;
+
+    /* mobile : la spirale est déjà neutralisée en CSS, on ne monte donc pas
+       la timeline ni son ScrollTrigger ; les bulles restent des affiches */
+    if (MOBILE_LEGER) {
+        gsap.set('.bubble-card', { clearProps: 'transform,opacity' });
+        gsap.set('.handwritten-label', { clearProps: 'opacity,transform' });
+        gsap.set('.domain-note', { clearProps: 'opacity,transform' });
+        return;
+    }
 
     gsap.set(".bubble-card", {
         xPercent: -50,
@@ -1078,7 +1108,8 @@ mm.add({
 (function initFlecheOrbitale() {
     const fleche = document.querySelector('.fleche-orbitale');
     const titre = document.querySelector('.titre-centre');
-    if (!fleche || !titre) return;
+    /* mobile : la flèche est masquée, et sa boucle tournait pour rien */
+    if (!fleche || !titre || MOBILE_LEGER) return;
 
     let centre = { x: 0, y: 0 };
     let ancre = { x: 0, y: 0 };
@@ -1281,7 +1312,8 @@ mm.add({
     if (/\/$/.test(chemin) || /index\.html$/.test(chemin)) return;   // déjà sur l'accueil
 
     const bar = document.querySelector('.top-bar');
-    if (!bar) return;
+    /* mobile : la barre est masquée, sa sortie animée n'a plus de sujet */
+    if (!bar || MOBILE_LEGER) return;
 
     const cibles = [bar.querySelector('.logo')]
         .concat([].slice.call(bar.querySelectorAll('.nav-links a')))
@@ -1381,6 +1413,7 @@ mm.add({
     const chemin = location.pathname;
     if (/numerique\.html$/.test(chemin)) return;          // déjà sur la page
     if (/\/$/.test(chemin) || /index\.html$/.test(chemin)) return; // l'accueil a sa transition
+    if (MOBILE_LEGER) return;                              // navigation directe au doigt
 
     let voile = document.querySelector('.sas-num-voile');
     if (!voile) {
@@ -1469,6 +1502,9 @@ mm.add({
 // vitesse : rien ne démarre d'un coup.
 (function initEtoilesPlastique() {
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    /* mobile : champ d'étoiles statique en CSS, sans boucle d'images par seconde
+       ni voile de passage animé */
+    if (MOBILE_LEGER) return;
 
     const VITESSE_DOUCE = 6;     // px/s pendant le passage
     const VITESSE_MAX = 205;     // px/s en plein vol
@@ -1939,6 +1975,9 @@ mm.add({
 // --- ANIMATIONS D'APPARITION : BLUR TO FOCUS, FADE-IN & STAGGER ---
 (function() {
     if (typeof gsap === 'undefined') return;
+    /* mobile : les contenus sont visibles d'emblée, sans ScrollTrigger ni
+       animation de flou au défilement (une par élément) */
+    if (MOBILE_LEGER) return;
 
     // 1. Titres : Blur Reveal (blur 10px -> 0px + opacité avec courbe douce)
     gsap.utils.toArray('.blur-reveal').forEach(title => {
@@ -2056,6 +2095,8 @@ function construireTambour(scope) {
     if (window.__tambourNettoyage) { window.__tambourNettoyage(); window.__tambourNettoyage = null; }
     if (typeof gsap === 'undefined') return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    /* mobile : plus de carrousel 3D au défilement, les cases restent à plat */
+    if (MOBILE_LEGER) return;
 
     // on peut limiter la mesure à un domaine (pendant un glissement, l'autre
     // bloc est encore figé dans la page) et on ignore les cases masquées
@@ -2262,6 +2303,7 @@ window.construireTambour = construireTambour;
 window.aplatirTambour = function (portee, duree) {
     if (typeof gsap === 'undefined') return null;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
+    if (MOBILE_LEGER) return null;
     var racine = portee || document;
     var cases = Array.from(racine.querySelectorAll('.pr-card, .pe-section')).filter(function (el) { return el.offsetParent; });
     if (!cases.length) return null;
@@ -2274,7 +2316,7 @@ window.aplatirTambour = function (portee, duree) {
     });
 };
 
-if (!document.body.classList.contains('photo-fusion')) construireTambour();
+if (!document.body.classList.contains('photo-fusion') && !MOBILE_LEGER) construireTambour();
 // --- 5. TITRE MANIPULABLE : GRAVITÉ, INERTIE ET SOUFFLE DE SOURIS ---
 (function () {
     if (!ransomWrappers.length || !heroSection || !window.PointerEvent) return;
@@ -3532,6 +3574,8 @@ if (!document.body.classList.contains('photo-fusion')) construireTambour();
     const section = document.getElementById('choix-domaines');
     if (!section) return;
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    /* mobile : pas de rideau d'étoiles animé, la page reste plus légère */
+    if (MOBILE_LEGER) return;
 
     /* le champ ne peut pas rester dans la section : elle rogne ses débordements
        et il doit déborder vers le haut, sur « qui suis-je ? » */
@@ -3742,6 +3786,8 @@ if (!document.body.classList.contains('photo-fusion')) construireTambour();
     const titre = document.getElementById('hero-title');
     if (!titre) return;
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    /* mobile : le trait bleu est masqué et son tracé coûte cher à construire */
+    if (MOBILE_LEGER) return;
 
     const BOUCLES = 3;          // loopings sur la descente
     const ONDES = 2;            // ondulation lente : les allers-retours

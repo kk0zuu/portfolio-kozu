@@ -1461,5 +1461,147 @@
     .erreur-btn {
         -webkit-tap-highlight-color: transparent;
     }
+
+    /* ======================================================================
+       MODE LÉGER — même identité, moins de calculs
+       Tout ce qui suit ne s'applique qu'au téléphone : la version PC garde
+       ses flous, ses boucles et ses animations d'origine.
+       ====================================================================== */
+
+    /* Aucun flou d'arrière-plan sous 768 px : la couche est recalculée à
+       chaque image et coûte cher au téléphone. Les fonds restent teintés. */
+    *,
+    *::before,
+    *::after {
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+    }
+
+    /* Le verre de la topbar sans backdrop-filter (coûteux à chaque image) :
+       la teinte et le liseré restent, le fond devient presque opaque. */
+    .dock-mobile {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        background: rgba(255, 255, 255, 0.94);
+    }
+
+    body.pm-page .dock-mobile,
+    body.photo-choice .dock-mobile,
+    body.contact-page .dock-mobile {
+        background: rgba(20, 20, 25, 0.94);
+    }
+
+    .retour,
+    .descendre,
+    .pm-retour,
+    .pm-flou {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+
+    .retour,
+    .descendre,
+    .pm-retour {
+        background: rgba(11, 11, 12, 0.9);
+    }
+
+    .pm-flou {
+        background: rgba(7, 7, 8, 0.92);
+    }
+
+    .split-side-cta {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        background: rgba(0, 0, 0, 0.42);
+    }
+
+    /* les ombres floutées des paquets ne servent à rien sur un écran de poche */
+    .pm-booster::after {
+        filter: none;
+    }
+
+    /* Le curseur sur mesure n'existe pas au doigt. */
+    .custom-cursor {
+        display: none !important;
+    }
+
+    /* Les animations en boucle s'arrêtent : plus de sautillement, de rotation
+       ni de pulsation continue. */
+    .descendre,
+    .cs-cosm-tour,
+    .pm-poignee,
+    .titre-saisie,
+    .titre-saisie-point,
+    .hero-section.titre-invite #hero-title > .ransom-wrapper:first-of-type .ransom-card {
+        animation: none;
+    }
+
+    /* le bercement des étiquettes au survol n'a pas de survol au doigt */
+    .bubble-card:hover .handwritten-label {
+        animation: none;
+    }
+
+    /* 404 : l'anneau tournant et le scintillement perpétuel s'arrêtent, les
+       étoiles restent posées sur leur orbite. */
+    .erreur-cercle,
+    .erreur-etoile {
+        animation: none !important;
+    }
+
+    /* L'invite « saisis les lettres » est une affordance de souris. */
+    .titre-saisie {
+        display: none;
+    }
+
+    /* Bandeau des logiciels : défilement natif au doigt, sans clones ni boucle
+       de requestAnimationFrame ni ScrollTrigger. */
+    .logiciels {
+        overflow-x: auto;
+        overflow-y: hidden;
+        touch-action: pan-x pan-y;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .logiciels::-webkit-scrollbar {
+        display: none;
+    }
+
+    .logiciels-glisse,
+    .logiciels-piste {
+        will-change: auto;
+        transform: none !important;
+    }
+
+    .logiciels-aide {
+        display: none;
+    }
+
+    .logiciel-nom {
+        opacity: 1;
+        transform: none;
+    }
+
+    /* Ciel de Plastique : une trame fixe de petites étoiles dessinée en CSS,
+       à la place du champ animé image par image en JavaScript. */
+    .pm-ciel {
+        background-image:
+            radial-gradient(circle, #1232B4 0 1.6px, transparent 2px),
+            radial-gradient(circle, #1232B4 0 1.1px, transparent 1.6px),
+            radial-gradient(circle, #1232B4 0 1.4px, transparent 2px);
+        background-size: 132px 132px, 174px 174px, 208px 208px;
+        background-position: 12px 24px, 67px 91px, 140px 40px;
+        opacity: 0.6;
+    }
+
+    /* Accueil : pas d'animation d'entrée du tout. Le titre et la ligne d'intro
+       sont visibles dès le premier rendu, ce qui évite aussi qu'une animation
+       bloquée les laisse invisibles. */
+    #hero-title,
+    .hero-intro-line {
+        opacity: 1;
+        transform: none;
+    }
 }
 

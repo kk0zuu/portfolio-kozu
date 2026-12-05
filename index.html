@@ -63,7 +63,7 @@
         line-height: 1.25;
     }
     </style>
-    <link rel="stylesheet" href="mobile.css?v=4" media="(max-width: 768px)">
+    <link rel="stylesheet" href="mobile.css?v=6" media="(max-width: 768px)">
     <script>
     (function () {
         var r = document.documentElement;
@@ -407,6 +407,8 @@
         lien.addEventListener('click', function (e) {
             if (enCours || calme) return;
             if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button === 1) return;
+            /* mobile : navigation directe, sans flou de sortie ni rideau animé */
+            if (window.matchMedia('(max-width: 768px)').matches) return;
             enCours = true;
             e.preventDefault();
 
@@ -491,6 +493,8 @@
         lien.addEventListener('click', function (e) {
             if (enCours || calme) return;
             if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button === 1) return;
+            /* mobile : navigation directe, sans flou de sortie */
+            if (window.matchMedia('(max-width: 768px)').matches) return;
             enCours = true;
             e.preventDefault();
 

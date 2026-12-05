@@ -39,7 +39,7 @@
        le signal pour apparaître */
     html.contact-attente body > *:not(.top-bar):not(.custom-cursor) { opacity: 0; }
     </style>
-    <link rel="stylesheet" href="mobile.css?v=4" media="(max-width: 768px)">
+    <link rel="stylesheet" href="mobile.css?v=6" media="(max-width: 768px)">
 </head>
 <body class="inner-page contact-page">
     <a class="lien-evitement" href="#contenu">Aller au contenu</a>
@@ -459,9 +459,12 @@
     (function () {
         var calme = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         var pois = document.getElementById('contactPois');
+        /* mobile : la trame de pois reste le dégradé CSS, sans une centaine
+           d'éléments animés ni de parallaxe au défilement */
+        var mobileLeger = window.matchMedia('(max-width: 768px)').matches;
 
         /* ---------- les pois : un point par élément, éclosion du haut vers le bas ---------- */
-        if (pois && !calme) {
+        if (pois && !calme && !mobileLeger) {
             var pas = 72;
 
             function semerPois(animer) {
@@ -515,7 +518,7 @@
         if (!window.gsap || !window.ScrollTrigger) return;
 
         /* ---------- le fond suit le défilement ---------- */
-        if (pois) {
+        if (pois && !mobileLeger) {
             gsap.fromTo(pois, { y: '-40vh' }, {
                 y: '0vh',
                 ease: 'none',
