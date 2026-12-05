@@ -375,7 +375,7 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
             border-radius: 8px;
         }
 </style>
-    <link rel="stylesheet" href="mobile.css?v=81" media="(max-width: 768px)">
+    <link rel="stylesheet" href="mobile.css?v=82" media="(max-width: 768px)">
 </head>
 <body class="pm-page sans-lightbox">
 <a class="lien-evitement" href="#pmRail">Aller au contenu</a>
@@ -647,51 +647,23 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
                 '<i style="background-image:url(' + cat.projets[cat.projets.length - 1].img + ')"></i>' +
             '</div>' +
             '<p class="pm-def">' + cat.def + '</p>';
-        if (MOBILE) {
-            var info = document.createElement('div');
-            info.className = 'pm-booster-info';
-            info.innerHTML = '<h3 class="pm-booster-nom">' + cat.nom + '</h3>' +
-                '<p class="pm-booster-count">' + cat.projets.length + ' projet' + (cat.projets.length > 1 ? 's' : '') + '</p>' +
-                '<p class="pm-booster-glisse">Touche le paquet →</p>';
-            b.appendChild(info);
-
-            /* l'étiquette posée sur le paquet : on voit qu'il s'ouvre */
-            var etiqOuvrir = document.createElement('span');
-            etiqOuvrir.className = 'pm-pack-ouvrir';
-            etiqOuvrir.textContent = 'Ouvrir';
-            b.querySelector('.pm-pack').appendChild(etiqOuvrir);
-        }
         piste.appendChild(b);
         boosters.push(b);
         brancher(b, cat, i);
-
-        /* mobile : un vrai bouton, pour que l'ouverture ne soit plus un geste
-           à deviner. Il n'existe pas au-dessus de 768 px. */
-        if (MOBILE) {
-            var boutonOuvrir = document.createElement('button');
-            boutonOuvrir.type = 'button';
-            boutonOuvrir.className = 'pm-ouvrir';
-            boutonOuvrir.textContent = 'Ouvrir le booster';
-            boutonOuvrir.addEventListener('click', function (e) {
-                e.stopPropagation();
-                if (etat.ouvertes[cat.id]) { ouvrirCartes(cat, b); return; }
-                ouvrirScene(cat, b);
-            });
-            b.appendChild(boutonOuvrir);
-        }
     });
 
-    /* les consignes de la page, réécrites pour le doigt (mobile uniquement) */
+    /* les consignes de la page, réécrites pour le doigt */
     if (MOBILE) {
-        var sousTitrePm = document.querySelector('.pm-sous');
-        if (sousTitrePm) sousTitrePm.textContent = "Quatre familles, quatre boosters. Touche un paquet : il s'ouvre en grand, et c'est toi qui le déchires.";
         var aidePm = document.querySelector('.pm-aide');
-        if (aidePm) aidePm.textContent = 'Chaque paquet s’ouvre sur ses cartes ; touche une carte pour la retourner.';
+        if (aidePm) aidePm.textContent = 'Glisse la piste de gauche à droite pour changer de famille · tire la languette du paquet pour l’ouvrir';
         var aideCartes = document.querySelector('.pm-cartes-aide');
         if (aideCartes) aideCartes.textContent = 'Touche une carte pour la retourner, puis « Voir le projet ».';
     }
 
     function placer() {
+        /* au doigt, la piste horizontale remplace la roue : aucun transform à
+           poser, on recale seulement le paquet courant au centre */
+        if (MOBILE) { centrer(etat.actif, 'auto'); return; }
         var total = CATS.length;
         var demi = Math.floor(total / 2);
         // rayon borné pour que la roue tienne dans la fenêtre
@@ -733,7 +705,18 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
         if (etat.focus >= 0) return;
         var total = CATS.length;
         etat.actif = ((n % total) + total) % total;
+        if (MOBILE) { centrer(etat.actif, 'smooth'); return; }
         placer();
+    }
+
+    /* amène le booster i au centre de la piste et met le compteur à jour */
+    function centrer(i, comportement) {
+        var b = boosters[i];
+        if (!b) return;
+        var gauche = b.offsetLeft - (piste.clientWidth - b.offsetWidth) / 2;
+        if (comportement === 'auto') piste.scrollLeft = gauche;
+        else piste.scrollTo({ left: gauche, behavior: comportement || 'smooth' });
+        compteur.textContent = deux(i + 1) + ' / ' + deux(CATS.length);
     }
 
     /* ---------- mise au point ---------- */
@@ -859,15 +842,14 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
         b.addEventListener('click', function (e) {
             if (b.getAttribute('data-tire') === '1') return;
             if (e.target.closest('.pm-poignee')) return;
-            if (e.target.closest('.pm-ouvrir')) return;
-            /* mobile : un appui suffit à ouvrir le paquet, sans mise au point
-               ni glisser à deviner */
+            if (etat.ouvertes[cat.id]) { ouvrirCartes(cat, b); return; }
+            /* au doigt, le paquet ne s'ouvre pas d'un appui : on tire la
+               languette, comme au bureau. Un appui sur un voisin l'amène au
+               centre, et c'est tout. */
             if (MOBILE) {
-                if (etat.ouvertes[cat.id]) { ouvrirCartes(cat, b); return; }
-                ouvrirScene(cat, b);
+                if (etat.actif !== i) aller(i);
                 return;
             }
-            if (etat.ouvertes[cat.id]) { ouvrirCartes(cat, b); return; }
             if (etat.focus === i) return;
             if (etat.focus >= 0) return;
             entrerFocus(i);
@@ -877,10 +859,9 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
             if (etat.ouvertes[cat.id]) { ouvrirCartes(cat, b); return; }
             e.preventDefault();
             e.stopPropagation();
-            /* mobile : la languette ouvre la scène plein écran, c'est là qu'on
-               tire le sachet pour de vrai */
-            if (MOBILE) { ouvrirScene(cat, b); return; }
-            if (etat.focus !== i) entrerFocus(i);
+            /* au doigt, pas de mise au point : la languette est déjà là, on la
+               tire directement */
+            if (!MOBILE && etat.focus !== i) entrerFocus(i);
             attrape = true;
             course = Math.max(60, pack.clientWidth - 46);
             b.setAttribute('data-tire', '1');
@@ -935,8 +916,6 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
         etat.ouvertes[cat.id] = true;
         b.classList.add('ouverte');
         b.setAttribute('data-tire', '1');
-        var boutonOuvrir = b.querySelector('.pm-ouvrir');
-        if (boutonOuvrir) boutonOuvrir.textContent = 'Voir les cartes';
 
         var r = pack.getBoundingClientRect();
         var haut = 96 * (r.height / 400);
@@ -1508,6 +1487,28 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
         aller(etat.actif + (delta < 0 ? 1 : -1));
     });
 
+    /* la piste dit où l'on est : le compteur suit le doigt, cran par cran */
+    var suiviPiste = 0;
+    piste.addEventListener('scroll', function () {
+        if (!MOBILE || etat.focus >= 0) return;
+        if (suiviPiste) return;
+        suiviPiste = requestAnimationFrame(function () {
+            suiviPiste = 0;
+            var centre = piste.scrollLeft + piste.clientWidth / 2;
+            var meilleur = etat.actif;
+            var ecart = Infinity;
+            boosters.forEach(function (b, i) {
+                var c = b.offsetLeft + b.offsetWidth / 2;
+                var e = Math.abs(c - centre);
+                if (e < ecart) { ecart = e; meilleur = i; }
+            });
+            if (meilleur !== etat.actif) {
+                etat.actif = meilleur;
+                compteur.textContent = deux(meilleur + 1) + ' / ' + deux(CATS.length);
+            }
+        });
+    }, { passive: true });
+
     placer();
 
     /* Le rayon de la roue dépend de la largeur : sans ce rappel, un
@@ -1519,7 +1520,7 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
         if (t - dernierRedim < 120) return;
         dernierRedim = t;
         MOBILE = window.matchMedia('(max-width: 768px)').matches;
-        if (!MOBILE && etat.focus < 0) placer();
+        if (etat.focus < 0) placer();
     });
 
     /* ---------- arrivée : les boosters surgissent de devant l'écran ---------- */
