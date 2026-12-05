@@ -2987,6 +2987,8 @@
     /* la fiche est un document : fond plein, rien ne transparaît derrière */
     .pm-fenetre {
         background: #0B0B0C;
+        /* en fin de fiche, le geste ne doit pas s'enchaîner à la page */
+        overscroll-behavior: contain;
     }
 
     .pm-retour {
@@ -3108,6 +3110,11 @@
         opacity: 0;
         transition: opacity 0.32s ease, visibility 0.32s;
         overflow: hidden;
+        /* le doigt sur la scène ne doit jamais faire défiler la page derrière :
+           le verrou `overflow:hidden` sur le body ne suffit pas, ici c'est
+           `html` qui défile */
+        touch-action: none;
+        overscroll-behavior: contain;
     }
 
     .pm-scene.on {

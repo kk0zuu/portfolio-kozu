@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Bebas+Neue&family=Bungee&family=Cinzel:wght@900&family=Playfair+Display:ital,wght@1,900&family=Space+Grotesk:wght@400;500;700&family=Special+Elite&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css?v=23">
-    <link rel="stylesheet" href="mobile.css?v=67" media="(max-width: 768px)">
+    <link rel="stylesheet" href="mobile.css?v=68" media="(max-width: 768px)">
 </head>
 <body class="photo-choice photo-fusion" style="color: #ffffff; min-height: 100vh; min-height: 100dvh; overflow-x: hidden; padding-top: 0;">
     <a class="lien-evitement" href="#contenu">Aller au contenu</a>
@@ -610,6 +610,54 @@
         var ouvert = false;
         var bascule = false;
 
+        /* ---- un appui pendant une transition n'est pas perdu ----
+           Pendant le retour au choix ou le glissement d'un axe à l'autre, les
+           côtés ne réagissaient pas : le doigt tombait dans le vide et il
+           fallait appuyer une seconde fois. On retient la demande et on la
+           rejoue dès que la place est libre. */
+        var demande = null;
+
+        function retenirDemande(type, cible) {
+            demande = { type: type, cible: cible };
+        }
+
+        function rejouerDemande() {
+            if (!demande) return;
+            var d = demande;
+            demande = null;
+            requestAnimationFrame(function () {
+                if (d.type === 'ouvrir') ouvrir(d.cible);
+                else if (d.type === 'basculer') basculer(d.cible);
+            });
+        }
+
+        /* ---- le verrou de défilement des transitions ----
+           Ouvrir un axe, passer à l'autre et revenir bloquent le défilement le
+           temps de l'animation. Si l'une de ces traversées est interrompue
+           (onglet en arrière-plan, tweens tués, erreur dans la suite), le
+           verrou restait posé et la page ne défilait plus. On centralise donc
+           pose et retrait, avec un filet qui relâche tout après coup. */
+        var filetVerrou = null;
+
+        function verrouillerDefilement() {
+            /* on bloque le défilement sans faire sauter la largeur de la page
+               (la barre de défilement qui disparaît décalait tout l'écran) */
+            var largeurBarre = window.innerWidth - document.documentElement.clientWidth;
+            document.documentElement.style.overflow = 'hidden';
+            if (largeurBarre > 0) document.body.style.paddingRight = largeurBarre + 'px';
+            clearTimeout(filetVerrou);
+            filetVerrou = setTimeout(relacherDefilement, 3200);
+        }
+
+        function relacherDefilement() {
+            clearTimeout(filetVerrou);
+            document.documentElement.style.overflow = '';
+            document.body.style.paddingRight = '';
+        }
+
+        /* retour depuis le cache du navigateur : aucun verrou ne doit survivre */
+        window.addEventListener('pageshow', relacherDefilement);
+
         /* la barre passe en clair dans un domaine : on garde de quoi la remettre */
         var barreNav = document.querySelector('.top-bar');
         var styleBarre = barreNav ? barreNav.getAttribute('style') : null;
@@ -675,7 +723,9 @@
         /* ---- passage d'un domaine à l'autre : la page glisse latéralement ---- */
         function basculer(cible) {
             var actuel = document.querySelector('.photo-domaine-bloc:not([hidden])');
-            if (!cible || !actuel || actuel === cible || bascule) return;
+            if (!cible || !actuel || actuel === cible) return;
+            if (bascule) { retenirDemande('basculer', cible); return; }
+            demande = null;
             bascule = true;
 
             /* avant le glissement, la case se remet doucement à plat : l'effet du
@@ -694,9 +744,7 @@
 
             /* on bloque le défilement sans faire sauter la largeur de la page
                (la barre de défilement qui disparaît décalait tout l'écran) */
-            var largeurBarre = window.innerWidth - document.documentElement.clientWidth;
-            document.documentElement.style.overflow = 'hidden';
-            if (largeurBarre > 0) document.body.style.paddingRight = largeurBarre + 'px';
+            verrouillerDefilement();
 
             cible.hidden = false;
             /* le mot du titre a pu être masqué par un retour au choix : remis visible */
@@ -769,8 +817,7 @@
                     gsap.set(actuel, { x: 0, y: 0, opacity: 1 });
                     gsap.set(cible, { x: 0, y: 0 });
 
-                    document.documentElement.style.overflow = '';
-                    document.body.style.paddingRight = '';
+                    relacherDefilement();
                     window.scrollTo(0, 0);
 
                     /* on laisse le navigateur reprendre la mise en page avant de remesurer */
@@ -785,6 +832,7 @@
                         if (url && window.photoFond) window.photoFond.poserDomaine(url);
                         if (typeof window.construireTambour === 'function') window.construireTambour();
                         bascule = false;
+                        rejouerDemande();
                     });
                 }
             });
@@ -797,6 +845,7 @@
         function revenir() {
             var bloc = document.querySelector('.photo-domaine-bloc:not([hidden])');
             if (!bloc || retourEnCours || bascule) return;
+            demande = null;
             retourEnCours = true;
 
             /* la transition du bouton est la seule à jouer ici : si des volets de
@@ -822,9 +871,7 @@
             var y = window.scrollY || window.pageYOffset || 0;
 
             /* le défilement se bloque sans déformer la largeur de la page */
-            var largeurBarre = window.innerWidth - document.documentElement.clientWidth;
-            document.documentElement.style.overflow = 'hidden';
-            if (largeurBarre > 0) document.body.style.paddingRight = largeurBarre + 'px';
+            verrouillerDefilement();
 
             /* le hero épinglé doit repasser dans le flux avant que le choix revienne */
             [].forEach.call(document.querySelectorAll('.photo-domaine-bloc'), function (b) {
@@ -933,8 +980,7 @@
                     bloc.hidden = true;
                     gsap.set(bloc, { y: 0, clearProps: 'opacity' });
 
-                    document.documentElement.style.overflow = '';
-                    document.body.style.paddingRight = '';
+                    relacherDefilement();
                     window.scrollTo(0, 0);
 
                     gsap.set('.photo-split-side', { clearProps: 'opacity' });
@@ -966,6 +1012,7 @@
                     if (typeof ScrollTrigger !== 'undefined') ScrollTrigger.refresh();
                     ouvert = false;
                     retourEnCours = false;
+                    rejouerDemande();
                 }
             });
 
@@ -1011,15 +1058,15 @@
             var hero = bloc.querySelector('.domain-hero-section');
             if (!hero) return;
             if (window.innerWidth < 901) {
-                hero.style.opacity = '';
-                hero.style.visibility = '';
-                hero.style.clipPath = '';
+                if (hero.style.opacity) hero.style.opacity = '';
+                if (hero.style.visibility) hero.style.visibility = '';
+                if (hero.style.clipPath) hero.style.clipPath = '';
                 decoupe = '';
                 return;
             }
             /* pas de fondu : l'en-tête reste opaque et passe derrière la case.
                Il n'est retiré qu'une fois entièrement couvert par elle. */
-            hero.style.opacity = '';
+            if (hero.style.opacity) hero.style.opacity = '';
             var hautHero = hero.getBoundingClientRect().height;
             var premiere = bloc.querySelector('.domain-content .pr-card, .domain-content .pe-section');
             var hautCase, rogne;
@@ -1045,7 +1092,12 @@
                 hero.style.clipPath = valeur;
                 decoupe = valeur;
             }
-            hero.style.visibility = hautCase <= 2 ? 'hidden' : '';
+            /* on n'écrit que si l'état change : chaque écriture de style force
+               un recalcul pendant le défilement */
+            var cache = hautCase <= 2;
+            if (cache !== (hero.style.visibility === 'hidden')) {
+                hero.style.visibility = cache ? 'hidden' : '';
+            }
         }
 
         function poserHero(bloc) {
@@ -1102,6 +1154,10 @@
                de la page de choix le poserait au milieu, voire en bas, du domaine */
             window.scrollTo(0, 0);
             choix.style.display = 'none';
+            /* la page de choix est rangée : la marque du dernier retour ne doit
+               pas rester pour toujours, sinon ses animations d'ouverture ne
+               rejoueraient plus de la visite */
+            body.classList.remove('photo-retour');
             bloc.hidden = false;
             /* le retour au choix laisse un opacity:0 en style inline sur le bloc :
                sans cette remise à zéro, la 2e ouverture n'affichait plus rien */
@@ -1135,7 +1191,12 @@
         }
 
         function ouvrir(cote) {
-            if (ouvert) return;
+            /* pendant un retour, l'axe est encore "ouvert" : on garde l'appui
+               pour le rejouer ; le reste du temps, un axe est déjà là */
+            if (ouvert) {
+                if (retourEnCours) retenirDemande('ouvrir', cote);
+                return;
+            }
             var bloc = document.getElementById((cote.getAttribute('href') || '').replace('#', ''));
             if (!bloc) return;
             ouvert = true;
@@ -1159,9 +1220,7 @@
             /* le défilement est bloqué pendant toute l'ouverture : une molette
                tournée avant l'installation du bloc faisait atterrir l'axe tout
                en bas, une fois la page de choix remplacée par son contenu */
-            var largeurBarre = window.innerWidth - document.documentElement.clientWidth;
-            document.documentElement.style.overflow = 'hidden';
-            if (largeurBarre > 0) document.body.style.paddingRight = largeurBarre + 'px';
+            verrouillerDefilement();
 
             /* la suite du titre attend, décalée à droite, que le mot soit arrivé */
             if (suite) gsap.set(suite, { x: 90, opacity: 0 });
@@ -1237,8 +1296,7 @@
             var tl = gsap.timeline({
                 onComplete: function () {
                     /* la page est installée : le défilement reprend, calé en haut */
-                    document.documentElement.style.overflow = '';
-                    document.body.style.paddingRight = '';
+                    relacherDefilement();
                     window.scrollTo(0, 0);
                     poserPage();
                     body.classList.remove('photo-etape-en-cours');
@@ -1365,8 +1423,12 @@
         if (location.hash === '#domaine-pro') direct = document.querySelector('.side-pro');
         if (location.hash === '#domaine-exp') direct = document.querySelector('.side-exp');
         if (direct) {
+            /* ouverture directe (#domaine-pro / #domaine-exp) : on saute la
+               traversée une fois, puis on rallume — sinon toutes les bascules
+               suivantes se faisaient sans animation, d'un coup sec */
             calme = true;
             ouvrir(direct);
+            calme = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         }
     })();
     </script>
