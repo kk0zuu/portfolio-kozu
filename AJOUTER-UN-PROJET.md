@@ -463,6 +463,44 @@ Ajouter un **quatrième domaine** n'est pas une opération de données. Il faut 
 - Ne pas réutiliser une image d'un autre projet « pour tester » : un chemin cassé est la
   première cause de page vide.
 - Pas de `srcset` : les variantes redimensionnées n'existent pas (dette documentée).
+- **Filigrane obligatoire** sur tout nouveau média (voir ci-dessous).
+
+#### Le filigrane
+
+Chaque image porte « © Ian Bossut-Gandou » gravé dans le pixel, en bas à droite : 1,5 % de la
+largeur, blanc à 30 % avec un liseré d'ombre. À la taille d'affichage du site on ne le voit
+pas ; à taille réelle, si. C'est ce qui attribue l'image à son auteur même quand elle a été
+récupérée — ou photographiée sur un écran.
+
+`outils/filigrane.mjs` le pose. Il a besoin de **sharp**, qui n'est pas une dépendance du
+site : on l'installe dans un dossier jetable, et le script va le chercher là.
+
+```bash
+mkdir -p "$TEMP/filigrane" && cd "$TEMP/filigrane" && npm init -y && npm i sharp
+cd <dossier du projet>
+
+# un dossier de médias (le cas normal quand on ajoute un projet)
+SHARP_ROOT="$TEMP/filigrane" node outils/filigrane.mjs images/plastique
+
+# tout le site (seulement si des images ont échappé au filigrane)
+SHARP_ROOT="$TEMP/filigrane" node outils/filigrane.mjs images
+
+# regarder avant d'écrire : les aperçus vont dans un dossier, le site n'est pas touché
+SHARP_ROOT="$TEMP/filigrane" node outils/filigrane.mjs --apercu "$TEMP/apercu" images/numerique
+```
+
+Règles :
+
+- **Ne jamais repasser un fichier déjà gravé** : le WebP serait ré-encodé une deuxième fois pour
+  rien (légère perte, ~10 % de poids en plus). Les images du dépôt sont déjà toutes filigranées
+  (5/12/2026) : on ne rejoue le script que sur les fichiers **nouveaux**.
+- Le script ignore de lui-même `images/favicons/`, `images/logiciels/`, `images/cv/` et les six
+  logos de logiciels rangés dans `images/accueil/` : ce sont des marques tierces, on ne signe
+  pas le travail des autres.
+- Il écrit par un `.tmp` renommé, et tout en synchrone : sur Windows, réécrire directement un
+  fichier que sharp vient d'ouvrir échoue parfois (`UNKNOWN`, errno -4094).
+- Le filigrane est **visible** : c'est assumé, et c'est le seul signal qui survit à une capture
+  d'écran. Il ne remplace pas la licence (`LICENSE`).
 
 ### 6.2 Contrôles
 
@@ -475,6 +513,7 @@ Ajouter un **quatrième domaine** n'est pas une opération de données. Il faut 
    `Échap`.
 5. Regarder la console : aucune erreur, GSAP chargé (les empreintes SRI bloquent silencieusement
    un script dont l'empreinte ne correspond plus).
+6. Sur un nouveau média : l'ouvrir à taille réelle et vérifier le filigrane en bas à droite.
 
 Aucun numéro de version n'est à incrémenter pour un ajout de contenu. **`styles.css?v=`**
 (aujourd'hui `?v=20` dans les six pages) ne bouge **que** si `styles.css` a été modifié.
@@ -513,3 +552,4 @@ Dettes connues qui peuvent changer les recettes : `srcset` absent (pas de varian
 | Date | Changement |
 |---|---|
 | 2026-12-05 | Création : recettes Numérique, Photographie, Plastique, Accueil, contrôles et livraison. Mises en page signalées comme non figées. |
+| 2026-12-05 | Filigrane : §6.1 explique comment le poser sur un nouveau média (`outils/filigrane.mjs`), et le passage en revue des images avant livraison. |

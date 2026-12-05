@@ -66,6 +66,8 @@ Règles héritées de la façon dont le site a été construit, à respecter **�
 | `app.js` | Moteur partagé (curseur, barre, sas, étoiles, lightbox photo, fond photo…) | Guards par sélecteur |
 | `jeux.js` + `jeux-assets.js` | Mini-jeux du rayon « Site web » (chargés **uniquement** par `numerique.html`) | `window.MiniJeux.monter()` |
 | `SAUVEGARDE.md` | Journal de bord du projet | — |
+| `robots.txt` · `LICENSE` · `vercel.json` | Refus d'usage : robots d'IA bloqués, licence « tous droits réservés » avec opt-out de fouille (TDM), en-tête `X-Robots-Tag` posé par Vercel | — |
+| `outils/filigrane.mjs` | Grave « © Ian Bossut-Gandou » dans les WebP (hors du site, hors build) | — |
 
 Dossiers d'images : `images/numerique/`, `images/photographie/pro/`,
 `images/photographie/expressive/`, `images/plastique/`, `images/accueil/`,
@@ -152,6 +154,11 @@ changer l'URL **et** l'empreinte des trois fichiers.
   d'`index.html`. Ne pas en ajouter ailleurs sans raison : un preload concurrence le reste du
   premier écran.
 - **Pas de `srcset`** : il faudrait des variantes redimensionnées, qui n'existent pas (voir §10).
+- **Filigrane** : chaque WebP de projet porte « © Ian Bossut‑Gandou » gravé en bas à droite
+  (1,5 % de la largeur, blanc à 30 %). Les images du dépôt sont toutes gravées depuis le
+  5/12/2026 ; un nouveau média se passe par `outils/filigrane.mjs` (mode d'emploi :
+  `AJOUTER-UN-PROJET.md` §6.1). Ne pas repasser un fichier déjà gravé. Exclus : favicons,
+  `images/logiciels/`, `images/cv/` et les six logos de logiciels de `images/accueil/`.
 - Ne jamais réutiliser un fichier image d'un autre projet « pour tester » : les chemins cassés
   sont la première cause de page vide.
 
