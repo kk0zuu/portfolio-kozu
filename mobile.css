@@ -1800,49 +1800,36 @@
         margin-top: -2.5px;
     }
 
-    /* Le rail devient un carrousel : c'est le défilement horizontal du
-       navigateur qui fait tourner la roue, un sachet par cran. Le padding
-       latéral centre le paquet et laisse dépasser ses voisins d'un doigt. */
+    /* La roue du téléphone : les sachets sont posés sur un cercle, celui de
+       devant bien droit, ses voisins inclinés qui dépassent des deux côtés.
+       C'est le script qui les place (placer) et le doigt qui fait tourner le
+       cercle. La scène garde la hauteur du sachet, de sa définition et de la
+       place respirée sous le paquet. */
     .pm-piste {
-        position: static;
+        position: relative;
         inset: auto;
-        display: flex;
-        align-items: flex-start;
-        gap: 1rem;
-        height: auto;
-        padding: 0.6rem calc(50% - 36vw) 0.4rem;
-        overflow-x: auto;
-        overflow-y: hidden;
-        scroll-snap-type: x mandatory;
-        scroll-padding-inline: calc(50% - 36vw);
-        scrollbar-width: none;
-        -webkit-overflow-scrolling: touch;
-        overscroll-behavior-x: contain;
+        height: clamp(15rem, 50vh, 27rem);
+        height: clamp(15rem, 50dvh, 27rem);
+        perspective: 1100px;
+        touch-action: pan-y;
+        overflow: visible;
     }
 
-    .pm-piste::-webkit-scrollbar {
-        display: none;
-    }
-
-    /* le paquet du bureau, tel quel : même 3:4, mêmes repères, même papier.
-       C'est le carrousel qui le place, plus la roue en perspective. */
     /* la largeur du sachet tient compte de la hauteur d'écran : sur un petit
-       téléphone, il rétrécit pour laisser voir sa définition et le compteur */
+       téléphone il rétrécit, sur un grand il ne prend pas toute la largeur */
     .pm-booster {
-        position: relative !important;
-        left: auto !important;
-        top: auto !important;
-        flex: 0 0 min(72vw, 19rem, 34vh);
-        /* la place laissée sous l'en-tête quand elle est plus petite que 34vh */
-        flex: 0 0 min(72vw, 19rem, calc((100dvh - 400px) * 0.75));
-        width: auto;
-        margin: 0 !important;
-        scroll-snap-align: center;
+        position: absolute;
+        left: 50%;
+        top: 44%;
+        width: min(54vw, 13.5rem, 33vh);
+        margin: 0;
         text-align: center;
+        transform-origin: 50% 50%;
+        will-change: transform;
     }
 
-    /* l'ombre au sol du bureau n'a plus de sol où se poser : chaque paquet
-       garde la sienne, collée sous lui */
+    /* l'ombre au sol du bureau n'a plus de sol où se poser : la roue n'en a
+       pas besoin, les sachets flottent dans le ciel d'étoiles */
     .pm-booster::after {
         display: none;
     }
@@ -1896,6 +1883,11 @@
     .pm-pack-count {
         top: auto;
         bottom: 3.9rem;
+    }
+
+    /* l'invite d'ouverture ne s'affiche que sur le sachet du milieu */
+    .pm-booster:not(.actif) .pm-pack::after {
+        display: none;
     }
 
     /* l'invite d'ouverture, sur le papier du sachet */
@@ -1954,19 +1946,26 @@
         display: none;
     }
 
-    /* la définition, sous le sachet, comme au bureau mais lisible au repos */
-    .pm-def {
-        position: static;
-        left: auto;
-        width: auto;
-        max-width: 22rem;
-        margin: 0.7rem auto 0;
+    /* la définition ne s'affiche que sous le sachet du milieu, lisible au
+       repos et détachée de la roue qui tourne */
+    .pm-booster .pm-def {
+        display: none;
+    }
+
+    .pm-booster.actif .pm-def {
+        display: block;
+        position: absolute;
+        left: 50%;
+        top: calc(100% + 0.85rem);
+        width: 78vw;
+        max-width: 21rem;
+        margin: 0;
+        transform: translateX(-50%);
         font-family: var(--font-body);
-        font-size: 0.78rem;
+        font-size: 0.76rem;
         line-height: 1.45;
-        color: rgba(11, 11, 12, 0.74);
+        color: rgba(11, 11, 12, 0.76);
         opacity: 1;
-        transform: none;
         pointer-events: none;
     }
 
@@ -2035,38 +2034,66 @@
         text-overflow: ellipsis;
     }
 
-    /* le carrousel : un cran par carte, la suivante qui dépasse */
+    /* La pile : les cartes sont posées l'une sur l'autre, la carte de devant
+       se balaie et passe derrière. Les rangs sont placés par le script
+       (pilePlacer), chaque carte du dessous dépassant de 10 px. */
     .pm-grille {
-        display: flex;
-        /* le centrage du bureau poussait la première carte hors de l'écran
-           dès que la rangée dépasse la largeur */
-        justify-content: flex-start;
-        flex: 0 0 auto;
-        gap: 0.9rem;
-        /* les cartes se centrent dans la place laissée sous l'en-tête */
-        margin: auto 0 0;
-        padding: 1.3rem var(--marge-mobile) 1rem;
-        max-width: none;
+        position: relative;
+        display: block;
+        flex: 1 1 auto;
         align-self: stretch;
-        overflow-x: auto;
-        overflow-y: hidden;
-        scroll-snap-type: x mandatory;
-        scroll-padding-left: var(--marge-mobile);
-        scrollbar-width: none;
-        -webkit-overflow-scrolling: touch;
-    }
-
-    .pm-grille::-webkit-scrollbar {
-        display: none;
+        margin: 0;
+        padding: 1.2rem var(--marge-mobile) 1rem;
+        max-width: none;
+        min-height: 0;
+        overflow: visible;
+        perspective: 1200px;
     }
 
     .pm-item {
-        position: static;
-        flex: 0 0 min(76vw, 18rem);
-        width: auto;
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: min(76vw, 17.5rem, 52dvh);
         margin: 0;
-        scroll-snap-align: center;
+        perspective: 1200px;
         -webkit-tap-highlight-color: transparent;
+        will-change: transform;
+    }
+
+    /* les dos vides d'une famille qui n'a qu'une carte : une pile qu'on
+       comprend au premier regard, prête pour les projets suivants */
+    .pm-item--dos {
+        pointer-events: none;
+    }
+
+    .pm-face--vide {
+        background: #0B0B0C;
+        border-color: #0B0B0C;
+        box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.85);
+    }
+
+    .pm-face--vide::before {
+        content: '';
+        position: absolute;
+        inset: 7%;
+        border: 2px solid var(--color-magenta);
+        border-radius: 8px;
+        background: repeating-linear-gradient(115deg,
+            rgba(255, 0, 255, 0.16) 0 10px,
+            rgba(53, 142, 20, 0.12) 10px 20px);
+    }
+
+    .pm-face--vide::after {
+        content: '';
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 32%;
+        aspect-ratio: 1;
+        transform: translate(-50%, -50%);
+        background: rgba(255, 255, 255, 0.2);
+        clip-path: var(--etoile-cinq);
     }
 
     .pm-carte {

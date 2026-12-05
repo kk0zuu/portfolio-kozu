@@ -376,7 +376,7 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
             border-radius: 8px;
         }
 </style>
-    <link rel="stylesheet" href="mobile.css?v=112" media="(max-width: 768px)">
+    <link rel="stylesheet" href="mobile.css?v=113" media="(max-width: 768px)">
 </head>
 <body class="pm-page sans-lightbox">
 <a class="lien-evitement" href="#pmRail">Aller au contenu</a>
@@ -609,7 +609,7 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
         }
     ];
 
-    var etat = { actif: 0, focus: -1, ouvertes: {} };
+    var etat = { actif: 0, focus: -1, ouvertes: {}, glisse: 0 };
     var piste = document.getElementById('pmPiste');
     var compteur = document.getElementById('pmCompteur');
     var cartesEl = document.getElementById('pmCartes');
@@ -622,6 +622,12 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
     /* Sous 768 px, le rail circulaire et le geste de déchirure sont remplacés
        par des fiches et un bouton : voir la couche mobile.css. */
     var MOBILE = window.matchMedia('(max-width: 768px)').matches;
+    /* un glissement vient de finir : le clic qui suit ne doit pas ouvrir le
+       sachet ni retourner la carte */
+    var vientDeGlisser = false;
+    var SOBRE = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    var pileEls = [];
+    var pileAnime = false;
 
     function deux(n) { return (n < 10 ? '0' : '') + n; }
 
@@ -656,27 +662,58 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
     /* les consignes de la page, réécrites pour le doigt */
     if (MOBILE) {
         var sousTitrePm = document.querySelector('.pm-sous');
-        if (sousTitrePm) sousTitrePm.textContent = 'Quatre familles, quatre boosters. Glisse d’un sachet à l’autre, touche-le\u00a0: il se déchire.';
+        if (sousTitrePm) sousTitrePm.textContent = 'Quatre familles, quatre boosters. Fais tourner le cercle du doigt, puis touche le sachet pour l’ouvrir.';
         var aideCartes = document.querySelector('.pm-cartes-aide');
-        if (aideCartes) aideCartes.textContent = 'Glisse pour passer d’une carte à l’autre · touche une carte pour la retourner';
+        if (aideCartes) aideCartes.textContent = 'Balaye la carte de devant : elle passe derrière la pile · touche-la pour la retourner';
     }
 
-    function placer() {
-        /* au doigt, il n'y a plus de roue en perspective : les sachets sont
-           dans un carrousel horizontal (voir mobile.css), c'est le
-           défilement natif qui les place. On retire donc ce que la roue a
-           pu poser, pour qu'un redimensionnement ne laisse pas de transform. */
-        if (MOBILE) {
-            boosters.forEach(function (b) {
-                gsap.set(b, { clearProps: 'transform,opacity,zIndex' });
-                b.classList.remove('actif', 'focus');
-                b.style.pointerEvents = 'auto';
-            });
-            compteur.textContent = deux(etat.actif + 1) + ' / ' + deux(CATS.length);
-            return;
-        }
+    function placer(vif) {
         var total = CATS.length;
         var demi = Math.floor(total / 2);
+
+        /* La roue du téléphone : le même cercle que le bureau, resserré pour
+           tenir entre deux bords. `etat.glisse` est la fraction de cran en
+           cours de glissement : le doigt la fait varier, puis elle revient à
+           zéro quand on lâche. */
+        if (MOBILE) {
+            var rayon = Math.min(window.innerWidth * 0.46, 220);
+            var g = etat.glisse || 0;
+
+            boosters.forEach(function (b, i) {
+                var d = i - etat.actif - g;
+                while (d > total / 2) d -= total;
+                while (d < -total / 2) d += total;
+
+                var angle = d * 2 * Math.PI / total;
+                var x = Math.sin(angle) * rayon;
+                var z = -(1 - Math.cos(angle)) * rayon;
+                var abs = Math.abs(d);
+                var derriere = total > 2 && abs > demi - 0.001;
+                var devant = abs < 0.5;
+
+                b.classList.toggle('actif', devant);
+                b.classList.remove('focus');
+                gsap.to(b, {
+                    xPercent: -50,
+                    yPercent: -50,
+                    x: x,
+                    y: 0,
+                    z: z,
+                    transformPerspective: 1100,
+                    rotationY: -d * 30,
+                    rotationX: 0,
+                    scale: 1,
+                    opacity: derriere ? 0 : (devant ? 1 : 0.92),
+                    zIndex: 20 - Math.round(abs),
+                    duration: vif ? 0 : 0.62,
+                    ease: 'power2.out',
+                    overwrite: 'auto'
+                });
+                b.style.pointerEvents = derriere ? 'none' : 'auto';
+            });
+            compteur.textContent = deux(etat.actif + 1) + ' / ' + deux(total);
+            return;
+        }
         // rayon borné pour que la roue tienne dans la fenêtre
         var rayon = Math.max(300, Math.min(520, window.innerWidth * 0.33));
 
@@ -715,11 +752,33 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
     function aller(n) {
         if (etat.focus >= 0) return;
         var total = CATS.length;
-        etat.actif = ((n % total) + total) % total;
-        if (MOBILE) {
-            /* au doigt, c'est le carrousel qui amène le sachet demandé */
-            var cible = boosters[etat.actif];
-            if (cible) cible.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        var precedent = etat.actif;
+        var cible = ((n % total) + total) % total;
+
+        if (!MOBILE) { etat.actif = cible; placer(); return; }
+
+        var pas = cible - precedent;
+        if (pas > total / 2) pas -= total;
+        if (pas < -total / 2) pas += total;
+
+        etat.actif = cible;
+        gsap.killTweensOf(etat);
+
+        /* Le cran demandé pendant un glissement reprend là où le doigt l'a
+           laissé (glisse − pas) : la roue ne saute pas, elle finit son
+           mouvement. Sans glissement en cours, elle tourne d'un coup. */
+        if (etat.glisse && Math.abs(pas) === 1) etat.glisse -= pas;
+        else etat.glisse = 0;
+
+        if (Math.abs(etat.glisse) > 0.001) {
+            placer(1);
+            gsap.to(etat, {
+                glisse: 0,
+                duration: 0.55,
+                ease: 'power3.out',
+                overwrite: 'auto',
+                onUpdate: function () { placer(1); }
+            });
             return;
         }
         placer();
@@ -863,8 +922,14 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
             if (b.getAttribute('data-tire') === '1') return;
             if (e.target.closest('.pm-poignee')) return;
             if (etat.ouvertes[cat.id]) { ouvrirCartes(cat, b); return; }
-            /* au doigt, un appui sur le sachet suffit : il se déchire */
-            if (MOBILE) { dechirer(b, cat); return; }
+            if (MOBILE) {
+                if (vientDeGlisser) return;
+                /* un appui sur un sachet de côté l'amène au centre ; sur celui
+                   du milieu, il se déchire */
+                if (etat.actif !== i) { aller(i); return; }
+                dechirer(b, cat);
+                return;
+            }
             if (etat.focus === i) return;
             if (etat.focus >= 0) return;
             entrerFocus(i);
@@ -1184,8 +1249,10 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
 
             item.addEventListener('click', function (e) {
                 if (e.target.closest('.pm-voir')) return;
-                /* mobile : pas de double-appui, la carte se retourne tout de suite */
+                /* mobile : pas de double-appui, la carte se retourne tout de
+                   suite — sauf si l'appui vient de faire glisser la pile */
                 if (MOBILE) {
+                    if (item.__glisse) return;
                     carte.classList.toggle('retournee');
                     return;
                 }
@@ -1212,6 +1279,194 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
         });
     }
 
+    /* ======================================================================
+       AU DOIGT : LA PILE DE CARTES
+       Une seule carte est de face ; celles du dessous dépassent en haut de
+       10 px chacune, ce qui montre qu'il y a une pile à balayer. La carte de
+       devant suit le doigt, et au-delà du seuil elle sort par le côté puis
+       revient se glisser sous la pile pendant que les autres montent d'un
+       rang. Une famille d'une seule carte reçoit deux dos vides derrière
+       elle : la pile reste une pile, prête pour les projets qui viendront.
+       ====================================================================== */
+    function dosVide() {
+        return '<div class="pm-item pm-item--dos" aria-hidden="true">' +
+                   '<div class="pm-tilt"><div class="pm-carte"><div class="pm-face pm-face--vide"></div></div></div>' +
+               '</div>';
+    }
+
+    /* la place de chaque rang : le rang 0 est la carte de devant */
+    function placeDe(k) {
+        return {
+            x: k === 0 ? 0 : (k % 2 ? 1 : -1) * Math.min(k, 3) * 4,
+            y: -k * 26,
+            rotation: k === 0 ? 0 : (k % 2 ? 1.3 : -1.5) * Math.min(k, 3),
+            scale: 1 - Math.min(k, 3) * 0.05
+        };
+    }
+
+    function pilePlacer(duree) {
+        var n = pileEls.length;
+        pileEls.forEach(function (el, k) {
+            var cible = Object.assign({ xPercent: -50, yPercent: -50, zIndex: n - k }, placeDe(k));
+            if (duree) {
+                gsap.to(el, Object.assign({ duration: duree, ease: 'power3.out', overwrite: 'auto' }, cible));
+            } else {
+                gsap.set(el, cible);
+            }
+            el.style.pointerEvents = k === 0 ? 'auto' : 'none';
+        });
+    }
+
+    /* le clavier amène la carte qu'il atteint au premier rang */
+    function amenerDevant(el) {
+        if (!pileEls.length || pileEls[0] === el) return;
+        grille.insertBefore(el, grille.firstChild);
+        pileEls = Array.prototype.slice.call(grille.querySelectorAll('.pm-item'));
+        pilePlacer(0);
+    }
+
+    function balayer(el, dir) {
+        pileAnime = true;
+        var large = el.getBoundingClientRect().width;
+        var seule = grille.querySelectorAll('.pm-item:not(.pm-item--dos)').length === 1;
+
+        var tl = gsap.timeline({
+            onComplete: function () {
+                var carte = el.querySelector('.pm-carte');
+                if (carte) carte.classList.remove('retournee');
+                pilePlacer(0);
+                pileAnime = false;
+            }
+        });
+
+        /* elle sort par le côté, comme une carte qu'on écarte */
+        tl.to(el, {
+            x: dir * large * 1.35,
+            y: 46,
+            rotation: dir * 17,
+            opacity: 0.9,
+            duration: 0.3,
+            ease: 'power2.in'
+        });
+
+        tl.add(function () {
+            if (seule) {
+                /* une seule carte : il n'y a pas d'autre rang où la mettre,
+                   elle repasse devant */
+                gsap.set(el, { x: dir * large * 1.15, y: -10, rotation: dir * 12, opacity: 0 });
+                tl.to(el, { x: 0, y: 0, rotation: 0, opacity: 1, duration: 0.55, ease: 'power3.out' });
+                return;
+            }
+
+            /* la carte de devant passe derrière : elle est remise en dernier
+               dans la pile, puis revient se glisser dessous */
+            grille.appendChild(el);
+            pileEls = Array.prototype.slice.call(grille.querySelectorAll('.pm-item'));
+            var n = pileEls.length;
+            var dos = placeDe(n - 1);
+
+            gsap.set(el, {
+                x: dir * large * 1.35, y: 46, rotation: dir * 17, scale: 1,
+                opacity: 1, zIndex: 1
+            });
+            el.style.pointerEvents = 'none';
+
+            tl.to(el, Object.assign({ duration: 0.5, ease: 'power3.out' }, dos));
+
+            /* les autres montent d'un rang */
+            tl.to(pileEls.filter(function (a) { return a !== el; }), {
+                x: function (k) { return placeDe(k).x; },
+                y: function (k) { return placeDe(k).y; },
+                rotation: function (k) { return placeDe(k).rotation; },
+                scale: function (k) { return placeDe(k).scale; },
+                zIndex: function (k) { return n - k; },
+                duration: 0.5,
+                ease: 'power3.out'
+            }, '<');
+        });
+    }
+
+    function brancherPile() {
+        pileEls.forEach(function (el) {
+            if (el.__pile || el.classList.contains('pm-item--dos')) return;
+            el.__pile = true;
+            var prise = null;
+
+            el.addEventListener('pointerdown', function (e) {
+                if (pileAnime) return;
+                if (!pileEls.length || pileEls[0] !== el) return;
+                if (e.target.closest('button')) return;
+                gsap.killTweensOf(el);
+                prise = { x: e.clientX, y: e.clientY, dx: 0, bouge: false };
+            });
+
+            el.addEventListener('pointermove', function (e) {
+                if (!prise) return;
+                var dx = e.clientX - prise.x;
+                var dy = e.clientY - prise.y;
+                if (!prise.bouge) {
+                    if (Math.abs(dx) < 8) return;
+                    /* un geste plutôt vertical laisse la page aux doigts */
+                    if (Math.abs(dy) > Math.abs(dx)) { prise = null; return; }
+                    prise.bouge = true;
+                    el.style.zIndex = String(pileEls.length + 1);
+                }
+                prise.dx = dx;
+                gsap.set(el, { x: dx, y: Math.abs(dx) * 0.05, rotation: dx / 26 });
+            });
+
+            function lacher() {
+                if (!prise) return;
+                var dx = prise.dx;
+                var bouge = prise.bouge;
+                prise = null;
+                if (!bouge) return;   /* un simple appui : le clic retourne la carte */
+
+                el.__glisse = true;
+                setTimeout(function () { el.__glisse = false; }, 340);
+
+                var seuil = Math.min(96, el.getBoundingClientRect().width * 0.28);
+                if (Math.abs(dx) >= seuil) {
+                    balayer(el, dx < 0 ? -1 : 1);
+                    return;
+                }
+                /* pas assez loin : la carte revient en place */
+                gsap.to(el, {
+                    x: 0, y: 0, rotation: 0,
+                    duration: 0.5, ease: 'back.out(1.7)',
+                    onComplete: function () { pilePlacer(0); }
+                });
+            }
+
+            el.addEventListener('pointerup', lacher);
+            el.addEventListener('pointercancel', lacher);
+            el.addEventListener('focusin', function () { amenerDevant(el); });
+        });
+    }
+
+    function monterPile(cat) {
+        if (cat.projets.length === 1) grille.insertAdjacentHTML('beforeend', dosVide() + dosVide());
+        pileEls = Array.prototype.slice.call(grille.querySelectorAll('.pm-item'));
+        pileAnime = false;
+        pilePlacer(0);
+        brancherPile();
+        if (SOBRE) return;
+
+        gsap.from(pileEls, { opacity: 0, duration: 0.35, stagger: 0.06, clearProps: 'opacity' });
+
+        /* un petit balancement de la carte du dessus montre le geste */
+        var tete = pileEls[0];
+        if (!tete) return;
+        gsap.fromTo(tete, { x: 0, rotation: 0 },
+            { x: 30, rotation: 2.6, duration: 0.5, delay: 0.6, ease: 'power2.inOut',
+              onComplete: function () {
+                  gsap.to(tete, {
+                      x: 0, rotation: 0, duration: 0.5, ease: 'power2.out',
+                      onComplete: function () { pilePlacer(0); }
+                  });
+              } });
+    }
+
     function ouvrirCartes(cat, b) {
         var pack = b.querySelector('.pm-pack');
         catCourante = cat;
@@ -1225,8 +1480,8 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
            referme au lieu de quitter le site (voir retourTelephone) */
         empilerEcran('cartes');
 
-        /* Au doigt, les cartes ne volent pas depuis le sachet : elles arrivent
-           dans un carrousel qu'on fait glisser (voir mobile.css). */
+        /* Au doigt, les cartes ne volent pas depuis le sachet : elles sont
+           posées en pile, la carte de devant se balaie (voir monterPile). */
         if (MOBILE) {
             cartesEl.classList.add('on');
             /* en-attente est posé à la fermeture pour cacher l'en-tête pendant
@@ -1236,14 +1491,7 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
             document.body.classList.add('pm-cartes-ouvertes');
             cartesEl.scrollTop = 0;
             b.classList.add('cartes-sorties');
-            grille.scrollLeft = 0;
-            if (!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
-                var cartesMobile = Array.prototype.slice.call(grille.querySelectorAll('.pm-item'));
-                gsap.from(cartesMobile, {
-                    opacity: 0, y: 26, duration: 0.5, stagger: 0.06,
-                    ease: 'power2.out', clearProps: 'opacity,transform'
-                });
-            }
+            monterPile(cat);
             return;
         }
 
@@ -1340,6 +1588,13 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
         if (document.activeElement && cartesEl.contains(document.activeElement)) document.activeElement.blur();
         cartesEl.setAttribute('aria-hidden', 'true');
         flou.classList.remove('on');
+        if (MOBILE) {
+            /* une carte peut être en train de voler : on coupe ses tweens
+               avant de vider la grille */
+            pileEls.forEach(function (el) { gsap.killTweensOf(el); });
+            pileEls = [];
+            pileAnime = false;
+        }
         grille.replaceChildren();
         if (catCourante) {
             var b = boosters[CATS.indexOf(catCourante)];
@@ -1579,21 +1834,68 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
         aller(etat.actif + (delta < 0 ? 1 : -1));
     });
 
-    /* le carrousel ne se replace pas tout seul : on relève la famille qui est
-       au centre pour que l'état (et le prochain appui) reste juste */
+    /* ---------- la roue au doigt ----------
+       Le doigt fait tourner le cercle : chaque pixel parcouru vaut une
+       fraction de cran, la roue suit le geste, puis finit sa course au
+       lâcher. Un geste vertical laisse la page tranquille. */
     if (MOBILE) {
-        piste.addEventListener('scroll', function () {
-            var centre = piste.getBoundingClientRect().left + piste.clientWidth / 2;
-            var meilleur = 0;
-            var dmin = Infinity;
-            boosters.forEach(function (b, i) {
-                var r = b.getBoundingClientRect();
-                var d = Math.abs(r.left + r.width / 2 - centre);
-                if (d < dmin) { dmin = d; meilleur = i; }
-            });
-            etat.actif = meilleur;
-            compteur.textContent = deux(meilleur + 1) + ' / ' + deux(CATS.length);
+        var departDoigt = null;
+        var bougeDoigt = false;
+        var dernierX = 0;
+
+        function pasDuDoigt() { return Math.max(120, window.innerWidth * 0.4); }
+
+        piste.addEventListener('pointerdown', function (e) {
+            if (etat.focus >= 0) return;
+            if (e.target.closest('.pm-poignee')) return;
+            gsap.killTweensOf(etat);
+            departDoigt = { x: e.clientX, y: e.clientY };
+            dernierX = e.clientX;
+            bougeDoigt = false;
+        });
+
+        window.addEventListener('pointermove', function (e) {
+            if (!departDoigt) return;
+            var dx = e.clientX - departDoigt.x;
+            var dy = e.clientY - departDoigt.y;
+            if (!bougeDoigt) {
+                if (Math.abs(dx) < 10) return;
+                if (Math.abs(dy) > Math.abs(dx)) { departDoigt = null; return; }
+                bougeDoigt = true;
+            }
+            dernierX = e.clientX;
+            etat.glisse = Math.max(-1, Math.min(1, -dx / pasDuDoigt()));
+            placer(1);
         }, { passive: true });
+
+        function lacherDoigt() {
+            if (!departDoigt) return;
+            var dx = dernierX - departDoigt.x;
+            var bouge = bougeDoigt;
+            departDoigt = null;
+            bougeDoigt = false;
+            if (!bouge) return;
+
+            vientDeGlisser = true;
+            setTimeout(function () { vientDeGlisser = false; }, 340);
+
+            if (Math.abs(dx) > pasDuDoigt() * 0.26) {
+                aller(etat.actif + (dx < 0 ? 1 : -1));
+                return;
+            }
+            if (!etat.glisse) return;
+            placer(1);
+            gsap.to(etat, {
+                glisse: 0,
+                duration: 0.45,
+                ease: 'power3.out',
+                overwrite: 'auto',
+                onUpdate: function () { placer(1); }
+            });
+        }
+
+        window.addEventListener('pointerup', lacherDoigt);
+        window.addEventListener('pointercancel', lacherDoigt);
     }
 
     placer();

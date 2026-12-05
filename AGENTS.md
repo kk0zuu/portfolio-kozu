@@ -770,18 +770,22 @@ Ajouter un objet dans `CATS` (`id`, `num` suivant, `nom`, `def`, `projets`), pui
 
 ### 6.5 Pièges spécifiques
 
-- **Sous 768 px, le rail devient un carrousel** : les paquets restent debout et identiques
-  (3:4, soudure, papier, ombre), mais c'est le **défilement horizontal natif** qui les fait
-  passer (`scroll-snap-type: x mandatory`, un sachet par cran, les voisins qui dépassent) et
-  **un appui déchire** le paquet (`dechirer()` puis `ouvrirCartes()`). Il n'y a donc plus ni
-  roue en perspective, ni mise au point plein écran, ni languette à tirer, ni pile de cartes
-  à balayer au doigt : `poserRoue`, `poseRoue`, `brancherPile` et `mobileAngle` ont été
-  retirés du script, `placer()` et `fermerCartes()` sortent tôt sur mobile, et un écouteur de
-  `scroll` sur `.pm-piste` tient `etat.actif` et le compteur à jour. La largeur du sachet suit
-  la hauteur d'écran (`min(72vw, 19rem, calc((100dvh - 400px) * 0.75))`) pour que le paquet,
-  sa définition et le compteur tiennent ensemble, et son nom se règle en `cqw` sur la largeur
-  du paquet. Ne pas remettre de transform GSAP sur `.pm-booster` en mobile : c'est le
-  carrousel qui le place.
+- **Sous 768 px, le rail reste une roue, mais au doigt** : `placer()` a une branche mobile
+  qui pose les sachets sur le cercle (rayon `min(46vw, 220px)`, `rotationY` par cran) ; le
+  doigt fait tourner la roue via `etat.glisse` (fraction de cran, de −1 à 1) et `aller()`
+  reprend le glissement en cours (`glisse − pas`) pour finir la course au lieu de sauter.
+  Un appui sur un sachet de côté l'amène au milieu, un appui sur celui du milieu le déchire
+  (`dechirer()` puis `ouvrirCartes()`). `.pm-def` ne s'affiche que sous le sachet `.actif`.
+  La largeur du sachet est `min(54vw, 13.5rem, 33vh)` et son nom se règle en `cqw`.
+- **Sous 768 px, les cartes forment une pile** : `monterPile()` place les `.pm-item` en
+  absolu (`pilePlacer()` / `placeDe()`), chaque rang du dessous dépassant de 10 px et
+  rétrécissant de 3 %. La carte de devant suit le doigt, et `balayer()` la fait sortir par
+  le côté puis la remet **en dernier** dans la grille pour qu'elle revienne se glisser sous
+  la pile pendant que les autres montent d'un rang. Un appui court retourne la carte ;
+  `item.__glisse` empêche le clic de retournement juste après un balayage. Une famille d'une
+  seule carte reçoit deux dos vides (`.pm-item--dos`, `.pm-face--vide`) pour que la pile se
+  lise quand même ; sa carte sort puis revient devant. `focusin` amène au premier rang la
+  carte atteinte au clavier.
 - **Une famille sans projet fait planter la construction** du rail : le paquet empile
   `cat.projets[0].img`. Toujours au moins un projet par famille.
 - `notes[].c` est injecté tel quel dans l'attribut `class` : seules les valeurs `''`,
