@@ -1681,45 +1681,43 @@
         margin-top: 2.2rem;
     }
 
+    /* même format que les trois réseaux : trois boutons d'app sur une ligne */
     .contact-domaines-liste {
-        grid-template-columns: 1fr;
-        gap: 0.7rem;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.55rem;
     }
 
     .contact-domaine {
-        display: grid;
-        grid-template-columns: 2rem minmax(0, 1fr) auto;
-        grid-template-areas:
-            "num titre fleche"
-            "vide desc desc";
-        gap: 0.1rem 0.7rem;
-        min-height: 0;
-        padding: 1.05rem 1.1rem 1.1rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.2rem;
+        min-height: 3.9rem;
+        padding: 0.65rem 0.3rem 0.6rem;
+        border-width: 2px;
+        box-shadow: 4px 4px 0 var(--color-black);
+        text-align: center;
     }
 
     .contact-domaine-num {
-        grid-area: num;
+        font-size: 0.6rem;
+        letter-spacing: 0.16em;
     }
 
     .contact-domaine-titre {
-        grid-area: titre;
         margin: 0;
-        font-size: 1.2rem;
+        font-size: clamp(0.66rem, 3.2vw, 0.8rem);
         line-height: 1.1;
+        /* « Photographie » ne tient pas : la coupure évite qu'il dépasse
+           de la carte, comme « Projets plastiques » passe à la ligne. */
+        hyphens: auto;
+        overflow-wrap: break-word;
     }
 
-    .contact-domaine-desc {
-        grid-area: desc;
-        margin-top: 0.3rem;
-        font-size: 0.8rem;
-        line-height: 1.5;
-    }
-
+    /* la phrase de description et la flèche ne tiennent pas dans un tiers de
+       largeur : le titre du domaine suffit à identifier le lien */
+    .contact-domaine-desc,
     .contact-domaine-fleche {
-        position: static;
-        grid-area: fleche;
-        align-self: center;
-        font-size: 1.1rem;
+        display: none;
     }
 
     .contact-cv {
