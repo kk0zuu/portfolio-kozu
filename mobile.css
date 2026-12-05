@@ -308,19 +308,23 @@
         overflow: visible;
     }
 
+    /* Trois affiches composées : Numérique en pleine largeur, Photographie et
+       Plastique en deux colonnes. Moins de hauteur qu'un empilement de trois
+       portraits, et un rythme de planche plutôt qu'une liste. */
     .organic-container {
         height: auto;
         margin: 0;
-        display: flex;
-        flex-direction: column;
-        align-items: stretch;
-        gap: 1.05rem;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        align-items: start;
+        gap: 0.8rem;
     }
 
     .organic-container .titre-centre {
         position: static;
         order: -1;
         inset: auto;
+        grid-column: 1 / -1;
         transform: none;
         text-align: left;
         align-self: flex-start;
@@ -343,8 +347,21 @@
         transform: none !important;
         opacity: 1 !important;
         overflow: hidden;
-        border-radius: 1.5rem;
+        border-radius: 1.25rem;
         box-shadow: 0 10px 28px rgba(0, 0, 0, 0.16);
+        transition: opacity 0.18s ease;
+    }
+
+    /* l'affiche d'ouverture, en paysage : elle montre l'image telle qu'elle est
+       cadrée, sans la couper en portrait */
+    .bubble-card.bubble-num {
+        grid-column: 1 / -1;
+        aspect-ratio: 16 / 10;
+        max-height: none;
+    }
+
+    .bubble-card:active {
+        opacity: 0.88;
     }
 
     .bubble-card .bubble-image-wrapper {
@@ -363,15 +380,33 @@
 
     .bubble-card .handwritten-label {
         position: absolute;
-        left: 0.85rem;
-        bottom: 0.85rem;
+        left: 0.7rem;
+        bottom: 0.7rem;
         z-index: 4;
+        max-width: calc(100% - 1.4rem);
         margin: 0;
-        font-size: 1.05rem;
-        padding: 0.3rem 0.85rem;
+        font-size: 0.95rem;
+        line-height: 1.15;
+        padding: 0.28rem 0.7rem;
         transform: none !important;
         opacity: 1 !important;
         box-shadow: 0 3px 0 rgba(0, 0, 0, 0.55);
+    }
+
+    /* les deux affiches de la seconde ligne sont plus étroites : l'étiquette
+       suit, pour que « projet plastique » tienne sur une ligne */
+    .bubble-photo .handwritten-label,
+    .bubble-plastique .handwritten-label {
+        left: 0.55rem;
+        bottom: 0.55rem;
+        max-width: calc(100% - 1.1rem);
+        /* la taille suit la largeur : « photographie » tient même sur 320 px */
+        font-size: clamp(0.64rem, 2.8vw, 0.74rem);
+        padding: 0.22rem 0.46rem;
+        /* sur un écran très étroit, l'étiquette passe sur deux lignes plutôt
+           que d'être rognée */
+        white-space: normal;
+        text-align: left;
     }
 
     .domain-note {
