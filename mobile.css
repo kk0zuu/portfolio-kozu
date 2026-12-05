@@ -2468,5 +2468,95 @@
         min-height: 2.75rem;
         font-size: 0.68rem;
     }
-}
 
+    /* ==========================================================
+       ALIGNEMENT DE L'INTERFACE
+       Tout ce qui est commande, titre de section ou pied de page se
+       lit au centre. Les compositions éditoriales (fiches photo,
+       planches plastique, listes numérotées du rayonnage, du choix de
+       domaine et de « Ce que je fais ») gardent leur alignement à
+       gauche : c'est leur dessin, pas un oubli.
+       ========================================================== */
+
+    /* --- titres de section et notes d'interface --- */
+    .organic-container .titre-centre,
+    .domain-note {
+        text-align: center;
+    }
+
+    /* la plaque de titre est en ligne : elle se pose au milieu de sa colonne */
+    .contact-sous-titre {
+        display: block;
+        width: fit-content;
+        margin-left: auto;
+        margin-right: auto;
+        text-align: center;
+    }
+
+    /* --- pied de page : une seule colonne, tout au centre --- */
+    .pied-site {
+        text-align: center;
+    }
+
+    .pied-site-in {
+        grid-template-columns: minmax(0, 1fr);
+        justify-items: center;
+        gap: 0.9rem;
+    }
+
+    .pied-site-nav,
+    .pied-site-reseaux,
+    .pied-site-mail-ligne,
+    .pied-site-bas,
+    .pied-site-liens {
+        justify-content: center;
+    }
+
+    .pied-site-bas {
+        text-align: center;
+    }
+
+    /* --- Numérique : titre d'écran et consigne --- */
+    .list h1,
+    .hint {
+        text-align: center;
+    }
+
+    /* --- Photographie : ouverture d'axe et liens de fin --- */
+    body.photo-fusion .photo-domaine-bloc > .domain-hero-section {
+        text-align: center;
+    }
+
+    body.photo-fusion .domain-hero-section .domain-hero-subtitle {
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    body.photo-fusion .photo-social {
+        text-align: center;
+    }
+
+    /* --- Plastique : en-tête du rail et titre de l'écran des cartes --- */
+    .pm-entete,
+    .pm-sous,
+    .pm-cartes-nom {
+        text-align: center;
+    }
+
+    /* --- Contact : l'adresse se centre sur la carte, la flèche reste
+       au bord droit sans décaler le texte --- */
+    .contact-mail {
+        position: relative;
+        grid-template-columns: minmax(0, 1fr);
+        padding-left: 2.4rem;
+        padding-right: 2.4rem;
+        text-align: center;
+    }
+
+    .contact-mail-fleche {
+        position: absolute;
+        top: 50%;
+        right: 1.15rem;
+        transform: translateY(-50%);
+    }
+}
