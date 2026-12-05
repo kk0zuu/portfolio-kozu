@@ -198,12 +198,12 @@
 
     .pied-site-dispo {
         margin-top: 0.2rem;
-        font-size: 0.6rem;
+        font-size: 0.66rem;
     }
 
     .pied-site-titre {
-        margin-bottom: 0.2rem;
-        font-size: 0.5rem;
+        margin-bottom: 0.25rem;
+        font-size: 0.58rem;
     }
 
     .pied-site-nav {
@@ -231,7 +231,7 @@
         margin-top: 0.55rem;
         padding-top: 0.4rem;
         gap: 0.25rem 0.7rem;
-        font-size: 0.5rem;
+        font-size: 0.62rem;
     }
 
     /* ---------- ACCUEIL ---------- */
@@ -304,116 +304,144 @@
        les transformations de la spirale sont neutralisées uniquement ici. */
     .organic-selection {
         min-height: 0;
-        padding: 3rem var(--marge-mobile) 1.6rem;
+        padding: 2.4rem var(--marge-mobile) 1.4rem;
         overflow: visible;
     }
 
-    /* Trois affiches composées : Numérique en pleine largeur, Photographie et
-       Plastique en deux colonnes. Moins de hauteur qu'un empilement de trois
-       portraits, et un rythme de planche plutôt qu'une liste. */
+    /* Une planche verticale : une affiche par domaine, toutes au même format.
+       Chaque fiche = l'image en haut, sa barre de titre en bas. */
     .organic-container {
         height: auto;
         margin: 0;
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        align-items: start;
-        gap: 0.8rem;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 1.05rem;
     }
 
     .organic-container .titre-centre {
         position: static;
         order: -1;
         inset: auto;
-        grid-column: 1 / -1;
         transform: none;
         text-align: left;
-        align-self: flex-start;
-        margin: 0 0 0.35rem;
+        align-self: stretch;
+        margin: 0 0 0.2rem;
+        padding: 0.3rem 0.85rem;
+        font-size: clamp(1.45rem, 7vw, 1.9rem);
+        white-space: normal;
     }
 
     .fleche-orbitale {
         display: none;
     }
 
+    /* La case devient une fiche : image pleine largeur, barre de titre solide
+       sous elle, ombre décalée comme le reste de l'identité du site. */
     .bubble-card {
         position: relative;
         top: auto;
         left: auto;
         width: 100%;
         height: auto;
-        aspect-ratio: 4 / 5;
-        max-height: 68dvh;
-        display: block;
+        display: flex;
+        flex-direction: column;
         transform: none !important;
         opacity: 1 !important;
         overflow: hidden;
-        border-radius: 1.25rem;
-        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.16);
-        transition: opacity 0.18s ease;
-    }
-
-    /* l'affiche d'ouverture, en paysage : elle montre l'image telle qu'elle est
-       cadrée, sans la couper en portrait */
-    .bubble-card.bubble-num {
-        grid-column: 1 / -1;
-        aspect-ratio: 16 / 10;
-        max-height: none;
-    }
-
-    .bubble-card:active {
-        opacity: 0.88;
+        background: var(--color-white);
+        border: 2px solid var(--color-black);
+        border-radius: 1.1rem;
+        box-shadow: 5px 5px 0 var(--color-black);
+        -webkit-tap-highlight-color: transparent;
     }
 
     .bubble-card .bubble-image-wrapper {
         width: 100%;
-        height: 100%;
+        height: auto;
+        aspect-ratio: 16 / 10;
         border: 0;
         border-radius: 0;
         box-shadow: none;
     }
 
+    /* Le rond du PC zoome l'image à 165 % pour remplir le cercle : sur une
+       affiche en paysage, ce zoom couperait le cadrage. On le retire. */
     .bubble-card .bubble-image-wrapper img {
         width: 100%;
         height: 100%;
         object-fit: cover;
+        transform: none;
     }
 
-    .bubble-card .handwritten-label {
-        position: absolute;
-        left: 0.7rem;
-        bottom: 0.7rem;
-        z-index: 4;
-        max-width: calc(100% - 1.4rem);
-        margin: 0;
-        font-size: 0.95rem;
-        line-height: 1.15;
-        padding: 0.28rem 0.7rem;
-        transform: none !important;
-        opacity: 1 !important;
-        box-shadow: 0 3px 0 rgba(0, 0, 0, 0.55);
+    /* pas de survol au doigt : la fiche ne bouge pas sous le doigt */
+    .bubble-card:hover .bubble-image-wrapper,
+    .bubble-card:hover .bubble-image-wrapper img {
+        transform: none;
+        box-shadow: none;
     }
 
-    /* les deux affiches de la seconde ligne sont plus étroites : l'étiquette
-       suit, pour que « projet plastique » tienne sur une ligne */
+    .bubble-card:active .bubble-image-wrapper img {
+        opacity: 0.82;
+    }
+
+    /* La barre de titre, sous l'image : numéro, nom du domaine, flèche.
+       Étiquette 3 de chaque fiche a la même place : plus de bulles de tailles
+       différentes où le libellé devait se battre pour tenir. */
+    .bubble-card .handwritten-label,
     .bubble-photo .handwritten-label,
     .bubble-plastique .handwritten-label {
-        left: 0.55rem;
-        bottom: 0.55rem;
-        max-width: calc(100% - 1.1rem);
-        /* la taille suit la largeur : « photographie » tient même sur 320 px */
-        font-size: clamp(0.64rem, 2.8vw, 0.74rem);
-        padding: 0.22rem 0.46rem;
-        /* sur un écran très étroit, l'étiquette passe sur deux lignes plutôt
-           que d'être rognée */
-        white-space: normal;
+        position: static;
+        left: auto;
+        bottom: auto;
+        display: flex;
+        align-items: center;
+        gap: 0.55rem;
+        width: 100%;
+        max-width: none;
+        margin: 0;
+        padding: 0.7rem 0.9rem;
+        border: 0;
+        border-top: 2px solid var(--color-black);
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+        color: var(--color-black);
+        font-size: 0.95rem;
+        line-height: 1.15;
         text-align: left;
+        white-space: normal;
+        transform: none !important;
+        opacity: 1 !important;
+    }
+
+    .bubble-card .handwritten-label::before {
+        flex: 0 0 auto;
+        font-family: var(--font-display);
+        font-size: 0.62rem;
+        letter-spacing: 0.12em;
+        color: rgba(0, 0, 0, 0.55);
+    }
+
+    /* le numéro de la fiche, écrit en clair : « 01 », « 02 », « 03 » */
+    .organic-container .bubble-card:nth-of-type(1) .handwritten-label::before { content: "01"; }
+    .organic-container .bubble-card:nth-of-type(2) .handwritten-label::before { content: "02"; }
+    .organic-container .bubble-card:nth-of-type(3) .handwritten-label::before { content: "03"; }
+
+    .bubble-card .handwritten-label::after {
+        content: "→";
+        margin-left: auto;
+        padding-left: 0.4rem;
+        font-family: var(--font-body);
+        font-size: 1.15rem;
+        line-height: 1;
     }
 
     .domain-note {
-        margin: 1.4rem 0 0;
+        margin: 1.15rem 0 0;
         padding: 0;
         font-size: 0.84rem;
-        line-height: 1.65;
+        line-height: 1.6;
         text-align: left;
     }
 
@@ -491,17 +519,34 @@
         margin-top: 0.55rem;
     }
 
+    /* Le point garde ses 9 px, mais la zone tapable fait 28 px : on peut viser
+       une catégorie au pouce sans se tromper. */
+    .diapo-points {
+        gap: 0.15rem;
+    }
+
     .diapo-points button {
-        width: 0.55rem;
-        height: 0.55rem;
+        display: grid;
+        place-items: center;
+        width: 1.75rem;
+        height: 1.75rem;
         padding: 0;
-        border: 1px solid rgba(255, 255, 255, 0.4);
+        border: 0;
         border-radius: 50%;
         background: transparent;
         -webkit-tap-highlight-color: transparent;
     }
 
-    .diapo-points button[aria-current="true"] {
+    .diapo-points button::before {
+        content: "";
+        width: 0.55rem;
+        height: 0.55rem;
+        border: 1px solid rgba(255, 255, 255, 0.55);
+        border-radius: 50%;
+        background: transparent;
+    }
+
+    .diapo-points button[aria-current="true"]::before {
         background: var(--neon);
         border-color: var(--neon);
     }
@@ -803,6 +848,12 @@
         font-size: 0.88rem;
         line-height: 1.55;
         max-width: 32ch;
+    }
+
+    /* le retour à la ligne forcé du PC tombe au milieu d'une phrase sur un
+       écran de poche : le texte se coupe tout seul */
+    .split-side-desc br {
+        display: none;
     }
 
     .split-side-badge {
@@ -1496,6 +1547,8 @@
 
     a,
     button {
+        /* plus de délai de 300 ms ni de zoom au double-tap */
+        touch-action: manipulation;
         -webkit-tap-highlight-color: rgba(255, 255, 255, 0.1);
     }
 
@@ -1505,6 +1558,50 @@
     .retour-domaines,
     .erreur-btn {
         -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Le doigt n'a pas de focus ; une tablette avec clavier, si. */
+    .dock-mobile a:focus-visible,
+    .bubble-card:focus-visible,
+    .cat-row:focus-visible,
+    .diapo-points button:focus-visible,
+    .retour-domaines:focus-visible,
+    .contact-lien:focus-visible,
+    .vignette:focus-visible,
+    .subnav-btn:focus-visible,
+    .erreur-btn:focus-visible {
+        outline: 3px solid var(--color-neon-pink);
+        outline-offset: 3px;
+    }
+
+    /* Pastilles de retour : 44 px de haut au doigt. */
+    .retour-domaines {
+        min-height: 2.75rem;
+        padding: 0.55rem 0.9rem;
+    }
+
+    /* Sur Plastique, le retour était posé à 1,6 rem du bas : le dock passait
+       par-dessus. Il remonte au-dessus du dock. */
+    .pm-retour-domaines {
+        bottom: calc(var(--dock-bas) + 0.3rem);
+    }
+
+    .pied-site-copier {
+        min-height: 2.2rem;
+        padding: 0.45rem 0.6rem;
+        font-size: 0.6rem;
+    }
+
+    /* Mentions légales : la boîte reste dans l'écran, et son défilement
+       interne ne propage pas au document. */
+    .mentions {
+        width: calc(100vw - 2rem);
+    }
+
+    .mentions-boite {
+        max-height: 86dvh;
+        overscroll-behavior: contain;
+        border-radius: 0.85rem;
     }
 
     /* ======================================================================
