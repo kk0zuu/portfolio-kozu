@@ -1725,12 +1725,13 @@
         padding-right: var(--marge-mobile);
     }
 
-    /* ---------- PLASTIQUE : le sachet dans la main ----------
-       Au bureau, une roue en perspective et une languette à tirer : trois
-       gestes avant d'atteindre un projet. Au doigt, on garde le papier, la
-       soudure et la déchirure, mais on remplace la mécanique par ce que le
-       pouce sait faire : une page qui défile, des sachets pleine largeur
-       qu'un appui déchire, puis un carrousel de cartes qui glisse tout seul. */
+    /* ---------- PLASTIQUE : le rail du bureau, au doigt ----------
+       On garde le rail : les paquets debout, leur papier, leur soudure, leur
+       ombre, la déchirure. Ce qui change, c'est la conduite. Au bureau, la
+       roue tourne à la molette et la languette se tire à la souris ; ici, le
+       doigt fait défiler un sachet à la fois (défilement natif, un cran par
+       famille) et un simple appui déchire le paquet. Plus de mise au point
+       plein écran ni de languette de 2 cm à attraper. */
     body.pm-page {
         position: relative;
         height: auto;
@@ -1738,52 +1739,38 @@
         min-height: 100dvh;
         overflow-x: hidden;
         overflow-y: auto;
-        /* la capsule du titre est fixe : la colonne commence dessous */
-        padding-top: calc(var(--barre-titre-top) + var(--barre-titre-h) + 0.9rem);
-        padding-bottom: calc(var(--dock-bas) + 1.2rem);
+        /* la capsule du titre est fixe : le rail commence dessous */
+        padding-top: calc(var(--barre-titre-top) + var(--barre-titre-h) + 0.6rem);
+        padding-bottom: calc(var(--dock-bas) + 0.8rem);
     }
 
     .pm-entete {
         position: relative;
         top: auto;
-        padding: 0.2rem var(--marge-mobile) 1.2rem;
+        padding: 0.1rem var(--marge-mobile) 0.5rem;
         text-align: center;
     }
 
     .pm-titre {
-        font-size: clamp(1.75rem, 8.4vw, 2.3rem);
+        font-size: clamp(1.4rem, 6.6vw, 1.85rem);
         line-height: 1.02;
         text-wrap: balance;
     }
 
     .pm-sous {
-        margin: 0.7rem auto 0;
-        max-width: 22rem;
-        font-size: 0.86rem;
-        line-height: 1.55;
+        margin: 0.45rem auto 0;
+        max-width: 23rem;
+        font-size: 0.8rem;
+        line-height: 1.45;
     }
 
-    /* le rail devient une colonne : plus de roue, plus de perspective */
     .pm-rail {
         position: static;
         inset: auto;
-        padding: 0 0 1rem;
     }
 
     .pm-halo {
         display: none;
-    }
-
-    .pm-piste {
-        position: static;
-        inset: auto;
-        display: flex;
-        flex-direction: column;
-        gap: 1.7rem;
-        height: auto;
-        padding: 0 var(--marge-mobile);
-        perspective: none;
-        touch-action: auto;
     }
 
     /* étoiles fines et serrées : un ciel de poche */
@@ -1799,25 +1786,57 @@
         margin-top: -2.5px;
     }
 
-    /* Le sachet couché, en format poche : même papier imprimé, même soudure
-       pointillée, même ombre décalée. Toute la surface est la cible. */
+    /* Le rail devient un carrousel : c'est le défilement horizontal du
+       navigateur qui fait tourner la roue, un sachet par cran. Le padding
+       latéral centre le paquet et laisse dépasser ses voisins d'un doigt. */
+    .pm-piste {
+        position: static;
+        inset: auto;
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+        height: auto;
+        padding: 0.6rem calc(50% - 36vw) 0.4rem;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scroll-snap-type: x mandatory;
+        scroll-padding-inline: calc(50% - 36vw);
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-x: contain;
+    }
+
+    .pm-piste::-webkit-scrollbar {
+        display: none;
+    }
+
+    /* le paquet du bureau, tel quel : même 3:4, mêmes repères, même papier.
+       C'est le carrousel qui le place, plus la roue en perspective. */
+    /* la largeur du sachet tient compte de la hauteur d'écran : sur un petit
+       téléphone, il rétrécit pour laisser voir sa définition et le compteur */
     .pm-booster {
         position: relative !important;
         left: auto !important;
         top: auto !important;
-        width: 100%;
+        flex: 0 0 min(72vw, 19rem, 34vh);
+        /* la place laissée sous l'en-tête quand elle est plus petite que 34vh */
+        flex: 0 0 min(72vw, 19rem, calc((100dvh - 400px) * 0.75));
+        width: auto;
         margin: 0 !important;
-        text-align: left;
+        scroll-snap-align: center;
+        text-align: center;
     }
 
-    /* l'ombre au sol du bureau n'a plus de sol où se poser */
+    /* l'ombre au sol du bureau n'a plus de sol où se poser : chaque paquet
+       garde la sienne, collée sous lui */
     .pm-booster::after {
         display: none;
     }
 
     .pm-pack {
         width: 100%;
-        height: 9.6rem;
+        height: auto;
+        aspect-ratio: 3 / 4;
         border-width: 2px;
         outline: none;
         cursor: pointer;
@@ -1827,118 +1846,110 @@
             inset 3px 0 0 rgba(255, 255, 255, 0.4),
             inset -3px 0 0 rgba(11, 11, 12, 0.07),
             inset 0 -10px 16px rgba(11, 11, 12, 0.1),
-            6px 7px 0 #0B0B0C;
+            6px 7px 0 #0B0B0C,
+            9px 12px 22px rgba(11, 11, 12, 0.28);
     }
 
     /* la tranche noire du sachet ouvert suit la nouvelle taille */
     .pm-slab {
         width: 100%;
-        height: 9.6rem;
+        height: auto;
+        aspect-ratio: 3 / 4;
     }
 
-    /* la soudure, en haut du sachet */
-    .pm-scelle {
-        top: 2.5rem;
-    }
-
-    .pm-serie {
-        top: 0.85rem;
-        left: 0.95rem;
-    }
-
-    /* le numéro reste au-dessus de la soudure, il ne la traverse pas */
-    .pm-num {
-        top: 0.6rem;
-        right: 0.85rem;
-        font-size: 1.3rem;
-        opacity: 1;
-    }
-
-    /* sachet déchiré : le haut est parti, le numéro descend sous la déchirure
-       pour que la série reste identifiable dans la colonne */
-    .pm-booster.ouverte .pm-num {
-        display: block;
-        top: 2.95rem;
-        font-size: 0.95rem;
-    }
-
-    /* le titre se cale au milieu du papier, comme sur le sachet du bureau */
-    .pm-pack-nom {
-        left: 0.95rem;
-        right: 5.2rem;
-        top: 50%;
-        transform: translateY(-50%);
-        font-size: 1.02rem;
-        line-height: 1.1;
-    }
-
-    .pm-pack-count {
-        left: 0.95rem;
-        right: auto;
-        top: auto;
-        bottom: 0.95rem;
-        font-size: 0.66rem;
-    }
-
-    /* la languette, l'indice et la fente du bureau n'ont plus de geste :
-       un appui sur le sachet le déchire */
+    /* la languette et l'indice du bureau supposaient un geste de souris :
+       ici c'est un appui, la languette n'a plus rien à apprendre */
     .pm-poignee,
-    .pm-indice,
-    .pm-fente {
+    .pm-indice {
         display: none;
     }
 
-    /* l'invite d'ouverture : la seule chose qui dise « touche-moi » */
+    /* le nom du sachet suit la largeur du sachet : sur un paquet de poche, le
+       titre du bureau (1,14 rem) débordait et se faisait rogner */
+    .pm-pack {
+        container-type: inline-size;
+    }
+
+    .pm-pack-nom {
+        font-size: clamp(0.78rem, 7.2cqw, 1.05rem);
+        line-height: 1.12;
+        hyphens: none;
+        overflow-wrap: normal;
+    }
+
+    /* le compte se cale juste au-dessus de la pastille, quel que soit le format
+       du paquet (le 72 % du bureau tombait dessus sur un sachet court) */
+    .pm-pack-count {
+        top: auto;
+        bottom: 3.9rem;
+    }
+
+    /* l'invite d'ouverture, sur le papier du sachet */
     .pm-pack::after {
         content: "Ouvrir";
         position: absolute;
-        right: 0.8rem;
-        bottom: 0.72rem;
+        left: 50%;
+        bottom: 0.85rem;
         z-index: 8;
+        transform: translateX(-50%);
         display: flex;
         align-items: center;
-        min-height: 2.1rem;
-        padding: 0 0.8rem;
+        min-height: 2.2rem;
+        padding: 0 0.9rem;
         border-radius: var(--forme-bouton);
         background: var(--color-neon-pink);
         color: #0B0B0C;
         font-family: var(--font-bungee);
-        font-size: 0.56rem;
+        font-size: 0.58rem;
         letter-spacing: 0.1em;
         text-transform: uppercase;
     }
 
-    /* sachet déjà déchiré : la pastille dit qu'il se rouvre */
-    .pm-booster.ouverte .pm-pack::after {
-        content: "Rouvrir";
-    }
-
+    /* pendant l'ouverture, la pastille s'efface */
     .pm-booster.cartes-sorties .pm-pack::after {
         display: none;
     }
 
-    /* la pastille de retour, les flèches et le compteur du rail : inutiles
-       ici, la colonne se lit d'un coup et le dock fait la navigation */
-    .pm-commandes,
+    /* le compteur du rail reste : il dit où l'on en est dans les familles.
+       Seules les flèches disparaissent, le pouce fait le reste. */
+    .pm-commandes {
+        position: static;
+        margin: 0.45rem auto 0;
+        display: flex;
+        justify-content: center;
+    }
+
+    .pm-fleche {
+        display: none;
+    }
+
+    .pm-compteur {
+        font-size: 0.62rem;
+        letter-spacing: 0.18em;
+        color: rgba(11, 11, 12, 0.55);
+    }
+
+    /* l'aide du bureau et le retour aux domaines doublent le dock */
     .pm-aide,
     .pm-retour-domaines {
         display: none;
     }
 
-    /* la pile qui dépasse du sachet n'a pas la place dans un sachet de poche */
+    /* la pile qui dépasse du sachet n'a pas la place sous un sachet de poche */
     .pm-pile {
         display: none;
     }
 
-    /* la définition, sous le sachet, en petit texte de page */
+    /* la définition, sous le sachet, comme au bureau mais lisible au repos */
     .pm-def {
         position: static;
         left: auto;
         width: auto;
-        margin: 0.7rem 0 0;
+        max-width: 22rem;
+        margin: 0.7rem auto 0;
         font-family: var(--font-body);
-        font-size: 0.8rem;
-        line-height: 1.5;
+        font-size: 0.78rem;
+        line-height: 1.45;
         color: rgba(11, 11, 12, 0.74);
         opacity: 1;
         transform: none;
@@ -1957,8 +1968,7 @@
 
     .pm-cartes {
         justify-content: flex-start;
-        /* opaque : derrière, la colonne de sachets ne doit pas transparaître
-           sous les cartes */
+        /* opaque : derrière, le rail ne doit pas transparaître sous les cartes */
         background: #0B0B0C;
         overscroll-behavior: contain;
         -webkit-overflow-scrolling: touch;
@@ -2011,8 +2021,7 @@
         text-overflow: ellipsis;
     }
 
-    /* le carrousel : c'est le défilement horizontal du navigateur, un cran par
-       carte, la suivante qui dépasse pour dire qu'il y en a d'autres */
+    /* le carrousel : un cran par carte, la suivante qui dépasse */
     .pm-grille {
         display: flex;
         /* le centrage du bureau poussait la première carte hors de l'écran

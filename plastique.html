@@ -376,7 +376,7 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
             border-radius: 8px;
         }
 </style>
-    <link rel="stylesheet" href="mobile.css?v=101" media="(max-width: 768px)">
+    <link rel="stylesheet" href="mobile.css?v=108" media="(max-width: 768px)">
 </head>
 <body class="pm-page sans-lightbox">
 <a class="lien-evitement" href="#pmRail">Aller au contenu</a>
@@ -656,21 +656,23 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
     /* les consignes de la page, réécrites pour le doigt */
     if (MOBILE) {
         var sousTitrePm = document.querySelector('.pm-sous');
-        if (sousTitrePm) sousTitrePm.textContent = 'Quatre familles, quatre boosters. Touche un sachet\u00a0: il se déchire et ses cartes arrivent.';
+        if (sousTitrePm) sousTitrePm.textContent = 'Quatre familles, quatre boosters. Glisse d’un sachet à l’autre, touche-le\u00a0: il se déchire.';
         var aideCartes = document.querySelector('.pm-cartes-aide');
         if (aideCartes) aideCartes.textContent = 'Glisse pour passer d’une carte à l’autre · touche une carte pour la retourner';
     }
 
     function placer() {
-        /* au doigt, il n'y a plus de roue : les sachets s'empilent en colonne
-           (voir mobile.css). On retire seulement ce que la roue avait posé,
-           pour qu'un redimensionnement ne laisse pas de transform derrière. */
+        /* au doigt, il n'y a plus de roue en perspective : les sachets sont
+           dans un carrousel horizontal (voir mobile.css), c'est le
+           défilement natif qui les place. On retire donc ce que la roue a
+           pu poser, pour qu'un redimensionnement ne laisse pas de transform. */
         if (MOBILE) {
             boosters.forEach(function (b) {
                 gsap.set(b, { clearProps: 'transform,opacity,zIndex' });
                 b.classList.remove('actif', 'focus');
                 b.style.pointerEvents = 'auto';
             });
+            compteur.textContent = deux(etat.actif + 1) + ' / ' + deux(CATS.length);
             return;
         }
         var total = CATS.length;
@@ -712,11 +714,14 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
 
     function aller(n) {
         if (etat.focus >= 0) return;
-        /* au doigt, il n'y a plus de roue à faire tourner : les sachets sont
-           tous là, dans la colonne */
-        if (MOBILE) return;
         var total = CATS.length;
         etat.actif = ((n % total) + total) % total;
+        if (MOBILE) {
+            /* au doigt, c'est le carrousel qui amène le sachet demandé */
+            var cible = boosters[etat.actif];
+            if (cible) cible.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+            return;
+        }
         placer();
     }
 
@@ -1220,6 +1225,9 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
            dans un carrousel qu'on fait glisser (voir mobile.css). */
         if (MOBILE) {
             cartesEl.classList.add('on');
+            /* en-attente est posé à la fermeture pour cacher l'en-tête pendant
+               le fondu : sans ce retrait, il restait caché à la réouverture */
+            cartesEl.classList.remove('en-attente');
             cartesEl.setAttribute('aria-hidden', 'false');
             document.body.classList.add('pm-cartes-ouvertes');
             cartesEl.scrollTop = 0;
@@ -1333,6 +1341,15 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
             var b = boosters[CATS.indexOf(catCourante)];
             if (b) {
                 b.classList.remove('cartes-sorties');
+                /* Au doigt, le sachet se referme : sans la pile de cartes du
+                   bureau, un paquet déchiré et vide ne montrerait plus rien.
+                   On garde seulement le souvenir qu'il a été ouvert : l'appui
+                   suivant rouvrira les cartes sans rejouer la déchirure. */
+                if (MOBILE) {
+                    b.classList.remove('ouverte');
+                    var packFerme = b.querySelector('.pm-pack');
+                    if (packFerme) packFerme.classList.remove('ouverte');
+                }
                 gsap.set(b, { zIndex: 50 });
             }
         }
@@ -1515,6 +1532,23 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
         if (Math.abs(delta) < 60) return;
         aller(etat.actif + (delta < 0 ? 1 : -1));
     });
+
+    /* le carrousel ne se replace pas tout seul : on relève la famille qui est
+       au centre pour que l'état (et le prochain appui) reste juste */
+    if (MOBILE) {
+        piste.addEventListener('scroll', function () {
+            var centre = piste.getBoundingClientRect().left + piste.clientWidth / 2;
+            var meilleur = 0;
+            var dmin = Infinity;
+            boosters.forEach(function (b, i) {
+                var r = b.getBoundingClientRect();
+                var d = Math.abs(r.left + r.width / 2 - centre);
+                if (d < dmin) { dmin = d; meilleur = i; }
+            });
+            etat.actif = meilleur;
+            compteur.textContent = deux(meilleur + 1) + ' / ' + deux(CATS.length);
+        }, { passive: true });
+    }
 
     placer();
 
