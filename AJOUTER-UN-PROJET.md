@@ -331,6 +331,9 @@ de choix est conçu pour deux axes.
 
 Un rail de **boosters** : une famille = un paquet de cartes à déchirer. Déchirer ouvre une
 grille ; une carte se retourne au clic, s'ouvre au double-clic dans une fiche plein écran.
+Avec le doigt (moins de 768 px), la même page se lit en **colonne** : chaque famille est un
+sachet pleine largeur qu'un simple appui déchire, et les cartes défilent dans un carrousel
+horizontal. Rien à ajouter dans les données pour cela.
 
 ```js
 var IMG = 'images/plastique/';

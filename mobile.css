@@ -1725,12 +1725,12 @@
         padding-right: var(--marge-mobile);
     }
 
-    /* ---------- PLASTIQUE : le rail du bureau, balayé au doigt ----------
-       Les boosters sont ceux du PC, à l'identique : même paquet, même
-       languette, même déchirure, mêmes cartes. Seule la poursuite change :
-       au lieu de la roue en perspective, une piste horizontale qu'on fait
-       glisser de gauche à droite, un cran par famille (comme les boosters
-       de Pokémon Pocket). */
+    /* ---------- PLASTIQUE : le sachet dans la main ----------
+       Au bureau, une roue en perspective et une languette à tirer : trois
+       gestes avant d'atteindre un projet. Au doigt, on garde le papier, la
+       soudure et la déchirure, mais on remplace la mécanique par ce que le
+       pouce sait faire : une page qui défile, des sachets pleine largeur
+       qu'un appui déchire, puis un carrousel de cartes qui glisse tout seul. */
     body.pm-page {
         position: relative;
         height: auto;
@@ -1738,45 +1738,55 @@
         min-height: 100dvh;
         overflow-x: hidden;
         overflow-y: auto;
-        /* la capsule du titre est fixe : la piste commence dessous */
+        /* la capsule du titre est fixe : la colonne commence dessous */
         padding-top: calc(var(--barre-titre-top) + var(--barre-titre-h) + 0.9rem);
-        padding-bottom: calc(var(--dock-bas) + 1rem);
+        padding-bottom: calc(var(--dock-bas) + 1.2rem);
     }
 
     .pm-entete {
         position: relative;
         top: auto;
-        padding: 0.2rem var(--marge-mobile) 1rem;
+        padding: 0.2rem var(--marge-mobile) 1.2rem;
         text-align: center;
     }
 
     .pm-titre {
-        font-size: clamp(1.7rem, 8vw, 2.2rem);
+        font-size: clamp(1.75rem, 8.4vw, 2.3rem);
         line-height: 1.02;
         text-wrap: balance;
     }
 
     .pm-sous {
-        margin: 0.6rem auto 0;
-        max-width: 21rem;
-        font-size: 0.84rem;
+        margin: 0.7rem auto 0;
+        max-width: 22rem;
+        font-size: 0.86rem;
         line-height: 1.55;
     }
 
+    /* le rail devient une colonne : plus de roue, plus de perspective */
     .pm-rail {
         position: static;
         inset: auto;
-        min-height: 0;
-        padding: 0 0 5.5rem;
+        padding: 0 0 1rem;
     }
 
-    /* la lueur de la roue n'a plus de centre */
     .pm-halo {
         display: none;
     }
 
-    /* Étoiles plus fines et plus serrées (la trame est aussi resserrée
-       dans app.js) : un ciel de poche, pas quatre astres géants. */
+    .pm-piste {
+        position: static;
+        inset: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 1.7rem;
+        height: auto;
+        padding: 0 var(--marge-mobile);
+        perspective: none;
+        touch-action: auto;
+    }
+
+    /* étoiles fines et serrées : un ciel de poche */
     .pm-ciel .etoile-tete {
         width: 46px;
         height: 46px;
@@ -1789,101 +1799,169 @@
         margin-top: -2.5px;
     }
 
-    /* La roue du téléphone : une scène en perspective où les paquets tournent
-       en cercle, comme au bureau mais resserrée pour la poche. Le placement
-       (x, z, rotationY, échelle) est calculé par poserRoue, dans la page. */
-    .pm-piste {
-        position: relative;
-        inset: auto;
-        height: 24rem;
-        overflow: visible;
-        perspective: 1050px;
-        touch-action: pan-y;
-    }
-
-    /* la perspective crée un contexte d'empilement : sans ce z-index, la roue
-       passerait sous le voile de la mise au point au lieu de venir devant */
-    body.pm-focus .pm-piste {
-        z-index: 45;
-    }
-
-    /* le paquet du PC, tel quel ; c'est la roue qui le place */
+    /* Le sachet couché, en format poche : même papier imprimé, même soudure
+       pointillée, même ombre décalée. Toute la surface est la cible. */
     .pm-booster {
-        position: absolute !important;
-        left: 50% !important;
-        top: 50% !important;
-        width: 300px;
-        margin: -200px 0 0 -150px !important;
-        text-align: center;
-        will-change: transform;
+        position: relative !important;
+        left: auto !important;
+        top: auto !important;
+        width: 100%;
+        margin: 0 !important;
+        text-align: left;
     }
 
-    /* pendant qu'on tient le paquet pour l'incliner */
-    .pm-booster.saisie .pm-pack {
-        cursor: grabbing;
-    }
-
-    /* l'ombre au sol de la roue n'a plus de sol où se poser */
+    /* l'ombre au sol du bureau n'a plus de sol où se poser */
     .pm-booster::after {
         display: none;
     }
 
-    /* la languette est là dès l'arrivée : c'est elle qu'on tire, comme au
-       bureau, et elle est assez grosse pour le pouce */
-    .pm-booster .pm-poignee {
-        width: 2.5rem;
-        height: 2.5rem;
-        top: -1.2rem;
+    .pm-pack {
+        width: 100%;
+        height: 9.6rem;
+        border-width: 2px;
+        outline: none;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+        box-shadow:
+            inset 0 2px 0 rgba(255, 255, 255, 0.95),
+            inset 3px 0 0 rgba(255, 255, 255, 0.4),
+            inset -3px 0 0 rgba(11, 11, 12, 0.07),
+            inset 0 -10px 16px rgba(11, 11, 12, 0.1),
+            6px 7px 0 #0B0B0C;
+    }
+
+    /* la tranche noire du sachet ouvert suit la nouvelle taille */
+    .pm-slab {
+        width: 100%;
+        height: 9.6rem;
+    }
+
+    /* la soudure, en haut du sachet */
+    .pm-scelle {
+        top: 2.5rem;
+    }
+
+    .pm-serie {
+        top: 0.85rem;
+        left: 0.95rem;
+    }
+
+    /* le numéro reste au-dessus de la soudure, il ne la traverse pas */
+    .pm-num {
+        top: 0.6rem;
+        right: 0.85rem;
+        font-size: 1.3rem;
         opacity: 1;
-        pointer-events: auto;
-        animation-duration: 2.6s;
     }
 
-    .pm-booster .pm-poignee::after {
-        width: 0.55rem;
-        height: 0.55rem;
+    /* sachet déchiré : le haut est parti, le numéro descend sous la déchirure
+       pour que la série reste identifiable dans la colonne */
+    .pm-booster.ouverte .pm-num {
+        display: block;
+        top: 2.95rem;
+        font-size: 0.95rem;
     }
 
-    /* l'indice au bord du paquet est trop petit pour la poche : la phrase
-       sous le paquet dit déjà quoi faire */
-    .pm-booster .pm-indice {
+    /* le titre se cale au milieu du papier, comme sur le sachet du bureau */
+    .pm-pack-nom {
+        left: 0.95rem;
+        right: 5.2rem;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 1.02rem;
+        line-height: 1.1;
+    }
+
+    .pm-pack-count {
+        left: 0.95rem;
+        right: auto;
+        top: auto;
+        bottom: 0.95rem;
+        font-size: 0.66rem;
+    }
+
+    /* la languette, l'indice et la fente du bureau n'ont plus de geste :
+       un appui sur le sachet le déchire */
+    .pm-poignee,
+    .pm-indice,
+    .pm-fente {
         display: none;
     }
 
-    /* la définition n'apparaît qu'en mise au point, comme au bureau */
-    .pm-def {
-        font-size: 0.9rem;
-        line-height: 1.45;
-    }
-
-    .pm-commandes {
-        position: static;
-        margin: 0.5rem auto 0;
+    /* l'invite d'ouverture : la seule chose qui dise « touche-moi » */
+    .pm-pack::after {
+        content: "Ouvrir";
+        position: absolute;
+        right: 0.8rem;
+        bottom: 0.72rem;
+        z-index: 8;
         display: flex;
+        align-items: center;
+        min-height: 2.1rem;
+        padding: 0 0.8rem;
+        border-radius: var(--forme-bouton);
+        background: var(--color-neon-pink);
+        color: #0B0B0C;
+        font-family: var(--font-bungee);
+        font-size: 0.56rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
     }
 
-    .pm-fleche {
-        width: 2.75rem;
-        height: 2.75rem;
-        border-radius: 0.6rem;
+    /* sachet déjà déchiré : la pastille dit qu'il se rouvre */
+    .pm-booster.ouverte .pm-pack::after {
+        content: "Rouvrir";
     }
 
-    /* la consigne est passée dans le sous-titre : pas de seconde ligne qui
-       viendrait sous le bouton de retour */
-    .pm-aide {
+    .pm-booster.cartes-sorties .pm-pack::after {
         display: none;
     }
 
-    /* --- l'écran des cartes --- */
+    /* la pastille de retour, les flèches et le compteur du rail : inutiles
+       ici, la colonne se lit d'un coup et le dock fait la navigation */
+    .pm-commandes,
+    .pm-aide,
+    .pm-retour-domaines {
+        display: none;
+    }
+
+    /* la pile qui dépasse du sachet n'a pas la place dans un sachet de poche */
+    .pm-pile {
+        display: none;
+    }
+
+    /* la définition, sous le sachet, en petit texte de page */
+    .pm-def {
+        position: static;
+        left: auto;
+        width: auto;
+        margin: 0.7rem 0 0;
+        font-family: var(--font-body);
+        font-size: 0.8rem;
+        line-height: 1.5;
+        color: rgba(11, 11, 12, 0.74);
+        opacity: 1;
+        transform: none;
+        pointer-events: none;
+    }
+
+    .pm-def::before {
+        display: none;
+    }
+
+    /* --- l'écran des cartes : un carrousel qui glisse tout seul --- */
     body.pm-cartes-ouvertes,
     body.pm-projet-ouvert {
         overflow: hidden;
     }
 
     .pm-cartes {
+        justify-content: flex-start;
+        /* opaque : derrière, la colonne de sachets ne doit pas transparaître
+           sous les cartes */
+        background: #0B0B0C;
         overscroll-behavior: contain;
         -webkit-overflow-scrolling: touch;
-        background: rgba(11, 11, 12, 0.9);
     }
 
     /* la barre de retour passe sous la capsule du titre, pas derrière */
@@ -1892,9 +1970,9 @@
         top: 0;
         z-index: 12;
         margin-top: 0;
-        padding: calc(var(--barre-titre-top) + var(--barre-titre-h) + 0.4rem) var(--marge-mobile) 0.5rem;
+        padding: calc(var(--barre-titre-top) + var(--barre-titre-h) + 0.45rem) var(--marge-mobile) 0.55rem;
         gap: 0.6rem;
-        background: linear-gradient(rgba(14, 14, 16, 0.92), rgba(14, 14, 16, 0.72));
+        background: linear-gradient(rgba(14, 14, 16, 0.96), rgba(14, 14, 16, 0.78));
         border-bottom: 1px solid rgba(255, 255, 255, 0.14);
         text-align: left;
     }
@@ -1904,13 +1982,13 @@
         align-items: center;
         flex: 0 0 auto;
         min-height: 2.75rem;
-        padding: 0 0.9rem;
+        padding: 0 0.85rem;
         border: 1px solid rgba(255, 255, 255, 0.42);
-        border-radius: 0.6rem;
+        border-radius: var(--forme-bouton);
         background: rgba(255, 255, 255, 0.1);
         color: #FFFFFF;
         font-family: var(--font-bungee);
-        font-size: 0.64rem;
+        font-size: 0.6rem;
         letter-spacing: 0.1em;
         -webkit-tap-highlight-color: transparent;
     }
@@ -1933,98 +2011,119 @@
         text-overflow: ellipsis;
     }
 
-    /* les cartes ne sont plus une grille mais une pile : elles gardent la
-       taille d'une vraie carte et se posent l'une sur l'autre, à plat */
+    /* le carrousel : c'est le défilement horizontal du navigateur, un cran par
+       carte, la suivante qui dépasse pour dire qu'il y en a d'autres */
     .pm-grille {
-        position: relative;
-        display: block;
-        flex: 1 1 auto;
-        min-height: 0;
-        margin: 0;
-        padding: 0 var(--marge-mobile);
+        display: flex;
+        /* le centrage du bureau poussait la première carte hors de l'écran
+           dès que la rangée dépasse la largeur */
+        justify-content: flex-start;
+        flex: 0 0 auto;
+        gap: 0.9rem;
+        /* les cartes se centrent dans la place laissée sous l'en-tête */
+        margin: auto 0 0;
+        padding: 1.3rem var(--marge-mobile) 1rem;
         max-width: none;
         align-self: stretch;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scroll-snap-type: x mandatory;
+        scroll-padding-left: var(--marge-mobile);
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .pm-grille::-webkit-scrollbar {
+        display: none;
     }
 
     .pm-item {
-        position: absolute;
-        left: 50%;
-        top: 50%;
-        width: min(80vw, 19rem);
+        position: static;
+        flex: 0 0 min(76vw, 18rem);
+        width: auto;
         margin: 0;
-        touch-action: pan-y;
+        scroll-snap-align: center;
         -webkit-tap-highlight-color: transparent;
     }
 
-    /* la carte qu'on tient passe devant toute la pile */
-    .pm-item.pm-saisie {
-        z-index: 200 !important;
+    .pm-carte {
+        cursor: pointer;
     }
 
     .pm-face {
         border-width: 2px;
         border-radius: 0.35rem;
-        box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.85);
+        box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.85);
     }
 
+    /* un nom de famille long débordait de la carte : il se coupe */
     .pm-badge {
-        top: 0.35rem;
-        left: 0.35rem;
+        top: 0.5rem;
+        left: 0.5rem;
+        max-width: calc(100% - 1rem);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
         font-size: 0.5rem;
-        padding: 0.16rem 0.36rem;
+        padding: 0.18rem 0.4rem;
         border-radius: 0.2rem;
     }
 
     .pm-pied {
-        padding: 1.2rem 0.5rem 0.5rem;
+        padding: 1.4rem 0.85rem 0.8rem;
     }
 
     .pm-nom {
-        font-size: 0.74rem;
+        font-size: 0.94rem;
         line-height: 1.12;
     }
 
     .pm-meta {
-        font-size: 0.6rem;
-        line-height: 1.25;
+        font-size: 0.68rem;
+        line-height: 1.3;
     }
 
     .pm-face--dos {
-        padding: 0.6rem;
-        gap: 0.3rem;
+        padding: 1rem;
+        gap: 0.5rem;
     }
 
     .pm-dos-titre {
-        font-size: 0.78rem;
-        line-height: 1.1;
+        font-size: 0.86rem;
+        line-height: 1.12;
     }
 
     .pm-dos-txt {
-        font-size: 0.75rem;
-        line-height: 1.35;
+        font-size: 0.78rem;
+        line-height: 1.4;
     }
 
-    /* la fiche technique de la carte est répétée dans le projet : on la
-       retire pour laisser respirer le résumé */
+    /* la fiche technique de la carte est répétée dans le projet */
     .pm-dos-meta {
         display: none;
     }
 
+    /* le bouton du dos prend toute la largeur : c'est la seule sortie */
     .pm-voir {
         width: 100%;
-        min-height: 2.75rem;
+        min-height: 2.8rem;
         margin-top: auto;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 0.64rem;
-        border-radius: 0.35rem;
+        font-size: 0.62rem;
+        border-radius: var(--forme-bouton);
     }
 
+    /* une phrase, pas un mode d'emploi en capitales */
     .pm-cartes-aide {
-        padding: 0 var(--marge-mobile) calc(1.4rem + env(safe-area-inset-bottom));
-        font-size: 0.66rem;
+        margin: 0 0 auto;
+        padding: 0.3rem var(--marge-mobile) calc(1.3rem + env(safe-area-inset-bottom));
+        font-size: 0.74rem;
         line-height: 1.55;
+        letter-spacing: 0;
+        text-transform: none;
+        color: rgba(255, 255, 255, 0.72);
     }
 
     /* --- la fiche projet --- */

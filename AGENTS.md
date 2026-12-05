@@ -764,6 +764,15 @@ Ajouter un objet dans `CATS` (`id`, `num` suivant, `nom`, `def`, `projets`), pui
 
 ### 6.5 Pièges spécifiques
 
+- **Sous 768 px, il n'y a plus ni roue ni geste à apprendre** : les familles sont une
+  **colonne de sachets pleine largeur** (`mobile.css`), un appui sur un sachet appelle
+  `dechirer()` puis `ouvrirCartes()`, et les cartes arrivent dans un **carrousel horizontal
+  natif** (`scroll-snap-type: x mandatory`). La mise au point plein écran, la languette à
+  tirer, la roue en perspective et la pile de cartes à balayer n'existent plus au doigt :
+  `poserRoue`, `poseRoue`, `brancherPile` et `mobileAngle` ont été retirés du script, et le
+  code mobile s'arrête sur `if (MOBILE) return;` dans `placer()`, `aller()` et `fermerCartes()`.
+  Ne pas réintroduire de transform sur `.pm-booster` en mobile : il est en `position: relative`
+  et c'est la colonne qui le place.
 - **Une famille sans projet fait planter la construction** du rail : le paquet empile
   `cat.projets[0].img`. Toujours au moins un projet par famille.
 - `notes[].c` est injecté tel quel dans l'attribut `class` : seules les valeurs `''`,
