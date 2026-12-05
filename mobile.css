@@ -115,7 +115,8 @@
     /* Pages au fond sombre : la même barre, en verre fumé, texte blanc. */
     body.pm-page .dock-mobile,
     body.photo-choice .dock-mobile,
-    body.contact-page .dock-mobile {
+    body.contact-page .dock-mobile,
+    body.sans-lightbox .dock-mobile {
         background: rgba(20, 20, 25, 0.62);
         border-color: rgba(255, 255, 255, 0.15);
     }
@@ -134,8 +135,8 @@
         border-color: rgba(255, 255, 255, 0.3);
     }
 
-    /* Numérique : fond noir, barre de verre clair et texte blanc, comme sa
-       topbar PC (le verre reste clair, seuls les mots passent en blanc). */
+    /* Numérique : fond noir, barre de verre fumé et texte blanc. Le verre
+       clair laissait des mots blancs sur fond blanc, illisibles. */
     body.sans-lightbox .dock-mobile a {
         color: #ffffff;
     }
@@ -1681,7 +1682,8 @@
 
     body.pm-page .dock-mobile,
     body.photo-choice .dock-mobile,
-    body.contact-page .dock-mobile {
+    body.contact-page .dock-mobile,
+    body.sans-lightbox .dock-mobile {
         background: rgba(20, 20, 25, 0.94);
     }
 
