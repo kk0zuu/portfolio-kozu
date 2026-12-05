@@ -316,6 +316,12 @@ Règles :
   Un nouvel écouteur suit ce modèle.
 - `innerHTML` reste utilisé pour **poser du HTML construit par le site** (vignettes, fiches,
   sas) : c'est du rendu, pas du nettoyage. Ne jamais y injecter de données extérieures.
+- **Le retour du téléphone referme l'écran, il ne quitte pas la page.** Chaque écran ouvert
+  dans une page (axe de Photographie, rayon et projet de Numérique, cartes et fiche de
+  Plastique) empile une entrée d'historique (`empilerEcran` / `empilerAxe`), et `popstate`
+  le referme. Fermer par l'interface (bouton retour, `Escape`, clic dans le vide) consomme
+  l'entrée (`consommerEntree`) pour que le retour suivant quitte bien la page. Un nouvel
+  écran plein page suit ce modèle plutôt que d'inventer son propre historique.
 
 ---
 

@@ -1221,6 +1221,10 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
         constructionsCartes(cat);
         brancherCartes(cat);
 
+        /* l'écran est une entrée d'historique : le retour du téléphone le
+           referme au lieu de quitter le site (voir retourTelephone) */
+        empilerEcran('cartes');
+
         /* Au doigt, les cartes ne volent pas depuis le sachet : elles arrivent
            dans un carrousel qu'on fait glisser (voir mobile.css). */
         if (MOBILE) {
@@ -1359,7 +1363,7 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
     cartesEl.addEventListener('click', function (e) {
         if (e.target.closest('.pm-item')) return;
         if (e.target.closest('button')) return;
-        fermerCartes();
+        fermerCartesAvecHistorique();
     });
 
     /* ---------- fenêtre projet ---------- */
@@ -1452,6 +1456,7 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
         fenetre.scrollTop = 0;
         /* la fiche couvre l'écran : la page derrière ne doit pas défiler */
         document.body.classList.add('pm-projet-ouvert');
+        empilerEcran('projet');
     }
 
     function fermerProjet() {
@@ -1461,8 +1466,49 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
         document.body.classList.remove('pm-projet-ouvert');
     }
 
-    document.getElementById('pmFRetour').addEventListener('click', fermerProjet);
-    document.getElementById('pmRetourCartes').addEventListener('click', fermerCartes);
+    /* ---------- le retour du téléphone ----------
+       Les cartes et la fiche sont des écrans, pas des pages : chacune empile
+       une entrée d'historique, et le bouton ou le geste de retour du
+       téléphone la referme au lieu de quitter le site. Fermer par
+       l'interface consomme l'entrée, pour que le retour suivant quitte bien
+       la page. */
+    var profondeur = 0;
+    var retourSysteme = false;
+
+    function empilerEcran(nom) {
+        if (!(window.history && history.pushState)) return;
+        profondeur += 1;
+        history.pushState({ ecran: nom }, '');
+    }
+
+    function consommerEntree() {
+        if (!profondeur) return false;
+        retourSysteme = true;
+        profondeur -= 1;
+        history.back();
+        return true;
+    }
+
+    function fermerProjetAvecHistorique() {
+        consommerEntree();
+        fermerProjet();
+    }
+
+    function fermerCartesAvecHistorique() {
+        consommerEntree();
+        fermerCartes();
+    }
+
+    window.addEventListener('popstate', function () {
+        /* notre propre history.back() : l'écran a déjà été refermé au clic */
+        if (retourSysteme) { retourSysteme = false; return; }
+        profondeur = Math.max(0, profondeur - 1);
+        if (fenetre.classList.contains('on')) { fermerProjet(); return; }
+        if (cartesEl.classList.contains('on')) fermerCartes();
+    });
+
+    document.getElementById('pmFRetour').addEventListener('click', fermerProjetAvecHistorique);
+    document.getElementById('pmRetourCartes').addEventListener('click', fermerCartesAvecHistorique);
 
     /* ---------- navigation ---------- */
     document.getElementById('pmPrec').addEventListener('click', function () { aller(etat.actif - 1); });
@@ -1509,8 +1555,8 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
     document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') {
             if (scene && scene.classList.contains('on')) { fermerScene(); return; }
-            if (fenetre.classList.contains('on')) { fermerProjet(); return; }
-            if (cartesEl.classList.contains('on')) { fermerCartes(); return; }
+            if (fenetre.classList.contains('on')) { fermerProjetAvecHistorique(); return; }
+            if (cartesEl.classList.contains('on')) { fermerCartesAvecHistorique(); return; }
             if (etat.focus >= 0) { sortirFocus(); return; }
         }
         if (cartesEl.classList.contains('on') || fenetre.classList.contains('on') || etat.focus >= 0) return;

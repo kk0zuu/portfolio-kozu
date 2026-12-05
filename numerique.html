@@ -1324,6 +1324,7 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
     rayon.classList.add('on');
     rayon.setAttribute('aria-hidden', 'false');
     document.body.classList.add('gele');
+    empilerEcran('rayon');
   }
 
   function fermerRayon() {
@@ -1340,7 +1341,48 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
     bande.replaceChildren();
   }
 
-  document.getElementById('fermerRayon').addEventListener('click', fermerRayon);
+  /* ---------------- le retour du téléphone ----------------
+     Chaque écran ouvert (rayon, projet) empile une entrée d'historique : le
+     bouton ou le geste de retour du téléphone referme l'écran au lieu de
+     quitter la page. Fermer par l'interface consomme cette entrée, pour que
+     le retour suivant quitte bien la page. */
+  var profondeur = 0;
+  var retourSysteme = false;
+
+  function empilerEcran(nom) {
+    if (!(window.history && history.pushState)) return;
+    profondeur += 1;
+    history.pushState({ ecran: nom }, '');
+  }
+
+  function consommerEntree() {
+    if (!profondeur) return false;
+    retourSysteme = true;
+    profondeur -= 1;
+    history.back();
+    return true;
+  }
+
+  function fermerRayonAvecHistorique() {
+    consommerEntree();
+    fermerRayon();
+  }
+
+  function sortirAvecHistorique() {
+    if (!projetCourant) return;
+    consommerEntree();
+    sortir();
+  }
+
+  window.addEventListener('popstate', function () {
+    /* notre propre history.back() : l'écran a déjà été refermé au clic */
+    if (retourSysteme) { retourSysteme = false; return; }
+    profondeur = Math.max(0, profondeur - 1);
+    if (projetCourant) { sortir(); return; }
+    if (rayon.classList.contains('on')) fermerRayon();
+  });
+
+  document.getElementById('fermerRayon').addEventListener('click', fermerRayonAvecHistorique);
 
   /* ---------------- page projet ---------------- */
   var projet = document.getElementById('projet');
@@ -2099,6 +2141,7 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
     descendre.classList.remove('cache');
     projet.classList.add('on');
     projet.setAttribute('aria-hidden', 'false');
+    empilerEcran('projet');
   }
 
   function sortir() {
@@ -2205,7 +2248,7 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
   retour.addEventListener('click', function () {
     var gv = document.getElementById('galerieVue');
     if (gv) gv.remove();
-    sortir();
+    sortirAvecHistorique();
   });
 
   descendre.addEventListener('click', function () {
@@ -2220,8 +2263,8 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
 
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
-    if (projetCourant) sortir();
-    else if (rayon.classList.contains('on')) fermerRayon();
+    if (projetCourant) sortirAvecHistorique();
+    else if (rayon.classList.contains('on')) fermerRayonAvecHistorique();
   });
 })();
 </script>

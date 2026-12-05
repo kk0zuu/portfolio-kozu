@@ -1395,16 +1395,46 @@
                 if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button === 1) return;
                 e.preventDefault();
                 ouvrir(cote);
-                if (window.history && history.replaceState) history.replaceState(null, '', cote.getAttribute('href'));
+                /* l'axe est empilé : le retour du téléphone rendra le choix */
+                empilerAxe(cote.getAttribute('href'));
             });
+        });
+
+        /* ---- le retour du téléphone : il referme l'axe, il ne quitte pas ----
+           L'axe ouvert empile une entrée d'historique ; revenir en arrière
+           ramène donc au choix d'axe. Les bascules d'un axe à l'autre
+           remplacent cette entrée (voir plus bas), si bien qu'on revient
+           toujours au choix, jamais d'un axe à l'autre. */
+        var profondeur = 0;
+        var retourSysteme = false;
+
+        function empilerAxe(href) {
+            if (!(window.history && history.pushState)) return;
+            profondeur = 1;
+            history.pushState({ axe: href }, '', href);
+        }
+
+        window.addEventListener('popstate', function () {
+            /* notre propre history.back() : l'écran a déjà été refermé au clic */
+            if (retourSysteme) { retourSysteme = false; return; }
+            profondeur = 0;
+            if (location.hash && location.hash !== '#choix') return;
+            if (document.querySelector('.photo-domaine-bloc:not([hidden])')) revenir();
         });
 
         /* le bouton au-dessus ramène au choix d'axe */
         [].forEach.call(document.querySelectorAll('[data-retour]'), function (lien) {
             lien.addEventListener('click', function (e) {
                 e.preventDefault();
+                if (profondeur > 0 && window.history && history.back) {
+                    /* on consomme l'entrée de l'axe : le retour suivant quitte la page */
+                    retourSysteme = true;
+                    profondeur = 0;
+                    history.back();
+                } else if (window.history && history.replaceState) {
+                    history.replaceState(null, '', 'photographie.html');
+                }
                 revenir();
-                if (window.history && history.replaceState) history.replaceState(null, '', 'photographie.html');
             });
         });
 
@@ -1430,6 +1460,12 @@
             calme = true;
             ouvrir(direct);
             calme = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            /* lien direct (#domaine-pro / #domaine-exp) : on pose une entrée
+               pour que le retour du téléphone referme l'axe */
+            if (window.history && history.pushState) {
+                history.replaceState(null, '', 'photographie.html');
+                empilerAxe(location.hash);
+            }
         }
     })();
     </script>
