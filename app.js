@@ -2430,13 +2430,55 @@ if (!document.body.classList.contains('photo-fusion') && !MOBILE_LEGER) construi
     function desactiver() {
         if (!actif) return;
         actif = false;
-        if (prise) { prise.el.classList.remove('saisie'); prise = null; }
+        if (prise) { libererBloqueur(prise); prise.el.classList.remove('saisie'); prise = null; }
         heroSection.classList.remove('titre-libre');
         // l'explosion au scroll repart des positions actuelles
         if (tlExplodeRef) tlExplodeRef.invalidate();
     }
 
+    /* Au doigt, une fois la lettre tenue, le geste ne doit plus faire défiler
+       la page : on écoute `touchmove` sur la lettre (non passif) et on coupe
+       le défilement tant que la saisie dure. L'écouteur n'existe que pendant
+       la saisie, pour ne pas gêner le scroll du reste de la page. */
+    function libererBloqueur(c) {
+        if (c && c.el && c.el._bloquerToucher) {
+            c.el.removeEventListener('touchmove', c.el._bloquerToucher);
+            c.el._bloquerToucher = null;
+        }
+    }
+
     // saisir une lettre
+    function saisir(c, e) {
+        if (!actif) return;
+        if (c.dansCase && window.caseSecrete) window.caseSecrete.retirer(c);
+        c.libre = true;
+        prise = c;
+        c.el.classList.add('saisie');
+        c.vx = 0;
+        c.vy = 0;
+        c.va = 0;
+        /* on repart de la position réellement vue : la mesure d'origine a
+           pu être prise pendant l'animation d'intro, et l'écart ferait
+           sauter la lettre au moment où on la saisit */
+        var rr = c.el.getBoundingClientRect();
+        c.x = rr.left + rr.width / 2;
+        c.y = rr.top + rr.height / 2;
+        decal.x = e.clientX - c.x;
+        decal.y = e.clientY - c.y;
+        c.el.style.zIndex = 5000;
+        try { c.el.setPointerCapture(e.pointerId); } catch (err) {}
+        if (e.pointerType === 'touch') {
+            var bloquer = function (ev) { if (prise === c) ev.preventDefault(); };
+            c.el.addEventListener('touchmove', bloquer, { passive: false });
+            c.el._bloquerToucher = bloquer;
+        }
+    }
+
+    /* L'attente d'un geste au doigt : on ne saisit que si le doigt part sur le
+       côté. Un geste vertical garde la main au défilement, même commencé sur
+       une lettre du titre. */
+    var attente = null;
+
     function brancher(c) {
         c.el.addEventListener('pointerdown', function (e) {
             /* au doigt, le premier appui vaut aussi activation : sans ça, il
@@ -2446,24 +2488,12 @@ if (!document.body.classList.contains('photo-fusion') && !MOBILE_LEGER) construi
                 activer();
             }
             if (!actif || e.button !== 0) return;
+            if (e.pointerType === 'touch') {
+                attente = { c: c, x: e.clientX, y: e.clientY, id: e.pointerId };
+                return;
+            }
             e.preventDefault();
-            if (c.dansCase && window.caseSecrete) window.caseSecrete.retirer(c);
-            c.libre = true;
-            prise = c;
-            c.el.classList.add('saisie');
-            c.vx = 0;
-            c.vy = 0;
-            c.va = 0;
-            /* on repart de la position réellement vue : la mesure d'origine a
-               pu être prise pendant l'animation d'intro, et l'écart ferait
-               sauter la lettre au moment où on la saisit */
-            var rr = c.el.getBoundingClientRect();
-            c.x = rr.left + rr.width / 2;
-            c.y = rr.top + rr.height / 2;
-            decal.x = e.clientX - c.x;
-            decal.y = e.clientY - c.y;
-            c.el.style.zIndex = 5000;
-            try { c.el.setPointerCapture(e.pointerId); } catch (err) {}
+            saisir(c, e);
         });
     }
     corps.forEach(brancher);
@@ -2569,6 +2599,23 @@ if (!document.body.classList.contains('photo-fusion') && !MOBILE_LEGER) construi
         var dt = Math.max(8, now - souris.t) / 1000;
         souris.t = now;
 
+        /* doigt posé sur une lettre : on attend de savoir ce que le geste
+           veut faire. Latéral → on saisit ; vertical → on laisse défiler. */
+        if (attente) {
+            if (attente.id !== e.pointerId) return;
+            var dxg = e.clientX - attente.x;
+            var dyg = e.clientY - attente.y;
+            if (Math.abs(dyg) > 9 && Math.abs(dyg) >= Math.abs(dxg)) {
+                attente = null;
+                return;
+            }
+            if (Math.abs(dxg) > 9 && Math.abs(dxg) > Math.abs(dyg)) {
+                var aSaisir = attente.c;
+                attente = null;
+                saisir(aSaisir, e);
+            }
+        }
+
         if (!prise) return;
         var nx = e.clientX - decal.x;
         var ny = e.clientY - decal.y;
@@ -2579,11 +2626,24 @@ if (!document.body.classList.contains('photo-fusion') && !MOBILE_LEGER) construi
     }, { passive: true });
 
     window.addEventListener('pointerup', function () {
+        attente = null;
         if (!prise) return;
+        libererBloqueur(prise);
         prise.el.classList.remove('saisie');
         prise.z = -1;
         // lâchée au-dessus de la case secrète, la lettre s'y range
         if (window.caseSecrete) window.caseSecrete.deposer(prise);
+        prise = null;
+    });
+
+    /* le navigateur reprend le geste (défilement, changement d'application) :
+       la lettre est lâchée, sans rangement */
+    window.addEventListener('pointercancel', function () {
+        attente = null;
+        if (!prise) return;
+        libererBloqueur(prise);
+        prise.el.classList.remove('saisie');
+        prise.z = -1;
         prise = null;
     });
 

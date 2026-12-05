@@ -361,8 +361,13 @@
         margin: 0 -1.5px;
     }
 
-    /* easter egg au doigt : le badge se tire, les lettres se saisissent */
-    #hero-title .ransom-wrapper,
+    /* easter egg au doigt : le badge se tire, les lettres se saisissent.
+       Les lettres laissent passer le geste vertical : un doigt posé sur le
+       titre fait défiler la page, c'est le glissement latéral qui saisit. */
+    #hero-title .ransom-wrapper {
+        touch-action: pan-y;
+    }
+
     .portfolio-badge {
         touch-action: none;
     }
