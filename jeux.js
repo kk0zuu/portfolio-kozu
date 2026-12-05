@@ -1168,7 +1168,20 @@
       ]
     };
 
-    var base = null;
+    /* Le gyroscope n'a pas la même course dans les deux sens : l'appareil
+       s'incline beaucoup à gauche et à droite (gamma, ±90°) mais très peu
+       d'avant en arrière une fois tenu en main (bêta, ~±30° autour de la
+       posture de départ). On normalise donc chaque axe sur sa propre course,
+       puis on la ramène sur la largeur / la hauteur du monde : un geste égal
+       donne un balayage égal, et aucune direction ne sature avant l'autre. */
+    var GYRO = {
+      h: 50,           // degrés d'inclinaison pour traverser toute la largeur
+      v: 30,           // degrés pour traverser toute la hauteur
+      zoneMorte: 1.2,  // l'appareil tenu à la main tremble toujours un peu
+      courbe: 1.3,     // les petits gestes dosent, les grands vont jusqu'au bord
+      base: null       // posture de départ, reprise à chaque partie
+    };
+
     var enCours = false;
     var dernier = 0;
 
@@ -1201,6 +1214,9 @@
     }
 
     function demarrer() {
+      /* la posture dans laquelle on tient le téléphone à cet instant devient
+         le centre du viseur : pas de décalage hérité d'une partie précédente */
+      GYRO.base = null;
       etat.niveau = 0;
       etat.sujet = 0;
       etat.jauge = 0;
@@ -1216,17 +1232,48 @@
     }
 
     /* ------------------------- gyroscope & glisser ------------------------- */
+    /* rotation de l'écran : en paysage, les deux axes du capteur échangent
+       leur rôle. Sans ça, incliner le téléphone à l'horizontale faisait
+       balayer la scène de haut en bas. */
+    function angleEcran() {
+      var a = 0;
+      if (window.screen && screen.orientation && typeof screen.orientation.angle === 'number') {
+        a = screen.orientation.angle;
+      } else if (typeof window.orientation === 'number') {
+        a = window.orientation;
+      }
+      return ((Math.round(a / 90) * 90) % 360 + 360) % 360;
+    }
+
     function ecouterGyro() {
       window.addEventListener('deviceorientation', function (e) {
         if (e.gamma == null && e.beta == null) return;
         etat.gyro = true;
-        if (!base) base = { g: e.gamma || 0, b: e.beta || 0 };
-        var gx = (e.gamma || 0) - base.g;
-        var gy = (e.beta || 0) - base.b;
-        var cx = (MONDE_L - VUE_L) / 2 + gx * 16;
-        var cy = (MONDE_H - VUE_H) / 2 + (gy - (gy > 25 ? 25 : 0)) * 9;
-        etat.cibleX = Math.max(0, Math.min(MONDE_L - VUE_L, cx));
-        etat.cibleY = Math.max(0, Math.min(MONDE_H - VUE_H, cy));
+
+        var g = e.gamma || 0;
+        var b = e.beta || 0;
+        var h, v;
+        switch (angleEcran()) {
+          case 90:  h = b;  v = -g; break;
+          case 180: h = -g; v = -b; break;
+          case 270: h = -b; v = g;  break;
+          default:  h = g;  v = b;
+        }
+
+        if (!GYRO.base) GYRO.base = { h: h, v: v };
+
+        var dh = h - GYRO.base.h;
+        var dv = v - GYRO.base.v;
+        if (Math.abs(dh) < GYRO.zoneMorte) dh = 0;
+        if (Math.abs(dv) < GYRO.zoneMorte) dv = 0;
+
+        var nh = Math.max(-1, Math.min(1, dh / GYRO.h));
+        var nv = Math.max(-1, Math.min(1, dv / GYRO.v));
+        nh = Math.sign(nh) * Math.pow(Math.abs(nh), GYRO.courbe);
+        nv = Math.sign(nv) * Math.pow(Math.abs(nv), GYRO.courbe);
+
+        etat.cibleX = (MONDE_L - VUE_L) / 2 + nh * ((MONDE_L - VUE_L) / 2);
+        etat.cibleY = (MONDE_H - VUE_H) / 2 + nv * ((MONDE_H - VUE_H) / 2);
       }, true);
     }
 
@@ -1475,7 +1522,6 @@
         function lancer() {
           if (lance) return;
           lance = true;
-          base = null;
           demarrer();
         }
 
