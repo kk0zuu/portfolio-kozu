@@ -308,14 +308,45 @@
         padding-right: var(--marge-mobile);
     }
 
+    /* « et voici mon » prend sa ligne, « PORTFOLIO » la suivante : deux lignes
+       fixes, jamais côte à côte sur un écran étroit. */
     .hero-intro-line {
-        gap: 0.55rem;
-        flex-wrap: wrap;
+        flex-direction: column;
+        flex-wrap: nowrap;
+        gap: 0.5rem;
         justify-content: center;
+        width: 100%;
+        max-width: 100%;
+        margin-bottom: 1.5rem;
+        /* la phrase du retour est longue : elle se replie dans l'écran au lieu
+           d'être rognée par le hero, qui cache ses débordements */
+        white-space: normal;
     }
 
+    /* Plus grand et plus épais : Schoolbell n'a qu'un poids, on épaissit donc
+       le trait d'un demi-pixel plutôt que de demander un gras de synthèse. */
     .hero-manuscript-text {
-        font-size: clamp(1.05rem, 5vw, 1.35rem);
+        font-size: clamp(1.5rem, 7.4vw, 2rem);
+        line-height: 1.16;
+        text-align: center;
+        white-space: normal;
+        text-wrap: balance;
+        max-width: 100%;
+        -webkit-text-stroke: 0.45px currentColor;
+    }
+
+    /* La phrase du retour au choix tient en entier : taille propre, un peu plus
+       mesurée que « et voici mon », et retour à la ligne autorisé. */
+    .hero-intro-line.phrase-retour {
+        margin-bottom: 1.2rem;
+    }
+
+    .hero-intro-line.phrase-retour .hero-manuscript-text {
+        font-size: clamp(1.1rem, 4.4vw, 1.45rem);
+        line-height: 1.28;
+        letter-spacing: 0;
+        word-spacing: 0.04em;
+        -webkit-text-stroke: 0;
     }
 
     /* Le titre ne tient plus sur une ligne : il se réorganise en trois
