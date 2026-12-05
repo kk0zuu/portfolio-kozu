@@ -36,6 +36,11 @@
         left: 0.6rem;
         right: 0.6rem;
         height: var(--barre-titre-h);
+        /* Au-dessus du rayon (1100) et de la fiche projet (1200) de
+           Numérique, et de leurs boutons fixes (1210) : le titre reste posé
+           pendant qu'on parcourt une catégorie ou un projet. Reste sous la
+           visionneuse (1300), les portes, les sas (2000) et les mentions. */
+        z-index: 1250;
         padding: 0 0.85rem;
         background: rgba(255, 255, 255, 0.94);
         border: 1px solid rgba(255, 255, 255, 0.2);
@@ -800,12 +805,15 @@
         overscroll-behavior: contain;
     }
 
+    /* La capsule du titre passe devant le rayon : l'en-tête du rayon (retour
+       et nom de la catégorie) descend donc sous elle, et son fond noir monte
+       jusqu'au bord de l'écran. */
     .rayon-head {
         position: sticky;
         top: 0;
         z-index: 5;
         background: var(--noir);
-        padding-top: 0.9rem;
+        padding-top: calc(var(--barre-titre-top) + var(--barre-titre-h) + 0.75rem);
         padding-bottom: 0.6rem;
     }
 
@@ -954,8 +962,15 @@
         height: 54dvh;
     }
 
+    /* le titre de la fiche projet commence sous la capsule, pas dessous */
     .hero-titre {
-        padding: 0.9rem;
+        padding: calc(var(--barre-titre-top) + var(--barre-titre-h) + 0.9rem) 0.9rem 0.9rem;
+    }
+
+    /* le retour de la fiche projet descend sous la capsule : il restait
+       caché derrière elle, hors d'atteinte au pouce */
+    .retour {
+        top: calc(var(--barre-titre-top) + var(--barre-titre-h) + 0.6rem);
     }
 
     .projet-corps {
