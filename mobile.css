@@ -2559,4 +2559,438 @@
         right: 1.15rem;
         transform: translateY(-50%);
     }
+
+    /* ==========================================================
+       PLASTIQUE PORTABLE (v2)
+       Quatre boosters compacts qu'on déchire pour de vrai, des cartes
+       en deux colonnes, une fiche qui se lit au pouce. Tout ce qui
+       suit reprend les règles de la section PLASTIQUE plus haut.
+       ========================================================== */
+
+    body.pm-page {
+        padding-top: calc(3.8rem + env(safe-area-inset-top));
+        padding-bottom: calc(var(--dock-bas) + 1rem);
+        overscroll-behavior-y: none;
+    }
+
+    /* Le retour aux domaines ne flotte plus au-dessus des boosters : posé en
+       haut de la page, il laisse toute la largeur aux fiches et ne recouvre
+       plus une carte quand on défile. */
+    .pm-retour-domaines {
+        position: absolute;
+        top: calc(0.6rem + env(safe-area-inset-top));
+        bottom: auto;
+        left: var(--marge-mobile);
+    }
+
+    /* on ne fait pas défiler la page derrière les cartes ni la fiche */
+    body.pm-cartes-ouvertes,
+    body.pm-projet-ouvert {
+        overflow: hidden;
+    }
+
+    .pm-entete {
+        padding-bottom: 1.1rem;
+    }
+
+    .pm-titre {
+        font-size: clamp(1.7rem, 7.6vw, 2.2rem);
+    }
+
+    .pm-sous {
+        margin-top: 0.55rem;
+        font-size: 0.84rem;
+        line-height: 1.55;
+    }
+
+    .pm-piste {
+        gap: 0.9rem;
+    }
+
+    /* --- la fiche d'un booster : paquet à gauche, texte à droite --- */
+    .pm-booster {
+        display: grid;
+        grid-template-columns: clamp(6.6rem, 33vw, 9.2rem) minmax(0, 1fr);
+        grid-template-rows: auto 1fr auto;
+        grid-template-areas:
+            "pack info"
+            "def def"
+            "cta cta";
+        column-gap: 0.85rem;
+        row-gap: 0.5rem;
+        align-items: start;
+        padding: 0.75rem;
+        border-width: 2px;
+        border-radius: 1rem;
+        box-shadow: 4px 4px 0 #0B0B0C;
+    }
+
+    .pm-booster .pm-pack {
+        grid-area: pack;
+        width: 100%;
+        max-width: none;
+        height: auto;
+        aspect-ratio: 3 / 4;
+        margin: 0;
+        border-width: 2px;
+        outline-width: 1px;
+        border-radius: 0.6rem;
+    }
+
+    /* le nom et le compte sortent du paquet : dans 130 px ils seraient
+       illisibles. Ils vivent dans la colonne de droite. */
+    .pm-booster .pm-pack-nom,
+    .pm-booster .pm-pack-count {
+        display: none;
+    }
+
+    /* la soudure, à hauteur de main */
+    .pm-booster .pm-scelle {
+        top: 2.4rem;
+        border-top-width: 2px;
+    }
+
+    .pm-booster .pm-fente {
+        top: calc(2.4rem - 2px);
+    }
+
+    /* la languette se voit et s'attrape sans mise au point. 38 px de rond,
+       un halo de 64 px autour : on ne peut pas la rater au pouce. */
+    .pm-booster .pm-poignee {
+        display: grid;
+        left: 2px;
+        top: -1.15rem;
+        width: 2.35rem;
+        height: 2.35rem;
+        opacity: 1;
+        pointer-events: auto;
+        border-width: 2px;
+        animation-duration: 2.6s;
+    }
+
+    .pm-booster .pm-poignee::after {
+        width: 0.5rem;
+        height: 0.5rem;
+    }
+
+    .pm-booster .pm-indice {
+        display: none;
+    }
+
+    /* le texte de la fiche, à droite du paquet */
+    .pm-booster-info {
+        grid-area: info;
+        min-width: 0;
+        align-self: start;
+    }
+
+    .pm-booster-nom {
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: clamp(0.66rem, 3.2vw, 0.94rem);
+        line-height: 1.1;
+        text-transform: uppercase;
+        hyphens: auto;
+        -webkit-hyphens: auto;
+    }
+
+    .pm-booster-count {
+        margin: 0.28rem 0 0;
+        font-family: var(--font-bungee);
+        font-size: 0.54rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: #6A6A6A;
+    }
+
+    .pm-booster-glisse {
+        display: block;
+        margin: 0.5rem 0 0;
+        padding: 0.22rem 0.35rem;
+        text-align: center;
+        border: 1px solid rgba(11, 11, 12, 0.35);
+        border-radius: 0.4rem;
+        font-family: var(--font-bungee);
+        font-size: 0.48rem;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: #0B0B0C;
+        white-space: normal;
+    }
+
+    .pm-booster .pm-def {
+        grid-area: def;
+        width: 100%;
+        max-width: none;
+        margin: 0;
+        font-size: 0.76rem;
+        line-height: 1.45;
+        color: #2A2A2A;
+    }
+
+    .pm-booster .pm-def::before {
+        width: 24px;
+        margin: 0 0 0.35rem;
+    }
+
+    .pm-ouvrir {
+        grid-area: cta;
+        width: 100%;
+        max-width: none;
+        min-height: 2.9rem;
+        margin-top: 0.15rem;
+        font-size: 0.64rem;
+    }
+
+    /* un paquet déjà ouvert garde son bouton, devenu « Voir les cartes » */
+    .pm-booster.ouverte .pm-ouvrir {
+        display: flex;
+        background: #FFFDF0;
+    }
+
+    .pm-booster.ouverte .pm-poignee {
+        display: none;
+    }
+
+    /* l'aide de bas de page respire au-dessus du dock */
+    .pm-aide {
+        margin: 1.2rem auto 0;
+        padding: 0 var(--marge-mobile);
+        font-size: 0.68rem;
+        line-height: 1.55;
+    }
+
+    /* --- l'écran des cartes --- */
+    .pm-cartes {
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+        /* le fond est opaque à lui seul : même si le voile flou arrive en
+           retard, les cartes ne se lisent jamais sur le rail */
+        background: rgba(11, 11, 12, 0.9);
+    }
+
+    /* une vraie barre de retour, collée en haut : elle reste sous le pouce
+       quand la famille est longue */
+    .pm-cartes-tete {
+        position: sticky;
+        top: 0;
+        z-index: 12;
+        margin-top: 0;
+        padding: calc(0.5rem + env(safe-area-inset-top)) var(--marge-mobile) 0.5rem;
+        gap: 0.6rem;
+        background: linear-gradient(rgba(14, 14, 16, 0.92), rgba(14, 14, 16, 0.72));
+        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+        text-align: left;
+    }
+
+    .pm-retour-cartes {
+        display: inline-flex;
+        align-items: center;
+        flex: 0 0 auto;
+        min-height: 2.75rem;
+        padding: 0 0.9rem;
+        border: 1px solid rgba(255, 255, 255, 0.42);
+        border-radius: 0.6rem;
+        background: rgba(255, 255, 255, 0.1);
+        color: #FFFFFF;
+        font-family: var(--font-bungee);
+        font-size: 0.64rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .pm-retour-cartes:active {
+        background: var(--color-neon-pink);
+        border-color: var(--color-neon-pink);
+        color: #0B0B0C;
+    }
+
+    .pm-cartes-nom {
+        flex: 1 1 auto;
+        min-width: 0;
+        font-size: 0.62rem;
+        letter-spacing: 0.16em;
+        color: rgba(255, 255, 255, 0.62);
+        text-align: right;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .pm-grille {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.8rem;
+        padding: 0.9rem var(--marge-mobile) 1.2rem;
+        margin: 0;
+        max-width: none;
+        align-self: auto;
+        align-content: start;
+    }
+
+    .pm-face {
+        border-width: 2px;
+        border-radius: 0.35rem;
+        box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.85);
+    }
+
+    .pm-badge {
+        top: 0.35rem;
+        left: 0.35rem;
+        font-size: 0.5rem;
+        padding: 0.16rem 0.36rem;
+        border-radius: 0.2rem;
+    }
+
+    .pm-pied {
+        padding: 1.2rem 0.5rem 0.5rem;
+    }
+
+    .pm-nom {
+        font-size: 0.74rem;
+        line-height: 1.12;
+    }
+
+    .pm-meta {
+        font-size: 0.6rem;
+        line-height: 1.25;
+    }
+
+    .pm-face--dos {
+        padding: 0.6rem;
+        gap: 0.3rem;
+    }
+
+    .pm-dos-titre {
+        font-size: 0.78rem;
+        line-height: 1.1;
+    }
+
+    .pm-dos-txt {
+        font-size: 0.75rem;
+        line-height: 1.35;
+    }
+
+    /* la fiche technique de la carte est répétée dans le projet : on la
+       retire pour laisser respirer le résumé */
+    .pm-dos-meta {
+        display: none;
+    }
+
+    .pm-voir {
+        width: 100%;
+        min-height: 2.75rem;
+        margin-top: auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.64rem;
+        border-radius: 0.35rem;
+    }
+
+    .pm-cartes-aide {
+        padding: 0 var(--marge-mobile) calc(1.4rem + env(safe-area-inset-bottom));
+        font-size: 0.66rem;
+        line-height: 1.55;
+    }
+
+    /* --- la fiche projet --- */
+    /* la fiche est un document : fond plein, rien ne transparaît derrière */
+    .pm-fenetre {
+        background: #0B0B0C;
+    }
+
+    .pm-retour {
+        min-height: 2.75rem;
+        padding: 0 0.95rem;
+        border-radius: 0.6rem;
+        background: rgba(24, 24, 28, 0.96);
+        font-size: 0.66rem;
+    }
+
+    .pm-pl-cat {
+        font-size: 0.6rem;
+        letter-spacing: 0.12em;
+    }
+
+    .pm-pl {
+        padding: calc(3.7rem + env(safe-area-inset-top)) var(--marge-mobile) 2rem;
+    }
+
+    .pm-pl-bande {
+        gap: 0.5rem;
+    }
+
+    .pm-pl-titre {
+        font-size: clamp(1.2rem, 6.2vw, 1.55rem);
+        line-height: 1.02;
+        text-align: center;
+    }
+
+    .pm-pl-tech {
+        font-size: 0.84rem;
+        line-height: 1.4;
+    }
+
+    /* les planches-contact passent à deux cases : quatre dessins tiennent
+       dans un écran au lieu de quatre hauteurs d'écran */
+    .pm-pl-planche {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.55rem;
+        margin-top: 1.1rem;
+    }
+
+    .pm-pl-planche figure {
+        padding: 0.4rem;
+        border-radius: 0.35rem;
+    }
+
+    /* l'image se cale au milieu de sa case, sans bande noire en bas */
+    .pm-pl-planche img {
+        margin: auto;
+    }
+
+    .pm-pl-vues {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.55rem;
+        margin-top: 1.2rem;
+    }
+
+    .pm-pl-vues figure {
+        padding: 0.3rem;
+        border-radius: 0.3rem;
+    }
+
+    .pm-pl-vues figcaption {
+        font-size: 0.78rem;
+        padding: 0.3rem 0.1rem 0;
+    }
+
+    .pm-pl-point {
+        width: min(var(--t, 3rem), 2.2rem);
+        height: min(var(--t, 3rem), 2.2rem);
+        border-width: 2px;
+    }
+
+    .pm-pl-ligne {
+        grid-template-columns: 5.2rem minmax(0, 1fr);
+        padding: 0.6rem 0;
+    }
+
+    .pm-pl-ligne dt {
+        font-size: 0.56rem;
+        line-height: 1.35;
+    }
+
+    .pm-pl-ligne dd {
+        font-size: 0.86rem;
+        line-height: 1.5;
+    }
+
+    .pm-pl-tags li {
+        font-size: 0.52rem;
+        padding: 0.34rem 0.55rem;
+    }
 }

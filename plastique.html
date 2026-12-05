@@ -198,7 +198,7 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
 .pm-btn{background:none;border:1px solid rgba(255,255,255,.32);color:inherit;font:inherit;font-size:.62rem;
   letter-spacing:.16em;text-transform:uppercase;padding:.6rem .95rem;cursor:none;white-space:nowrap;}
 .pm-btn:hover{border-color:var(--color-neon-pink);color:var(--color-neon-pink);}
-.pm-retour-cartes{background:rgba(11,11,12,.85);border:1px solid rgba(255,255,255,.34);color:#fff;
+.pm-retour-cartes{display:none;background:rgba(11,11,12,.85);border:1px solid rgba(255,255,255,.34);color:#fff;
   font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;padding:.62rem 1rem;cursor:none;}
 .pm-retour-cartes:hover{background:var(--color-neon-pink);border-color:var(--color-neon-pink);color:#0B0B0C;}
 .pm-grille{flex:0 0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,300px));justify-content:center;gap:2rem;
@@ -375,7 +375,7 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
             border-radius: 8px;
         }
 </style>
-    <link rel="stylesheet" href="mobile.css?v=43" media="(max-width: 768px)">
+    <link rel="stylesheet" href="mobile.css?v=54" media="(max-width: 768px)">
 </head>
 <body class="pm-page sans-lightbox">
 <a class="lien-evitement" href="#pmRail">Aller au contenu</a>
@@ -426,6 +426,7 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
 
 <section class="pm-cartes" id="pmCartes" aria-hidden="true">
     <div class="pm-cartes-tete">
+        <button class="pm-retour-cartes" type="button" id="pmRetourCartes">← Boosters</button>
         <span class="pm-cartes-nom" id="pmCartesNom">Famille</span>
     </div>
     <div class="pm-grille" id="pmGrille"></div>
@@ -646,6 +647,14 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
                 '<i style="background-image:url(' + cat.projets[cat.projets.length - 1].img + ')"></i>' +
             '</div>' +
             '<p class="pm-def">' + cat.def + '</p>';
+        if (MOBILE) {
+            var info = document.createElement('div');
+            info.className = 'pm-booster-info';
+            info.innerHTML = '<h3 class="pm-booster-nom">' + cat.nom + '</h3>' +
+                '<p class="pm-booster-count">' + cat.projets.length + ' projet' + (cat.projets.length > 1 ? 's' : '') + '</p>' +
+                '<p class="pm-booster-glisse">Glisse la languette →</p>';
+            b.appendChild(info);
+        }
         piste.appendChild(b);
         boosters.push(b);
         brancher(b, cat, i);
@@ -669,11 +678,11 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
     /* les consignes de la page, réécrites pour le doigt (mobile uniquement) */
     if (MOBILE) {
         var sousTitrePm = document.querySelector('.pm-sous');
-        if (sousTitrePm) sousTitrePm.textContent = "Quatre familles, quatre boosters. Touche un paquet pour l'ouvrir, puis retourne les cartes des projets.";
+        if (sousTitrePm) sousTitrePm.textContent = "Quatre familles, quatre boosters. Glisse la languette d'un paquet pour le déchirer, ou touche « Ouvrir le booster ».";
         var aidePm = document.querySelector('.pm-aide');
-        if (aidePm) aidePm.textContent = 'Touche un booster pour l’ouvrir.';
+        if (aidePm) aidePm.textContent = 'Chaque paquet s’ouvre sur ses cartes ; touche une carte pour la retourner.';
         var aideCartes = document.querySelector('.pm-cartes-aide');
-        if (aideCartes) aideCartes.textContent = 'Touche une carte pour la retourner · touche « Voir le projet » pour l’ouvrir.';
+        if (aideCartes) aideCartes.textContent = 'Touche une carte pour la retourner, puis « Voir le projet ».';
     }
 
     function placer() {
@@ -862,7 +871,9 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
             if (etat.ouvertes[cat.id]) { ouvrirCartes(cat, b); return; }
             e.preventDefault();
             e.stopPropagation();
-            if (etat.focus !== i) entrerFocus(i);
+            /* mobile : la languette se tire directement sur la fiche, sans
+               passer par la mise au point de la roue */
+            if (!MOBILE && etat.focus !== i) entrerFocus(i);
             attrape = true;
             course = Math.max(60, pack.clientWidth - 46);
             b.setAttribute('data-tire', '1');
@@ -917,6 +928,8 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
         etat.ouvertes[cat.id] = true;
         b.classList.add('ouverte');
         b.setAttribute('data-tire', '1');
+        var boutonOuvrir = b.querySelector('.pm-ouvrir');
+        if (boutonOuvrir) boutonOuvrir.textContent = 'Voir les cartes';
 
         var r = pack.getBoundingClientRect();
         var haut = 96 * (r.height / 400);
@@ -1000,6 +1013,8 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
 
             item.addEventListener('click', function (e) {
                 if (e.target.closest('.pm-voir')) return;
+                /* mobile : pas de double-tap, la carte se retourne tout de suite */
+                if (MOBILE) { carte.classList.toggle('retournee'); return; }
                 if (timer) return;
                 timer = setTimeout(function () {
                     timer = null;
@@ -1008,6 +1023,7 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
             });
 
             item.addEventListener('dblclick', function (e) {
+                if (MOBILE) return;
                 if (e.target.closest('.pm-voir')) return;
                 if (timer) { clearTimeout(timer); timer = null; }
                 carte.classList.remove('retournee');
@@ -1233,14 +1249,18 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
         fenetre.classList.add('on');
         fenetre.setAttribute('aria-hidden', 'false');
         fenetre.scrollTop = 0;
+        /* la fiche couvre l'écran : la page derrière ne doit pas défiler */
+        document.body.classList.add('pm-projet-ouvert');
     }
 
     function fermerProjet() {
         fenetre.classList.remove('on');
         fenetre.setAttribute('aria-hidden', 'true');
+        document.body.classList.remove('pm-projet-ouvert');
     }
 
     document.getElementById('pmFRetour').addEventListener('click', fermerProjet);
+    document.getElementById('pmRetourCartes').addEventListener('click', fermerCartes);
 
     /* ---------- navigation ---------- */
     document.getElementById('pmPrec').addEventListener('click', function () { aller(etat.actif - 1); });
@@ -1272,6 +1292,7 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
 
     var depart = null;
     piste.addEventListener('pointerdown', function (e) {
+        if (MOBILE) return;
         if (e.target.closest('.pm-poignee')) return;
         if (etat.focus >= 0) return;
         depart = e.clientX;
