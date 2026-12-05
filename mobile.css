@@ -605,16 +605,16 @@
         transition: border-radius 0.22s ease;
     }
 
-    /* L'affiche est recadrée au carré pour que la lettre garde sa présence ;
-       autour d'elle, le papier de la case prend le relais là où l'image est
-       transparente (les images seront remplacées, pas la composition). */
+    /* Même cadrage qu'au bureau : l'affiche est agrandie (×1,65) pour
+       remplir toute la case. Sans ce zoom, les bords transparents de
+       l'image laissaient le papier blanc de la case autour du visuel. */
     .bubble-card .bubble-image-wrapper img {
         position: relative;
         z-index: 2;
         width: 100%;
         height: 100%;
         object-fit: cover;
-        transform: none;
+        transform: scale(1.65);
         border-radius: 0;
     }
 
