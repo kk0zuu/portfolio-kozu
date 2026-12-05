@@ -1621,15 +1621,40 @@
         font-size: 1.5rem;
     }
 
+    /* les trois réseaux tiennent sur une ligne, format bouton d'app */
     .contact-liens {
-        grid-template-columns: 1fr;
-        gap: 0.7rem;
-        margin-top: 1.2rem;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.55rem;
+        margin-top: 1rem;
     }
 
     .contact-lien {
-        min-height: 4.4rem;
-        padding: 1rem 1.05rem;
+        min-height: 3.9rem;
+        align-items: center;
+        gap: 0.2rem;
+        padding: 0.65rem 0.3rem 0.6rem;
+        border-width: 2px;
+        box-shadow: 4px 4px 0 var(--color-black);
+        text-align: center;
+    }
+
+    .contact-lien-logo {
+        position: static;
+        width: 24px;
+        height: 24px;
+    }
+
+    .contact-lien-titre {
+        padding-right: 0;
+        font-size: clamp(0.66rem, 3.2vw, 0.8rem);
+        line-height: 1.1;
+    }
+
+    /* l'adresse et la phrase d'invitation ne tiennent pas dans une pastille
+       d'un tiers de largeur : le nom du réseau suffit à identifier le lien */
+    .contact-lien-valeur,
+    .contact-lien-action {
+        display: none;
     }
 
     .contact-domaines {
