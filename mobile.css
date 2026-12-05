@@ -178,8 +178,10 @@
         padding: 0.85rem var(--marge-mobile) 0.8rem;
     }
 
+    /* la colonne d'écriture reçoit un peu plus de largeur : l'adresse mail
+       tient sur une ligne, et les domaines gardent la leur. */
     .pied-site-in {
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
         gap: 0.6rem 1rem;
     }
 
@@ -2104,6 +2106,239 @@
     .hero-intro-line {
         opacity: 1;
         transform: none;
+    }
+
+    /* ======================================================================
+       CONFORT TACTILE — cibles de 44 px, textes lisibles, zones sûres
+       ----------------------------------------------------------------------
+       Le dessin ne change pas : les cases gardent leurs rayons, leurs ombres
+       et leurs polices. On agrandit seulement ce qui se tape et ce qui se lit
+       au pouce, et on réserve la place des encoches.
+       ====================================================================== */
+
+    /* iOS gonfle parfois le texte en paysage : on garde la taille prévue. */
+    html {
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
+    }
+
+    /* Encoche et coins arrondis : le contenu ne passe plus dessous. */
+    body.has-dock {
+        padding-left: env(safe-area-inset-left);
+        padding-right: env(safe-area-inset-right);
+    }
+
+    .dock-mobile {
+        left: calc(0.6rem + env(safe-area-inset-left));
+        right: calc(0.6rem + env(safe-area-inset-right));
+        gap: 0.22rem;
+        padding: 0.4rem 0.45rem;
+    }
+
+    /* 48 px de haut par destination, et des libellés qui ne se devinent pas. */
+    :root {
+        --dock-h: 4.05rem;
+    }
+
+    .dock-mobile a {
+        min-height: 3rem;
+        gap: 0.2rem;
+        font-size: 0.66rem;
+    }
+
+    .dock-mobile a svg {
+        width: 1.15rem;
+        height: 1.15rem;
+    }
+
+    /* Le colophon : chaque lien devient une cible de 44 px, sans perdre sa
+       ligne de texte ni son filet. */
+    .pied-site-nav a,
+    .pied-site-reseaux a,
+    .pied-site-mail,
+    .pied-site-legal,
+    .pied-site-haut,
+    .pied-site-copier,
+    .cv-merci-retour a,
+    .cv-telecharger,
+    .lien-evitement,
+    .lightbox-close-btn {
+        min-height: 2.75rem;
+    }
+
+    .pied-site-nom,
+    .pied-site-nav a,
+    .pied-site-reseaux a,
+    .pied-site-mail,
+    .pied-site-legal,
+    .pied-site-haut,
+    .cv-merci-retour a {
+        display: inline-flex;
+        align-items: center;
+    }
+
+    .pied-site-nom {
+        min-height: 2.75rem;
+    }
+
+    .pied-site-nav,
+    .pied-site-reseaux {
+        gap: 0.1rem 1rem;
+    }
+
+    .pied-site-copier {
+        min-width: 2.75rem;
+        justify-content: center;
+        padding: 0.45rem 0.7rem;
+    }
+
+    .lightbox-close-btn {
+        display: grid;
+        place-items: center;
+        min-width: 2.75rem;
+    }
+
+    .photo-social a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 2.75rem;
+    }
+
+    /* Ce qui se tape répond tout de suite, sans déplacer la page. */
+    .pied-site a:active,
+    .pied-site button:active,
+    .subnav-btn:active,
+    .retour-domaines:active,
+    .lien-evitement:active {
+        opacity: 0.72;
+    }
+
+    /* Tailles de lecture : rien en dessous de 11 px, sauf le décor. */
+    .pied-site-titre {
+        margin-bottom: 0.3rem;
+        font-size: 0.66rem;
+    }
+
+    .pied-site-role {
+        font-size: 0.78rem;
+    }
+
+    .pied-site-nav a,
+    .pied-site-reseaux a {
+        font-size: 0.78rem;
+    }
+
+    .pied-site-mail {
+        font-size: 0.72rem;
+        word-break: normal;
+        overflow-wrap: anywhere;
+    }
+
+    .pied-site-mail-ligne {
+        flex-wrap: wrap;
+        gap: 0.25rem 0.5rem;
+    }
+
+    .pied-site-copier {
+        font-size: 0.68rem;
+    }
+
+    .pied-site-bas {
+        font-size: 0.68rem;
+    }
+
+    .logiciel-nom {
+        font-size: 0.66rem;
+    }
+
+    .galerie-legende {
+        font-size: 0.68rem;
+    }
+
+    .rayon-note,
+    .cap,
+    .idx,
+    .hint,
+    .v-titre {
+        font-size: 0.7rem;
+    }
+
+    /* Les trois pastilles de catégories : 44 px de cible, le point reste
+       petit au centre. */
+    .diapo-points {
+        gap: 0;
+    }
+
+    .diapo-points button {
+        width: 2.75rem;
+        height: 2.75rem;
+    }
+
+    /* Le CV est une feuille A4 en réduction : à 8 px il ne se lisait pas.
+       La feuille garde son format, son contenu défile un peu plus. */
+    .cv-kicker {
+        font-size: 0.62rem;
+    }
+
+    .cv-nom {
+        font-size: 1.32rem;
+    }
+
+    .cv-objectif {
+        font-size: 0.72rem;
+        line-height: 1.4;
+    }
+
+    .cv-telecharger {
+        min-height: 2.75rem;
+        padding: 0.45rem 0.55rem;
+        font-size: 0.66rem;
+    }
+
+    .cv-telecharger-format {
+        font-size: 0.58rem;
+    }
+
+    .cv-titre {
+        font-size: 0.68rem;
+    }
+
+    .cv-liste li,
+    .cv-texte,
+    .cv-entree-titre {
+        font-size: 0.68rem;
+    }
+
+    .cv-date {
+        font-size: 0.56rem;
+    }
+
+    .cv-points {
+        font-size: 0.64rem;
+    }
+
+    .cv-note {
+        font-size: 0.66rem;
+    }
+
+    .cv-merci {
+        font-size: 0.78rem;
+    }
+
+    /* Sur les axes photo, la barre et « Lire la suite » passent à 44 px. */
+    body.photo-fusion .domain-hero-section .subnav-btn {
+        top: calc(0.4rem + env(safe-area-inset-top));
+        min-height: 2.75rem;
+        font-size: 0.66rem;
+    }
+
+    body.photo-fusion .photo-domaine-bloc > .domain-hero-section::before {
+        height: calc(3.55rem + env(safe-area-inset-top));
+    }
+
+    body.photo-fusion .txt-plus {
+        min-height: 2.75rem;
+        font-size: 0.68rem;
     }
 }
 

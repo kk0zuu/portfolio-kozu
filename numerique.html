@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>Ian Bossut‑Gandou – Numérique</title>
 <link rel="icon" type="image/svg+xml" href="images/favicons/etoile-blanc.svg?v=3">
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -816,7 +816,7 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
             border-radius: 8px;
         }
 </style>
-    <link rel="stylesheet" href="mobile.css?v=26" media="(max-width: 768px)">
+    <link rel="stylesheet" href="mobile.css?v=31" media="(max-width: 768px)">
 </head>
 <body class="sans-lightbox">
     <a class="lien-evitement" href="#contenu">Aller au contenu</a>
@@ -925,7 +925,7 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
             <div class="pied-site-col">
                 <p class="pied-site-titre">Écrire</p>
                 <div class="pied-site-mail-ligne">
-                    <a class="pied-site-mail" href="mailto:gandou.christian@gmail.com">gandou.christian@gmail.com</a>
+                    <a class="pied-site-mail" href="mailto:gandou.christian@gmail.com">gandou.christian<wbr>@gmail.com</a>
                     <button class="pied-site-copier" type="button" data-copier="gandou.christian@gmail.com" aria-label="Copier l’adresse e-mail">Copier</button>
                 </div>
                 <p class="pied-site-reseaux">
@@ -950,7 +950,7 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
             <div class="mentions-corps">
                 <section>
                     <h3>Éditeur du site</h3>
-                    <p>Ian Bossut‑Gandou<br>Contact : <a href="mailto:gandou.christian@gmail.com">gandou.christian@gmail.com</a></p>
+                    <p>Ian Bossut‑Gandou<br>Contact : <a href="mailto:gandou.christian@gmail.com">gandou.christian<wbr>@gmail.com</a></p>
                 </section>
                 <section>
                     <h3>Hébergement</h3>
@@ -1978,6 +1978,30 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
     '</div>';
   }
 
+  /* Les deux mini-jeux ne pesaient sur aucune visite : ils ne partent plus
+     qu'au moment où un projet de jeu s'ouvre (65 Ko de scripts en moins). */
+  var jeuxPromesse = null;
+  function chargerMiniJeux() {
+    if (window.MiniJeux) return Promise.resolve();
+    if (jeuxPromesse) return jeuxPromesse;
+    jeuxPromesse = new Promise(function (resolve) {
+      var feuille = document.createElement('link');
+      feuille.rel = 'stylesheet';
+      feuille.href = 'jeux.css';
+      document.head.appendChild(feuille);
+      var assets = document.createElement('script');
+      assets.src = 'jeux-assets.js';
+      assets.onload = assets.onerror = function () {
+        var moteur = document.createElement('script');
+        moteur.src = 'jeux.js';
+        moteur.onload = moteur.onerror = function () { resolve(); };
+        document.body.appendChild(moteur);
+      };
+      document.body.appendChild(assets);
+    });
+    return jeuxPromesse;
+  }
+
   function ouvrirProjet(p) {
     projetCourant = p;
 
@@ -2019,9 +2043,11 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
     projetCorps.innerHTML = corps;
     if (p.layout === 'galerie') brancherGalerie(p);
     if (p.layout === 'lecteur') brancherLecteur(p);
-    if (p.game && window.MiniJeux) {
+    if (p.game) {
       var hote = projetCorps.querySelector('.jeu-hote');
-      if (hote) window.MiniJeux.monter(hote, p.game);
+      if (hote) chargerMiniJeux().then(function () {
+        if (window.MiniJeux) window.MiniJeux.monter(hote, p.game);
+      });
     }
     projet.scrollTop = 0;
     descendre.classList.toggle('off', !!p.game);
@@ -2134,8 +2160,6 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js" integrity="sha512-16esztaSRplJROstbIIdwX3N97V1+pZvV33ABoG1H2OyTttBxEGkTsoIVsiP1iaTtM8b3+hu2kB6pQ4Clr5yug==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js" integrity="sha512-Ic9xkERjyZ1xgJ5svx3y0u3xrvfT/uPkV99LBwe68xjy/mGtO+4eURHZBW2xW4SZbFrF1Tf090XqB+EVgXnVjw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/MotionPathPlugin.min.js" integrity="sha512-VigP+/SyhNQ7m+09j8ue26TB1U76B/AnbaEkzT6R0Y+nOYR4GpwGZuL4ZfSPCuuVvpBNkVDOhy+R+38qtDEkWw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-<script src="jeux-assets.js"></script>
-<script src="jeux.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
