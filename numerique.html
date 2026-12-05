@@ -816,7 +816,7 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
             border-radius: 8px;
         }
 </style>
-    <link rel="stylesheet" href="mobile.css?v=72" media="(max-width: 768px)">
+    <link rel="stylesheet" href="mobile.css?v=73" media="(max-width: 768px)">
 </head>
 <body class="sans-lightbox">
     <a class="lien-evitement" href="#contenu">Aller au contenu</a>
@@ -1329,6 +1329,7 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
     rayon.classList.remove('derriere');
     rayon.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('gele');
+    vignetteCourante = null;
     bande.replaceChildren();
   }
 
@@ -1420,6 +1421,10 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
   }
 
   function entrer(p, v) {
+    /* on garde la carte d'origine : à la fermeture, l'image du projet revient
+       s'y poser (voir sortirMobile) */
+    vignetteCourante = v;
+
     /* mobile : la fiche monte depuis le bas par-dessus le rayon, qui recule
        d'un cran — même geste que l'ouverture du rayon, donc même langage.
        Pas de volet animé en left/top/width/height : c'est lui qui saccadait. */
@@ -2069,18 +2074,93 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
     if (!projetCourant) return;
     var p = projetCourant;
     projetCourant = null;
+    rayon.classList.remove('derriere');
+
+    /* mobile : l'image du projet revient se poser sur sa carte */
+    if (window.matchMedia('(max-width: 768px)').matches) {
+      sortirMobile(p);
+      return;
+    }
+
     projet.classList.add('fermeture');
     projet.classList.remove('on');
     projet.setAttribute('aria-hidden', 'true');
-    rayon.classList.remove('derriere');
-
-    /* mobile : la fiche redescend comme elle est montée, sans volet flottant */
-    if (window.matchMedia('(max-width: 768px)').matches) return;
 
     var retourVers = rectVignette || { left: innerWidth / 2 - 60, top: innerHeight / 2 - 100, width: 120, height: 200 };
     voletAnime(p, plein(), retourVers, function (w) {
       if (w.parentNode) w.remove();
     });
+  }
+
+  /* ------------------------------------------------------------------
+     Fermeture au pouce : un raccord, pas une sortie.
+     ------------------------------------------------------------------
+     L'image d'ouverture quitte la fiche et vient se poser pile sur la
+     vignette qui l'a ouverte, pendant que la fiche s'efface dessous. Le
+     calque est un élément fixe : on anime son rect (une seule couche, une
+     seule image) et il est retiré dans la même image que l'arrivée, quand
+     la vraie vignette reprend la main — le passage ne se voit pas.
+     Si la vignette n'est plus là, ou si le visuel du projet a été déroulé
+     hors de l'écran, on s'efface simplement. */
+  var vignetteCourante = null;
+
+  function sortirMobile(p) {
+    var v = vignetteCourante;
+    var m = p.media && p.media[0];
+    var hr = hero.getBoundingClientRect();
+    var cible = v && v.parentNode ? v.getBoundingClientRect() : null;
+    var visible = hr.height > 40 && hr.bottom > 40 && hr.top < innerHeight - 40;
+    var calme = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var raccord = !!(cible && m && m.t === 'image' && visible && !calme);
+
+    projet.classList.add('fermeture');
+
+    var calque = null;
+    var anim = null;
+    var fait = false;
+
+    function fin() {
+      if (fait) return;
+      fait = true;
+      if (calque && calque.parentNode) calque.parentNode.removeChild(calque);
+      hero.classList.remove('raccord-part');
+      /* on range la fiche sans transition : elle est déjà invisible */
+      projet.style.transition = 'none';
+      projet.classList.remove('on', 'fermeture');
+      projet.setAttribute('aria-hidden', 'true');
+      void projet.offsetWidth;
+      projet.style.transition = '';
+      vignetteCourante = null;
+    }
+
+    if (!raccord) {
+      setTimeout(fin, 300);
+      return;
+    }
+
+    calque = document.createElement('div');
+    calque.className = 'raccord-projet';
+    var im = document.createElement('img');
+    im.src = m.src;
+    im.alt = '';
+    calque.appendChild(im);
+    calque.style.left = hr.left + 'px';
+    calque.style.top = hr.top + 'px';
+    calque.style.width = hr.width + 'px';
+    calque.style.height = hr.height + 'px';
+    document.body.appendChild(calque);
+    /* la vraie image est remplacée par le calque, au pixel près */
+    hero.classList.add('raccord-part');
+
+    try {
+      anim = calque.animate([
+        { left: hr.left + 'px', top: hr.top + 'px', width: hr.width + 'px', height: hr.height + 'px' },
+        { left: cible.left + 'px', top: cible.top + 'px', width: cible.width + 'px', height: cible.height + 'px' }
+      ], { duration: 520, easing: 'cubic-bezier(.5,.04,.3,1)', fill: 'forwards' });
+    } catch (err) { /* pas d'API Animations : on s'efface */ }
+
+    if (anim) anim.onfinish = fin;
+    setTimeout(fin, anim ? 640 : 300);
   }
 
   /* le bouton « haut de la page » vit en bas de la fiche Chris & Soleil :

@@ -827,8 +827,42 @@
         transition: transform 0.68s cubic-bezier(0.76, 0, 0.24, 1), visibility 0s 0s;
     }
 
+    /* fermeture : la fiche s'efface pendant que l'image revient sur sa carte */
     .projet.fermeture {
         pointer-events: none;
+        opacity: 0;
+        transform: translateY(3%);
+        transition: transform 0.3s ease, opacity 0.26s ease;
+    }
+
+    /* la vraie image est masquée le temps du raccord : le calque prend sa place */
+    .hero.raccord-part {
+        visibility: hidden;
+    }
+
+    /* le calque du raccord : même image que la fiche, du rect du visuel
+       jusqu'à celui de la vignette, sans un pixel de travers */
+    .raccord-projet {
+        position: fixed;
+        z-index: 1400;
+        overflow: hidden;
+        border-radius: 1rem;
+        background: #151517;
+        pointer-events: none;
+        will-change: left, top, width, height;
+    }
+
+    .raccord-projet img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .projet.fermeture {
+            transition: none;
+        }
     }
 
     /* le rayon recule sous la fiche qui le recouvre */
