@@ -31,15 +31,15 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Bebas+Neue&family=Bungee&family=Cinzel:wght@900&family=Playfair+Display:ital,wght@1,900&family=Space+Grotesk:wght@400;700&family=Special+Elite&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=22">
+    <link rel="stylesheet" href="styles.css?v=23">
     <style>
     /* le fond est bleu dès la première image : plus d'éclair clair au chargement */
     body.contact-page { background: #1232B4; }
     /* à l'arrivée, seule la barre et le fond bleu sont là : le reste attend
        le signal pour apparaître */
-    html.contact-attente body > *:not(.top-bar):not(.custom-cursor) { opacity: 0; }
+    html.contact-attente body > *:not(.top-bar):not(.custom-cursor):not(.dock-mobile) { opacity: 0; }
     </style>
-    <link rel="stylesheet" href="mobile.css?v=66" media="(max-width: 768px)">
+    <link rel="stylesheet" href="mobile.css?v=67" media="(max-width: 768px)">
 </head>
 <body class="inner-page contact-page">
     <a class="lien-evitement" href="#contenu">Aller au contenu</a>

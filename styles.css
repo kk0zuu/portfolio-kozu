@@ -4786,9 +4786,10 @@ body.photo-choice .photo-split-screen::after {
     top: 0;
     bottom: 0;
     width: 56%;
-    /* au-dessus de la barre de navigation (1000) : les volets la couvrent
-       tant qu'ils sont fermés, puis la révèlent en s'écartant */
-    z-index: 1100;
+    /* au-dessus de la barre de navigation (1000) et du dock mobile en
+       traversée (1450) : les volets les couvrent tant qu'ils sont fermés,
+       puis les révèlent en s'écartant */
+    z-index: 1460;
     pointer-events: none;
     animation-duration: 760ms;
     animation-timing-function: cubic-bezier(0.66, 0, 0.24, 1);
@@ -4930,9 +4931,11 @@ body.photo-retour .split-side-cta {
     left: 0;
     /* 100vw couvre aussi la barre de défilement, sinon une bande reste nue */
     width: 100vw;
-    /* au-dessus de la barre de navigation (1000) et du panneau des portes du
-       numérique (1150) : les volets ferment devant tout ce qui est ouvert */
-    z-index: 1200;
+    /* au-dessus de la barre de navigation (1000), du panneau des portes du
+       numérique (1150) et du dock mobile en traversée (1450) : les volets
+       ferment devant tout ce qui est ouvert. C'est la seule transition qui
+       passe devant le dock. */
+    z-index: 1460;
     overflow: hidden;
     visibility: hidden;
     pointer-events: none;

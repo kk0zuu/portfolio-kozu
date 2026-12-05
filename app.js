@@ -4548,6 +4548,42 @@ if (!document.body.classList.contains('photo-fusion') && !MOBILE_LEGER) construi
         requete.addListener(accorder);
     }
 
+    /* ----------------------------------------------------------------------
+       LE DOCK PENDANT LA TRAVERSÉE
+       Le ton de chaque page, pour l'annoncer au dock dès le clic : la page
+       d'arrivée s'ouvre déjà dans le bon verre, sans fondu après coup. Un
+       seul changement de classe, deux couleurs animées en CSS : rien à
+       recalculer à chaque image.
+       ---------------------------------------------------------------------- */
+    var TONS = {
+        'index.html': 'clair',
+        'numerique.html': 'sombre',
+        'photographie.html': 'sombre',
+        'plastique.html': 'sombre',
+        'contact.html': 'sombre',
+        '404.html': 'clair'
+    };
+
+    document.addEventListener('click', function (e) {
+        if (!dock) return;
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button === 1) return;
+        var lien = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+        if (!lien) return;
+        if (lien.target && lien.target !== '_self') return;
+        var href = lien.getAttribute('href') || '';
+        if (/^(#|mailto:|tel:|javascript:)/i.test(href)) return;
+
+        var nom = href.split('#')[0].split('?')[0].split('/').pop().toLowerCase();
+        if (!nom) nom = 'index.html';
+        var ton = TONS[nom];
+        if (!ton) return;
+
+        /* au premier plan sur le voile de la page qui s'en va ; pour photo,
+           les volets (1460) passent devant, et c'est voulu */
+        dock.classList.add('dock-transition');
+        dock.classList.toggle('dock-sombre', ton === 'sombre');
+    }, true);
+
     accorder();
 })();
 
