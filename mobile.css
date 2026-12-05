@@ -379,6 +379,10 @@
            remontée, le hero se centrait à partir de cette réserve et le bloc
            d'accueil (intro + titre) tombait 48 px sous le milieu de l'écran. */
         margin-top: -3rem;
+        /* même raison qu'au bureau, avec la ligne d'intro sur deux lignes :
+           elle prend 90 px et son écart 24 px, soit 57 px à rendre au titre
+           pour qu'il se cale au centre de l'écran. */
+        padding-bottom: calc(2rem + 114px);
     }
 
     /* « et voici mon » prend sa ligne, « PORTFOLIO » la suivante : deux lignes

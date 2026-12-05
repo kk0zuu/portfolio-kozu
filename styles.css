@@ -448,7 +448,11 @@ body.hovering .cursor-spiral {
     justify-content: center;
     align-items: center;
     position: relative;
-    padding: 2rem 1.5rem;
+    /* le bloc d'accueil est centré, mais le grand titre en est la pièce du
+       bas : la ligne d'intro (65 px + 40 px d'écart) et la réserve de 48 px
+       de la barre le poussaient 100 px sous le milieu. Ce demi-décalage lui
+       est rendu en bas de section, pour qu'il tombe pile au centre. */
+    padding: 2rem 1.5rem calc(2rem + 200px);
     overflow: hidden;
 }
 
