@@ -1777,10 +1777,18 @@
         text-align: center;
     }
 
+    /* Le titre entier doit tenir sur une seule ligne, comme celui de
+       Photographie : Archivo Black, trop large, le coupait en deux (381 px à
+       16 px). Space Grotesk gras tient à 14 px sur 320 et à 17 px sur 390.
+       Pas de text-wrap ni de white-space avec retour : il ferait replier. */
     .pm-titre {
-        font-size: clamp(1.4rem, 6.6vw, 1.85rem);
-        line-height: 1.02;
-        text-wrap: balance;
+        font-family: var(--font-body);
+        font-weight: 700;
+        font-size: clamp(0.85rem, 4.4vw, 1.2rem);
+        line-height: 1.2;
+        letter-spacing: 0;
+        white-space: nowrap;
+        text-wrap: nowrap;
     }
 
     .pm-sous {
@@ -2947,16 +2955,11 @@
         transform: none;
     }
 
-    /* Ciel de Plastique : une trame fixe de petites étoiles dessinée en CSS,
-       à la place du champ animé image par image en JavaScript. */
+    /* Au doigt, plus de ciel étoilé du tout : le fond vert pale de la page
+       (.pm-page, #E4F6D0) reste uni. La trame de points bleus qui remplaçait
+       le champ animé du bureau est retirée, comme la couche elle-même. */
     .pm-ciel {
-        background-image:
-            radial-gradient(circle, #1232B4 0 1.6px, transparent 2px),
-            radial-gradient(circle, #1232B4 0 1.1px, transparent 1.6px),
-            radial-gradient(circle, #1232B4 0 1.4px, transparent 2px);
-        background-size: 132px 132px, 174px 174px, 208px 208px;
-        background-position: 12px 24px, 67px 91px, 140px 40px;
-        opacity: 0.6;
+        display: none;
     }
 
     /* Accueil : pas d'animation d'entrée du tout. Le titre et la ligne d'intro
