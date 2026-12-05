@@ -376,7 +376,7 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
             border-radius: 8px;
         }
 </style>
-    <link rel="stylesheet" href="mobile.css?v=122" media="(max-width: 768px)">
+    <link rel="stylesheet" href="mobile.css?v=123" media="(max-width: 768px)">
 </head>
 <body class="pm-page sans-lightbox">
 <a class="lien-evitement" href="#pmRail">Aller au contenu</a>
@@ -1225,6 +1225,63 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
         });
     }
 
+    /* le geste vers le haut : la carte se tire du paquet par le dessus, puis
+       descend derrière les autres pour prendre le rang du fond */
+    function balayerHaut(el) {
+        pileAnime = true;
+        var hauteur = el.getBoundingClientRect().height;
+        var seule = grille.querySelectorAll('.pm-item:not(.pm-item--dos)').length === 1;
+
+        var tl = gsap.timeline({
+            onComplete: function () {
+                var carte = el.querySelector('.pm-carte');
+                if (carte) carte.classList.remove('retournee');
+                pilePlacer(0);
+                pileAnime = false;
+            }
+        });
+
+        /* elle s'extrait vers le haut, bien au-dessus de la pile */
+        tl.to(el, {
+            x: 0,
+            y: -(hauteur * 0.6 + 30),
+            rotation: -1.5,
+            scale: 1,
+            duration: 0.34,
+            ease: 'power2.out'
+        });
+
+        tl.add(function () {
+            if (seule) {
+                /* une seule carte : pas d'autre rang, elle revient devant */
+                gsap.set(el, { y: -hauteur * 0.4, opacity: 0 });
+                tl.to(el, { y: 0, opacity: 1, rotation: 0, duration: 0.55, ease: 'power3.out' });
+                return;
+            }
+
+            /* elle passe derrière : remise en dernier dans la grille, puis
+               posée au rang du fond pendant que les autres montent d'un cran */
+            grille.appendChild(el);
+            pileEls = Array.prototype.slice.call(grille.querySelectorAll('.pm-item'));
+            var n = pileEls.length;
+            var dos = placeDe(n - 1);
+            el.style.pointerEvents = 'none';
+            gsap.set(el, { zIndex: 1, opacity: 1 });
+
+            tl.to(el, Object.assign({ duration: 0.55, ease: 'power3.out' }, dos));
+
+            tl.to(pileEls.filter(function (a) { return a !== el; }), {
+                x: function (k) { return placeDe(k).x; },
+                y: function (k) { return placeDe(k).y; },
+                rotation: function (k) { return placeDe(k).rotation; },
+                scale: function (k) { return placeDe(k).scale; },
+                zIndex: function (k) { return n - k; },
+                duration: 0.5,
+                ease: 'power3.out'
+            }, '<');
+        });
+    }
+
     function brancherPile() {
         pileEls.forEach(function (el) {
             if (el.__pile || el.classList.contains('pm-item--dos')) return;
@@ -1236,7 +1293,7 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
                 if (!pileEls.length || pileEls[0] !== el) return;
                 if (e.target.closest('button')) return;
                 gsap.killTweensOf(el);
-                prise = { x: e.clientX, y: e.clientY, dx: 0, bouge: false };
+                prise = { x: e.clientX, y: e.clientY, dx: 0, dy: 0, axe: '', bouge: false };
             });
 
             el.addEventListener('pointermove', function (e) {
@@ -1244,34 +1301,66 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
                 var dx = e.clientX - prise.x;
                 var dy = e.clientY - prise.y;
                 if (!prise.bouge) {
-                    if (Math.abs(dx) < 8) return;
-                    /* un geste plutôt vertical laisse la page aux doigts */
-                    if (Math.abs(dy) > Math.abs(dx)) { prise = null; return; }
+                    if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+                    if (Math.abs(dy) > Math.abs(dx)) {
+                        /* vers le bas, la page garde le geste ; vers le haut,
+                           c'est le geste qui fait sortir la carte par le
+                           dessus (balayerHaut) */
+                        if (dy > 0) { prise = null; return; }
+                        prise.axe = 'haut';
+                    } else {
+                        prise.axe = 'cote';
+                    }
                     prise.bouge = true;
                     el.style.zIndex = String(pileEls.length + 1);
                 }
                 prise.dx = dx;
-                gsap.set(el, { x: dx, y: Math.abs(dx) * 0.05, rotation: dx / 26 });
+                prise.dy = dy;
+                if (prise.axe === 'haut') {
+                    gsap.set(el, {
+                        x: dx * 0.12,
+                        y: dy,
+                        rotation: dx / 40,
+                        scale: 1 - Math.min(0.08, Math.max(0, -dy) / 1400)
+                    });
+                } else {
+                    gsap.set(el, { x: dx, y: Math.abs(dx) * 0.05, rotation: dx / 26, scale: 1 });
+                }
             });
 
             function lacher() {
                 if (!prise) return;
                 var dx = prise.dx;
+                var dy = prise.dy;
+                var axe = prise.axe || 'cote';
                 var bouge = prise.bouge;
                 prise = null;
-                if (!bouge) return;   /* un simple appui : le clic retourne la carte */
+                /* un simple appui : le clic retourne la carte. Si l'invite du
+                   dessus l'avait laissée décalée, on la remet en place */
+                if (!bouge) {
+                    if (Math.abs(Number(gsap.getProperty(el, 'x')) || 0) > 1 ||
+                        Math.abs(Number(gsap.getProperty(el, 'y')) || 0) > 1) {
+                        pilePlacer(0.3);
+                    }
+                    return;
+                }
 
                 el.__glisse = true;
                 setTimeout(function () { el.__glisse = false; }, 340);
 
-                var seuil = Math.min(96, el.getBoundingClientRect().width * 0.28);
-                if (Math.abs(dx) >= seuil) {
-                    balayer(el, dx < 0 ? -1 : 1);
-                    return;
+                if (axe === 'haut') {
+                    var seuilH = Math.min(110, el.getBoundingClientRect().height * 0.18);
+                    if (-dy >= seuilH) { balayerHaut(el); return; }
+                } else {
+                    var seuil = Math.min(96, el.getBoundingClientRect().width * 0.28);
+                    if (Math.abs(dx) >= seuil) {
+                        balayer(el, dx < 0 ? -1 : 1);
+                        return;
+                    }
                 }
                 /* pas assez loin : la carte revient en place */
                 gsap.to(el, {
-                    x: 0, y: 0, rotation: 0,
+                    x: 0, y: 0, rotation: 0, scale: 1,
                     duration: 0.5, ease: 'back.out(1.7)',
                     onComplete: function () { pilePlacer(0); }
                 });
@@ -1293,16 +1382,21 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
         if (SOBRE || sansEntree) return;
 
         gsap.from(pileEls, { opacity: 0, duration: 0.35, stagger: 0.06, clearProps: 'opacity' });
+        balancementPile(0.6);
+    }
 
-        /* un petit balancement de la carte du dessus montre le geste */
+    /* l'invite du dessus : la carte de devant se décolle d'un côté puis se
+       repose, pour montrer qu'elle se balaie */
+    function balancementPile(retard) {
+        if (SOBRE || pileAnime || !pileEls.length) return;
         var tete = pileEls[0];
         if (!tete) return;
         gsap.fromTo(tete, { x: 0, rotation: 0 },
-            { x: 30, rotation: 2.6, duration: 0.5, delay: 0.6, ease: 'power2.inOut',
+            { x: 30, rotation: 2.6, duration: 0.5, delay: retard || 0, ease: 'power2.inOut',
               onComplete: function () {
                   gsap.to(tete, {
                       x: 0, rotation: 0, duration: 0.5, ease: 'power2.out',
-                      onComplete: function () { pilePlacer(0); }
+                      onComplete: function () { if (pileEls[0] === tete) pilePlacer(0); }
                   });
               } });
     }
@@ -1360,6 +1454,8 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
             cartesEl.classList.remove('vol');
             pilePlacer(0);
             pileAnime = false;
+            /* les cartes sont posées : l'invite du dessus se décolle un peu */
+            balancementPile(0.55);
         }, finMontee + 0.24 + n * 0.06 + 0.7);
 
         /* filet de sécurité si les animations sont suspendues */

@@ -802,7 +802,13 @@ Ajouter un objet dans `CATS` (`id`, `num` suivant, `nom`, `def`, `projets`), pui
   absolu (`pilePlacer()` / `placeDe()`), chaque rang du dessous dépassant de 10 px et
   rétrécissant de 3 %. La carte de devant suit le doigt, et `balayer()` la fait sortir par
   le côté puis la remet **en dernier** dans la grille pour qu'elle revienne se glisser sous
-  la pile pendant que les autres montent d'un rang. Un appui court retourne la carte ;
+  la pile pendant que les autres montent d'un rang. **Un geste vers le haut** (`balayerHaut()`)
+  la tire au-dessus de la pile, puis la descend derrière les autres jusqu'au rang du fond ;
+  un geste vers le bas rend la main à la page. `.pm-item` porte `touch-action: none` :
+  sans ça le navigateur prenait le glissement pour un défilement, envoyait `pointercancel`
+  et la carte revenait en place sans jamais passer derrière. Après l'arrivée (vol depuis le
+  sachet ou simple ouverture), `balancementPile()` décolle la carte du dessus de 30 px puis
+  la repose : c'est l'invite du balayage. Un appui court retourne la carte ;
   `item.__glisse` empêche le clic de retournement juste après un balayage. Une famille d'une
   seule carte reçoit deux dos vides (`.pm-item--dos`, `.pm-face--vide`) pour que la pile se
   lise quand même ; sa carte sort puis revient devant. `focusin` amène au premier rang la

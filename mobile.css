@@ -2177,6 +2177,10 @@
         perspective: 1200px;
         -webkit-tap-highlight-color: transparent;
         will-change: transform;
+        /* sans ça, le navigateur prenait le geste pour un défilement et
+           annulait le glissement : la carte bougeait de quelques pixels
+           puis revenait sans jamais passer derrière la pile */
+        touch-action: none;
     }
 
     /* les dos vides d'une famille qui n'a qu'une carte : une pile qu'on
