@@ -77,19 +77,22 @@ Fichiers **obsolètes, ne pas éditer** : `_archive/`, `photo-pro.html`,
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Titre de la page – Ian Bossut‑Gandou</title>
-  <link rel="icon" type="image/svg+xml" href="images/favicons/etoile-XXX.svg">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" type="image/svg+xml" href="images/favicons/etoile-XXX.svg?v=3">
+  <link rel="stylesheet" href="styles.css?v=20">
   <style> /* CSS propre à la page */ </style>
 </head>
 <body class="page-XXX">
+  <a class="lien-evitement" href="#contenu">Aller au contenu</a>
   <!-- sas d'arrivée (facultatif, copié d'une page existante) -->
   <nav class="top-bar">…</nav>
   <div class="custom-cursor">…</div>
-  … contenu …
+  <main id="contenu" tabindex="-1">
+    … contenu …
+  </main>
   <footer class="…">© 2026 Ian Bossut‑Gandou – Tous droits réservés.</footer>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
-  <script src=".../ScrollTrigger.min.js"></script>
-  <script src=".../MotionPathPlugin.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js" integrity="sha512-…" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src=".../ScrollTrigger.min.js" integrity="sha512-…" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src=".../MotionPathPlugin.min.js" integrity="sha512-…" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script src="app.js"></script>
   <script> /* script propre à la page */ </script>
 </body>
@@ -98,18 +101,47 @@ Fichiers **obsolètes, ne pas éditer** : `_archive/`, `photo-pro.html`,
 `app.js` est défensif : chaque module commence par un test de sélecteur et sort si l'élément
 n'existe pas. On peut donc l'inclure sur n'importe quelle page sans risque.
 
+**Le lien d'évitement est le premier élément focusable** du `<body>` : hors écran au repos, il
+apparaît au premier `Tab` (`.lien-evitement`, dans `styles.css`). Il vise `#contenu`, l'`id` du
+`<main>`, qui porte `tabindex="-1"` pour recevoir le focus sans dessiner de cadre
+(`#contenu:focus { outline: none }`). Sur `plastique.html` le `<main>` est le rail et garde son
+`id="pmRail"` (l'id existait déjà et sert d'état) ; le lien vise donc `#pmRail`. Le `404` place
+son colophon **après** `</main>`, pour que `.erreur` garde son écran plein.
+
+**Les scripts CDN portent leur empreinte SRI** : `integrity` (sha512), `crossorigin="anonymous"`
+et `referrerpolicy="no-referrer"`, sur les six pages. Les empreintes viennent de
+`api.cdnjs.com` et sont recopiées telles quelles. Une empreinte fausse ne casse pas la page
+visiblement : le navigateur bloque le script, GSAP n'existe plus, et le sas, le curseur et les
+animations meurent sans autre message que la console. Si l'on change de version de GSAP, il faut
+changer l'URL **et** l'empreinte des trois fichiers.
+
 ### 3.2 Images
 
-- **Un dossier par domaine**, fichiers nommés `<numéro>_<hash>.<ext>` (issus de l'outil
+- **Un dossier par domaine**, fichiers nommés `<numéro>_<hash>.webp` (issus de l'outil
   d'import de Ian) ou noms parlants pour les cas spéciaux
-  (`diapo_amsterdam_canal.jpg`, `fond accueil.jpg`).
+  (`diapo_amsterdam_canal.webp`, `fond accueil.webp`).
+- **Tout est en WebP** depuis la conversion du 21/11 (commit `4db6742`) : 135 fichiers, ~29 Mo.
+  Seuls les SVG (cinq favicons d'étoile, les 18 logos de logiciels) et le CV (PDF) ne le sont
+  pas. Les noms gardent le hash
+  d'origine, seule l'extension a changé : ne pas renommer au passage.
 - **Chemin depuis la racine du site** (`images/…`), jamais relatif au dossier. Les espaces
-  doivent être encodés en `%20` dans le HTML (`fond%20accueil.jpg`).
+  doivent être encodés en `%20` dans le HTML (`fond%20accueil.webp`).
 - **`alt` obligatoire** et descriptif : il sert aussi de légende de secours dans les visionneuses.
 - Sur les pages photo, **`data-caption`** est la légende affichée en grand ; l'écrire avec le
   format existant : `Ville • Sujet et intention`.
-- Pas de `width`/`height` pour l'instant, pas de `loading="lazy"` systématique : on suit le bloc
-  voisin qu'on copie. (Le passage à WebP + dimensions est une dette planifiée, voir §10.)
+- **`width` et `height` obligatoires**, avec les **dimensions réelles du fichier** (relevées dans
+  son en-tête, jamais devinées) : c'est ce qui réserve la place et empêche la page de sauter
+  pendant le chargement. Le CSS continue de décider de l'affichage (`.logiciel img` en
+  `clamp()`, `.editorial-img-frame img` à 100 %) ; les attributs ne servent qu'au ratio.
+- **`loading="lazy"` et `decoding="async"`** sur tout ce qui est sous le premier écran, rien
+  sur ce qui est visible d'emblée. Sur `photographie.html`, les 51 photos des deux axes sont
+  différées ; seuls les deux fonds d'axe partent au chargement.
+- **Un seul preload** : le fond de l'accueil, parce que c'est une image de fond CSS, que le
+  préchargeur ne voit pas. `<link rel="preload" as="image"
+  href="images/accueil/fond%20accueil.webp" fetchpriority="high">` dans le `<head>`
+  d'`index.html`. Ne pas en ajouter ailleurs sans raison : un preload concurrence le reste du
+  premier écran.
+- **Pas de `srcset`** : il faudrait des variantes redimensionnées, qui n'existent pas (voir §10).
 - Ne jamais réutiliser un fichier image d'un autre projet « pour tester » : les chemins cassés
   sont la première cause de page vide.
 
@@ -180,13 +212,26 @@ endroit où l'on remet volontairement du manuscrit : ne pas étendre l'exception
   étiquettes est conservé ; seules les rotations de repos ont disparu.
   Les trois ombres sont **à 70 % d'opacité** (`--ombre-etiquette: rgba(0, 0, 0, 0.7)`), Ian l'a
   demandé : à noir plein elles pesaient plus que la case.
-  Les feuilles sont appelées avec `styles.css?v=8` dans les six pages : **incrémenter ce numéro**
+  Les feuilles sont appelées avec `styles.css?v=20` dans les six pages : **incrémenter ce numéro**
   à chaque retouche de `styles.css`, sinon Ian voit l'ancienne version dans son navigateur.
   **Exceptions** : les boutons rectangulaires de Numérique (« ← Rayon », « son activé »…) et,
   sur `plastique.html`, les **boosters** (`.pm-pack`, `.pm-slab`, `.pm-foil`) et les **cartes
   projet** (`.pm-face`) gardent leurs angles droits — leur silhouette de sachet déchiré et leur
   cadre noir en dépendent. Les commandes de cette page (« voir le projet », flèches, retours)
   et la fiche projet, elles, prennent les coins arrondis.
+- **Hauteurs d'écran en `dvh`** : tout écran plein écrit `100vh` **puis** `100dvh` sur la ligne
+  suivante (repli pour les navigateurs qui ignorent `dvh`). C'est le cas du sas (`.sas`), du
+  `.hero` de Numérique, de `body.pm-page` sur Plastique, de `photographie.html` (inline et
+  panneau JS) et du `404`. Un nouvel écran plein suit ce modèle : `vh` ignore la barre d'URL
+  mobile et laisse un bandeau coupé en bas.
+- **Le curseur n'existe que sur souris** : `cursor: none` est global. Un bloc
+  `@media (hover: none), (pointer: coarse)` en **fin de `styles.css`** remet `cursor: auto
+  !important` et masque `.custom-cursor` avec `!important`. Sans lui, un doigt n'a aucun retour
+  visuel et le curseur reste caché. Ne pas le supprimer en « nettoyant » la fin du fichier.
+- **Traits de soulignement** : les deux liens de pied de page qui étaient déjà soulignés
+  (`.editorial-footer-nav a`, `.pr-footer-nav a`) portent `text-decoration-thickness` et
+  `text-underline-offset` au lieu d'une bordure simulée. Les autres traits du site restent en
+  `border-bottom` : les convertir décalerait la mise en page.
 
 ### 3.5 Identifiants
 
@@ -221,13 +266,39 @@ changent :
 Règles :
 - Les couleurs passent par `--pied-texte`, `--pied-doux`, `--pied-trait`, `--pied-accent` et
   `--pied-fond` : un nouveau fond = un modificateur, jamais une couleur en dur dans la page.
-- `plastique.html` ne défile pas (`body.pm-page` en `100vh`, `overflow: hidden`) : son pied de
+- `plastique.html` ne défile pas (`body.pm-page` en `100dvh`, `overflow: hidden`) : son pied de
   page n'existe que dans la fiche projet, aligné sur `.pm-pl` (1180 px). La page projet de
   Numérique l'aligne sur `.projet-corps` (1500 px).
 - Le `404` a son colophon compact **après** `</main>` : `.erreur` garde son écran plein.
 - Sur l'accueil, le retour `#choix-domaines` recale désormais sur le **bas de la section**, pas
   sur le bas du document : le colophon est dessous. `app.js` (`poserSurLeChoix`) reprend la main
   ensuite.
+
+### 3.7 Accessibilité — l'état actuel
+
+- **Lien d'évitement** sur les six pages, `<main>` unique et focusable : voir §3.1.
+- **Mentions légales** (`index.html`) : le `<dialog class="mentions" id="mentionsLegales">`
+  porte `closedby="any"`, donc un clic hors du volet le ferme, en plus d'`Échap` (déjà géré par
+  `app.js`).
+- **Aperçu de Numérique** : l'image d'aperçu porte le `alt` du projet survolé, et une zone
+  `aria-live="polite"` masquée (`#apercuLive`, classe `.num-live`) annonce « Aperçu 01 ·
+  Animation : … » au survol **et** au focus clavier d'une catégorie.
+- Pas de `meta description` ni d'Open Graph (sauf Contact) : dette, voir §10.
+
+### 3.8 JavaScript — les primitives à garder
+
+- **Vider un conteneur : `el.replaceChildren()`**, jamais `el.innerHTML = ''` (le second passe
+  par le parseur HTML). Le vide passe par `replaceChildren()` dans `app.js` (bandeau de
+  logiciels, étoiles), `numerique.html` (bande du rayon), `plastique.html` (grille) et
+  `jeux.js`.
+- **Trier sans muter : `toSorted()`** (deux fois dans `app.js`, ordre des lettres du titre).
+  Ne pas revenir à `.slice().sort()`.
+- **Écouteurs de `scroll` et géométrie** : passer par `requestAnimationFrame` quand on mesure
+  le DOM. Dans `photographie.html`, `scroll`, `resize` et `scrollend` appellent
+  `majerHeroDiffere()`, qui regroupe tout dans une seule image (drapeau `heroEnAttente`).
+  Un nouvel écouteur suit ce modèle.
+- `innerHTML` reste utilisé pour **poser du HTML construit par le site** (vignettes, fiches,
+  sas) : c'est du rendu, pas du nettoyage. Ne jamais y injecter de données extérieures.
 
 ---
 
@@ -319,6 +390,10 @@ Le compteur « Trois catégories · dix projets » qui surplombait le titre a é
 il est **calculé** (`cat.projets.length`) : il n'y a donc plus rien à tenir à la main quand un
 projet s'ajoute.
 
+L'aperçu de droite sert aussi aux lecteurs d'écran : l'image porte le `alt` du projet survolé
+(et non un texte générique) et la zone masquée `#apercuLive` annonce la catégorie avec son
+premier visuel. Si l'on retouche `apercuCat()`, garder les deux.
+
 ### 4.2 Les cinq mises en page
 
 | `layout` | Rendu | Images utilisées |
@@ -345,8 +420,8 @@ Les CSS de ces mises en page sont dans le `<style>` de `numerique.html` (cherche
   discipline:'Catégorie · Technique', annee:'2026', layout:'',
   texte:"Deux ou trois phrases sur la démarche, le médium, l'intention.",
   media:[
-    { t:'image', src:'images/numerique/XX_nom.jpg', alt:'Description de l’image principale' },
-    { t:'image', src:'images/numerique/XX_nom2.jpg', alt:'Description de la deuxième vue' }
+    { t:'image', src:'images/numerique/XX_nom.webp', alt:'Description de l’image principale' },
+    { t:'image', src:'images/numerique/XX_nom2.webp', alt:'Description de la deuxième vue' }
   ]
 }
 ```
@@ -397,8 +472,8 @@ Puis :
 ### 4.8 Pièges spécifiques
 
 - **`sectionModelSheets()` est codée en dur pour O.K.O.** : dès qu'un projet utilise
-  `layout:'galerie'`, cette section (avec ses images `16_…png`, `15_…png`, `17_…jpg`) est
-  injectée en haut de page. Pour un nouveau projet en galerie, **dupliquer la fonction** avec
+  `layout:'galerie'`, cette section (avec ses images `16_….webp`, `15_….webp`, `17_….webp`) est injectée en haut de
+  page. Pour un nouveau projet en galerie, **dupliquer la fonction** avec
   les bonnes images et brancher un `layout:'galerie-XXX'`, ou rendre la fonction paramétrable.
   Ne pas laisser un autre projet hériter des planches d'O.K.O.
 - **L'ordre de `media` compte** pour `moches` (index 3), `kozu` (0/1/2) et `retouches`
@@ -462,6 +537,10 @@ lightbox par carte, fond photographique à 60 %, diaporama au défilement, mise 
 **Il suffit donc d'ajouter une carte pour qu'elle soit prise en compte** — aucune liste à
 mettre à jour ailleurs.
 
+Les 51 `<img>` des deux axes portent leurs dimensions réelles, `loading="lazy"` et
+`decoding="async"` : le premier écran ne charge que les deux fonds d'axe (`data-fond` et
+`background-image` du CSS). Une nouvelle photo suit ce modèle (§3.2).
+
 ### 5.2 Recette — ajouter un projet à l'axe Studio & Pro
 
 Copier l'article le plus proche **en structure** (c'est le plus important : les mises en page
@@ -472,11 +551,13 @@ ne sont pas génériques), puis :
   <h2 class="bubble-main-title blur-reveal">Titre du projet</h2>
   <div class="pr-pair">
     <div class="editorial-img-frame">
-      <img src="images/photographie/pro/XX_nom.jpg" alt="Description"
+      <img width="1600" height="2400" loading="lazy" decoding="async"
+           src="images/photographie/pro/XX_nom.webp" alt="Description"
            data-caption="Lieu • Sujet et intention">
     </div>
     <div class="editorial-img-frame">
-      <img src="images/photographie/pro/YY_nom.jpg" alt="Description"
+      <img width="1600" height="2400" loading="lazy" decoding="async"
+           src="images/photographie/pro/YY_nom.webp" alt="Description"
            data-caption="Lieu • Sujet et intention">
     </div>
   </div>
@@ -493,6 +574,8 @@ Mises en page disponibles (copier celle qui ressemble au besoin) :
   `pr-head--spread`, `pr-caption--center`, `pr-title--right`.
 
 Règles :
+- Remplacer `width` et `height` par les **dimensions réelles** du nouveau fichier (§3.2) : les
+  valeurs de l'exemple ne valent que pour une photo verticale 1600 × 2400.
 - Le `id` doit être unique et ne pas commencer par `exp-`.
 - Ajouter `data-diapo="…"` sur l'article si la photo de fond doit être différente de la
   première image.
@@ -505,13 +588,17 @@ Règles :
   <h2 class="pe-title">Titre de la série</h2>
   <div class="pe-grid pe-archi">
     <div class="editorial-img-frame">
-      <img src="images/photographie/expressive/XX_nom.jpg" alt="Description"
+      <img width="1600" height="2400" loading="lazy" decoding="async"
+           src="images/photographie/expressive/XX_nom.webp" alt="Description"
            data-caption="Lieu • Sujet">
     </div>
     <!-- 2 à 4 autres images -->
   </div>
 </section>
 ```
+
+Même règle pour `width`/`height` que ci-dessus : dimensions réelles, `loading="lazy"`,
+`decoding="async"`.
 
 Grilles disponibles : `pe-archi` (4 colonnes, sûre pour 3–5 images), `pe-montagne`,
 `pe-lumiere`, `pe-obscurite`, `pe-rue` (spans 2 puis 3 : prévue pour beaucoup d'images).
@@ -546,7 +633,9 @@ Ce n'est **pas** une opération de données. Il faut :
 - `#choix` n'existe pas comme ancre : le retour se fait par `data-retour` (le `href="#choix"`
   n'est qu'un fallback).
 - **Le hero épinglé est rogné à l'arête de la première case.** `majerHero()` (dans le
-  `<script>` de `photographie.html`, appelé sur `scroll`, `resize` et `scrollend`) pose un
+  `<script>` de `photographie.html` ; `scroll`, `resize` et `scrollend` passent par
+  `majerHeroDiffere()`, qui les regroupe dans une seule image avec `requestAnimationFrame` et un
+  drapeau `heroEnAttente`) pose un
   `clip-path: inset(0 0 X 0)` où `X` vaut « bas du hero − haut de la première case », puis
   passe le hero en `visibility: hidden` quand cette arête a atteint le haut de l'écran.
   **Ne pas revenir à un test sur le seul haut de la case** : le hero restait entier jusqu'à ce
@@ -634,8 +723,8 @@ ses styles, la fenêtre n'a plus qu'un conteneur `#pmFCorps` rempli par le rendu
   id:'mon-projet', nom:'Mon projet', meta:'Matériau · technique · dimensions',
   court:"Une phrase pour le dos de la carte.",
   texte:"Le texte long de la fiche : matériaux, procédé, intention. Pas de HTML.",
-  img: IMG + 'XX_nom.jpg',
-  gal: ['YY_nom.jpg', 'ZZ_nom.jpg'],
+  img: IMG + 'XX_nom.webp',
+  gal: ['YY_nom.webp', 'ZZ_nom.webp'],
   notes: [{ t:'Détail technique', c:'verte' }, { t:'Contrainte ou intention', c:'' }],
   mise: 'planche', tech: 'soudure, moulage', theme: 'nature & hybridation',
   fiche: [['Techniques', 'soudure à l’arc, moulage'], ['Matériaux', 'acier, résine, papier de soie']],
@@ -1050,21 +1139,23 @@ Autres points de vigilance de l'accueil :
 Ces points sont **connus et volontairement repoussés**. Les signaler à Ian, ne pas les traiter
 d'office :
 
-1. **Poids des images** : ~212 Mo / 265 fichiers, jusqu'à 4,8 Mo par PNG. La conversion WebP, le
-   plafonnement et l'ajout de `width`/`height` sont validés sur le principe mais pas lancés
-   (attendre le « go »).
+1. **`srcset` absent** : les images sont toutes en WebP (135 fichiers, ~29 Mo depuis la
+   conversion du 21/11), plafonnées et dimensionnées, mais il n'existe **qu'une seule taille par
+   photo**. Le `srcset` demanderait des variantes redimensionnées (480 / 800 / 1200 px), donc un
+   outil d'image que le projet n'a pas : ne pas le simuler avec des attributs vides.
 2. **Fichiers orphelins** — **nettoyés le 21/11** : `_archive/`, `photo-pro.html`,
    `photo-expressive.html`, `images/manifest.json`, la vidéo de test et **127 images jamais
    citées** (108 Mo, dont la moitié de `images/plastique/` et la série d'imports de
    `images/accueil/`) ont été supprimés. Un fichier est « orphelin » quand son **nom de fichier
    n'apparaît dans aucune page, feuille ou script** (les chemins sont construits en littéral,
-   même quand le dossier est dans une variable : `IMG + 'fichier.jpg'`) ; refaire ce contrôle
+   même quand le dossier est dans une variable : `IMG + 'fichier.webp'`) ; refaire ce contrôle
    avant toute nouvelle suppression, et garder le fichier en cas de doute.
-3. **Pieds de page incohérents** : absents sur `index.html` et `contact.html`, présents ailleurs.
-4. **Accessibilité / SEO** : pas de `meta description` ni Open Graph sauf contact, trois `h1`
-   sur `photographie.html`, focus clavier à revoir par endroits.
-5. **Mobile** : le responsive est prévu en fin de projet ; ne pas entreprendre de refonte
-   mobile au détour d'un ajout de projet.
+3. **Accessibilité / SEO** : pas de `meta description` ni Open Graph sauf contact, trois `h1`
+   sur `photographie.html`, focus clavier à revoir par endroits (le lien d'évitement et les
+   `aria-live` sont faits, le reste non).
+4. **Mobile** : le responsive est prévu en fin de projet ; ne pas entreprendre de refonte
+   mobile au détour d'un ajout de projet. Les survols n'ont pas d'équivalent tactile : seul le
+   curseur a été neutralisé au doigt (§3.4).
 
 ---
 
@@ -1088,6 +1179,8 @@ chemins et de polices.
 - Pas de **débordement horizontal** (`document.documentElement.scrollWidth <= innerWidth`).
 - Les compteurs écrits à la main sont à jour.
 - Retour arrière fonctionnel (`Échap`, boutons).
+- Les trois scripts CDN sont bien chargés : une erreur `integrity` dans la console coupe GSAP,
+  donc le sas, le curseur et toutes les animations (§3.1).
 
 Ne pas lancer de tests automatisés, de build ou d'audit : il n'y en a pas dans ce projet.
 
