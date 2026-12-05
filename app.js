@@ -403,9 +403,6 @@ if (cursor && !MOBILE_LEGER && POINTEUR_FIN) {
     // La première moitié couvre la largeur de l'écran, la seconde assure la boucle
     function construire() {
         groupe.innerHTML = base;
-        /* nombre de pastilles du motif de départ : les répétitions qui suivent
-           ne doivent pas doubler les liens dans le parcours au clavier */
-        const nbMotif = groupe.querySelectorAll('.logiciel').length;
         piste.replaceChildren();
         piste.appendChild(groupe);
 
@@ -421,11 +418,6 @@ if (cursor && !MOBILE_LEGER && POINTEUR_FIN) {
             clone.setAttribute('aria-hidden', 'true');
             piste.appendChild(clone);
         }
-
-        /* une seule série de pastilles reste atteignable à la touche Tab */
-        Array.prototype.forEach.call(piste.querySelectorAll('.logiciel'), function (lien, i) {
-            lien.tabIndex = i < nbMotif ? 0 : -1;
-        });
 
         largeurGroupe = groupe.getBoundingClientRect().width;
         decalage = 0;
@@ -524,8 +516,8 @@ if (cursor && !MOBILE_LEGER && POINTEUR_FIN) {
         bouge = 0;
         capture = false;
         bande.classList.add('glisse-active');
-        /* pas de capture tout de suite : elle détourne le clic vers la bande et
-           la pastille ne s'ouvrirait jamais. Elle vient au premier mouvement. */
+        /* pas de capture tout de suite : elle détournerait le clic vers la bande.
+           Elle vient au premier vrai mouvement. */
     });
 
     bande.addEventListener('pointermove', function (e) {
@@ -555,15 +547,6 @@ if (cursor && !MOBILE_LEGER && POINTEUR_FIN) {
     bande.addEventListener('pointerup', relacher);
     bande.addEventListener('pointercancel', relacher);
 
-    /* après un glisser, le relâchement ne doit pas ouvrir le lien Wikipédia
-       de la pastille qui se trouve sous le doigt */
-    bande.addEventListener('click', function (e) {
-        const venaitDeGlisser = bouge > 6;
-        bouge = 0;      // remis à zéro : un clic au clavier n'a pas de pointerdown
-        if (!venaitDeGlisser) return;
-        e.preventDefault();
-        e.stopPropagation();
-    });
     window.addEventListener('blur', function () { relacher(); });
 
     window.addEventListener('load', function () {
@@ -1874,8 +1857,8 @@ mm.add({
     }
 
     function openWith(img) {
-        /* Le bandeau des logiciels n'est pas une galerie : ses pastilles sont des
-           liens vers Wikipédia, un clic ne doit pas ouvrir la visionneuse. */
+        /* Le bandeau des logiciels n'est pas une galerie : ses pastilles ne sont
+           pas cliquables, un clic ne doit pas ouvrir la visionneuse. */
         if (img.closest('.logiciels')) return;
         /* La visionneuse reste dans la case d'où l'on part : sur la page photo,
            une case d'un domaine ne propose que ses propres images, pas celles

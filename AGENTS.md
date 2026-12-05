@@ -808,24 +808,19 @@ Ajouter un **quatrième domaine** n'est pas une opération de données. Il faut 
 
 Autres points de vigilance de l'accueil :
 - **Bandeau des logiciels** (`.logiciels`, sur `index.html` *et* `contact.html`) : chaque pastille
-  est un `<a class="logiciel" href="https://fr.wikipedia.org/wiki/…" target="_blank"
-  rel="noopener noreferrer" draggable="false">` qui mène à la page **Wikipédia francophone** du
-  logiciel, avec la ligne technique qui va avec (16 pastilles dans le motif de base). Trois
-  pièges, tous tenus par `app.js` :
-  - le bandeau se **duplique** (remplissage de la largeur + deux clones) : les copies reçoivent
-    `tabindex="-1"` pour ne pas quadrupler les liens au clavier — seul le motif de départ reste
-    atteignable ;
-  - la **capture du pointeur** n'est posée qu'au premier vrai mouvement (`bouge > 4`). Posée dès
-    l'appui, elle détourne le clic vers la bande et **aucun lien ne s'ouvre** ;
-  - un relâchement après un glisser ne suit pas le lien (`bouge > 6` → `preventDefault`), sans
-    quoi chaque glissade sur la ligne ouvrirait une page Wikipédia.
-  Si l'on ajoute un logiciel, mettre l'`alt` **et** le `title` (`Nom — Wikipédia (nouvel onglet)`)
-  et vérifier que la page existe en français : une URL fausse casse le lien, pas la mise en page.
-  Depuis que les pastilles sont des liens, `initLightbox` les **ignore** (`openWith` sort si
-  l'image est dans `.logiciels`) et refuse d'ouvrir une galerie **vide** : sans ce garde-fou, un
-  clic sur un logo ouvrait un cadre noir plein écran par-dessus la page (« visionneuse
-  fantôme », vue sur l'accueil où aucune photo n'est déclarée cliquable). La page photo, elle,
-  garde sa visionneuse : `.pr-card` / `.pe-section` fournissent la galerie.
+  est un `<div class="logiciel" draggable="false">` — logo + nom, **sans lien** (Ian a demandé le
+  5/12 de retirer les renvois vers Wikipédia ; elles étaient des `<a>` avant). Rien n'est
+  cliquable ni focalisable ; seul le survol anime le logo et révèle le nom (CSS). 16 pastilles
+  dans le motif de base. Un piège tenu par `app.js` :
+  - le bandeau se **duplique** (remplissage de la largeur + deux clones `aria-hidden`) ; comme
+    les pastilles ne sont plus des liens, `app.js` ne pose plus aucun `tabindex` dessus.
+  La **capture du pointeur** n'est posée qu'au premier vrai mouvement (`bouge > 4`) : dès
+  l'appui, elle détournerait le clic vers la bande.
+  Si l'on ajoute un logiciel, mettre l'`alt` et les dimensions réelles de l'image ; il n'y a plus
+  ni `title` ni URL à tenir. `initLightbox` **ignore** les pastilles (`openWith` sort si l'image
+  est dans `.logiciels`) et refuse d'ouvrir une galerie **vide** : sans ce garde-fou, un clic sur
+  un logo ouvrirait un cadre noir plein écran par-dessus la page. La page photo, elle, garde sa
+  visionneuse : `.pr-card` / `.pe-section` fournissent la galerie.
 - `initSasAccueil` intercepte les liens vers `index.html` depuis les autres pages pour rejouer
   le sas : ne pas ajouter de lien vers l'accueil dans un endroit où cette animation serait
   indésirable.
