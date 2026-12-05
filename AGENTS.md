@@ -774,9 +774,16 @@ Ajouter un objet dans `CATS` (`id`, `num` suivant, `nom`, `def`, `projets`), pui
   qui pose les sachets sur le cercle (rayon `min(46vw, 220px)`, `rotationY` par cran) ; le
   doigt fait tourner la roue via `etat.glisse` (fraction de cran, de −1 à 1) et `aller()`
   reprend le glissement en cours (`glisse − pas`) pour finir la course au lieu de sauter.
-  Un appui sur un sachet de côté l'amène au milieu, un appui sur celui du milieu le déchire
-  (`dechirer()` puis `ouvrirCartes()`). `.pm-def` ne s'affiche que sous le sachet `.actif`.
-  La largeur du sachet est `min(54vw, 13.5rem, 33vh)` et son nom se règle en `cqw`.
+  Un appui sur un sachet de côté l'amène au milieu ; un appui sur celui du milieu fait la
+  **même mise au point que le survol du bureau** (`entrerFocus()` : voile, sachet à 1,3, les
+  autres effacés), avec en plus un recentrage vertical (`centreY`, à 46 % de l'écran) et la
+  languette `.pm-poignee` — 44 px au doigt — qui apparaît avec son indice. C'est elle qu'on
+  tire d'un bord à l'autre (`debut()` / `suivre()` / `fin()`, seuil 0,72) : même fente, même
+  déchirure qu'à la souris (`dechirer()`, le haut du sachet s'envole en `.pm-foil`, puis
+  `ouvrirCartes()`). **Il n'y a plus de scène d'ouverture séparée sur mobile** : le geste et
+  l'animation sont ceux du bureau, à l'échelle du pouce. `.pm-def` ne s'affiche que sous le
+  sachet `.actif`, en clair pendant la mise au point. La largeur du sachet est
+  `min(54vw, 13.5rem, 33vh)` et son nom se règle en `cqw`.
 - **Sous 768 px, les cartes forment une pile** : `monterPile()` place les `.pm-item` en
   absolu (`pilePlacer()` / `placeDe()`), chaque rang du dessous dépassant de 10 px et
   rétrécissant de 3 %. La carte de devant suit le doigt, et `balayer()` la fait sortir par

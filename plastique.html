@@ -376,7 +376,7 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
             border-radius: 8px;
         }
 </style>
-    <link rel="stylesheet" href="mobile.css?v=115" media="(max-width: 768px)">
+    <link rel="stylesheet" href="mobile.css?v=116" media="(max-width: 768px)">
 </head>
 <body class="pm-page sans-lightbox">
 <a class="lien-evitement" href="#pmRail">Aller au contenu</a>
@@ -619,8 +619,8 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
     var flou = document.getElementById('pmFlou');
     var boosters = [];
     var catCourante = null;
-    /* Sous 768 px, le rail circulaire et le geste de déchirure sont remplacés
-       par des fiches et un bouton : voir la couche mobile.css. */
+    /* Sous 768 px, le rail reste la même roue et le sachet se déchire du même
+       geste qu'à la souris : voir la couche mobile.css. */
     var MOBILE = window.matchMedia('(max-width: 768px)').matches;
     /* un glissement vient de finir : le clic qui suit ne doit pas ouvrir le
        sachet ni retourner la carte */
@@ -662,7 +662,7 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
     /* les consignes de la page, réécrites pour le doigt */
     if (MOBILE) {
         var sousTitrePm = document.querySelector('.pm-sous');
-        if (sousTitrePm) sousTitrePm.textContent = 'Quatre familles, quatre boosters. Fais tourner le cercle du doigt, puis touche le sachet du milieu et glisse-le pour le déchirer.';
+        if (sousTitrePm) sousTitrePm.textContent = 'Quatre familles, quatre boosters. Fais tourner le cercle du doigt, puis touche le sachet du milieu et tire sa languette noire jusqu’à l’autre bord.';
         var aideCartes = document.querySelector('.pm-cartes-aide');
         if (aideCartes) aideCartes.textContent = 'Balaye la carte de devant : elle passe derrière la pile · touche-la pour la retourner';
     }
@@ -791,6 +791,14 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
         document.body.classList.add('pm-focus');
         voile.classList.add('on');
 
+        /* au doigt, la mise au point amène le sachet au milieu de l'écran :
+           la roue est en haut de page, la déchirure se joue plein cadre */
+        var centreY = 0;
+        if (MOBILE) {
+            var avant = boosters[i].getBoundingClientRect();
+            centreY = window.innerHeight * 0.46 - (avant.top + avant.height / 2);
+        }
+
         boosters.forEach(function (b, k) {
             var c = (k === i);
             b.classList.toggle('actif', c);
@@ -800,7 +808,7 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
             gsap.to(b.querySelectorAll('.pm-pack, .pm-pile, .pm-slab'), { rotationX: 0, rotationY: 0, duration: 0.45, ease: 'power2.out', overwrite: true });
             gsap.to(b, {
                 x: c ? 0 : (k - i) * 620,
-                y: 0,
+                y: c ? centreY : 0,
                 z: c ? 0 : -520,
                 transformPerspective: 1050,
                 rotationY: c ? 0 : (k - i) * 18,
@@ -822,8 +830,7 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
         boosters.forEach(function (b) {
             b.classList.remove('focus', 'tire');
             b.style.pointerEvents = 'auto';
-            /* au doigt la languette reste toujours attrapable */
-            if (!MOBILE) gsap.set(b.querySelector('.pm-poignee'), { opacity: 0, pointerEvents: 'none' });
+            gsap.set(b.querySelector('.pm-poignee'), { opacity: 0, pointerEvents: 'none' });
             reinit(b);
         });
         if (MOBILE) { placer(); return; }
@@ -924,11 +931,11 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
             if (etat.ouvertes[cat.id]) { ouvrirCartes(cat, b); return; }
             if (MOBILE) {
                 if (vientDeGlisser) return;
-                /* un appui sur un sachet de côté l'amène au centre ; sur celui
-                   du milieu, il ouvre la scène d'ouverture : c'est le
-                   glissement du doigt qui déchire le sachet, pas l'appui */
+                /* même parcours qu'à la souris : un appui sur un sachet de côté
+                   l'amène au centre ; sur celui du milieu, il le met au point
+                   et la languette apparaît, prête à être tirée au doigt */
                 if (etat.actif !== i) { aller(i); return; }
-                ouvrirScene(cat, b);
+                entrerFocus(i);
                 return;
             }
             if (etat.focus === i) return;
@@ -1033,183 +1040,6 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
 
         b.removeAttribute('data-tire');
         setTimeout(function () { ouvrirCartes(cat, b); }, 260);
-    }
-
-    /* ======================================================================
-       OUVERTURE IMMERSIVE D'UN BOOSTER (mobile)
-       Le paquet quitte sa fiche, prend l'écran sur fond noir, une main
-       montre le geste ; on tire la languette, le haut du sachet se soulève,
-       la fente s'allume, l'écran éclate et les cartes arrivent une à une.
-       ====================================================================== */
-    var scene = null;
-    var scenePack = null;
-    var sceneCat = null;
-    var sceneBooster = null;
-    var sceneDrag = null;
-    var sceneProg = 0;
-    var sceneParti = false;
-
-    function construireScene() {
-        scene = document.createElement('div');
-        scene.className = 'pm-scene';
-        scene.id = 'pmScene';
-        scene.setAttribute('role', 'dialog');
-        scene.setAttribute('aria-modal', 'true');
-        scene.setAttribute('aria-label', 'Ouverture du booster');
-        scene.innerHTML =
-            '<button class="pm-scene-retour" type="button">← Boosters</button>' +
-            '<p class="pm-scene-kicker">Série <b></b></p>' +
-            '<p class="pm-scene-nom"></p>' +
-            '<div class="pm-scene-etage">' +
-                '<div class="pm-scene-pack" role="button" tabindex="0" aria-label="Glisser pour déchirer le booster">' +
-                    '<div class="pm-scene-fond"></div>' +
-                    '<div class="pm-scene-interieur" aria-hidden="true"><i></i><i></i><i></i></div>' +
-                    '<div class="pm-scene-corps">' +
-                        '<p class="pm-scene-titre"></p>' +
-                        '<p class="pm-scene-sous"></p>' +
-                    '</div>' +
-                    '<div class="pm-scene-eclat" aria-hidden="true"></div>' +
-                    '<div class="pm-scene-dechirure" aria-hidden="true"></div>' +
-                    '<div class="pm-scene-haut">' +
-                        '<span class="pm-scene-serie">Série <b></b></span>' +
-                        '<span class="pm-scene-num"></span>' +
-                        '<span class="pm-scene-onglet" aria-hidden="true"><i></i></span>' +
-                    '</div>' +
-                    '<div class="pm-scene-fente" aria-hidden="true"></div>' +
-                '</div>' +
-                '<div class="pm-scene-main" aria-hidden="true"></div>' +
-            '</div>' +
-            '<div class="pm-scene-flash" aria-hidden="true"></div>' +
-            '<p class="pm-scene-aide">Attrape le haut du sachet et glisse-le vers la droite, comme pour l’arracher.</p>';
-        document.body.appendChild(scene);
-        scenePack = scene.querySelector('.pm-scene-pack');
-
-        scene.querySelector('.pm-scene-retour').addEventListener('click', fermerScene);
-
-        scenePack.addEventListener('pointerdown', function (e) {
-            if (sceneParti) return;
-            if (e.button && e.button !== 0) return;
-            e.preventDefault();
-            sceneDrag = { x: e.clientX };
-            scene.classList.add('tire');
-            try { scenePack.setPointerCapture(e.pointerId); } catch (err) {}
-        });
-
-        scenePack.addEventListener('pointermove', function (e) {
-            if (!sceneDrag) return;
-            var r = scenePack.getBoundingClientRect();
-            var p = (e.clientX - sceneDrag.x) / (r.width * 0.62);
-            p = Math.max(0, Math.min(1, p));
-            majScene(p);
-            if (p >= 1) {
-                sceneDrag = null;
-                sceneParti = true;
-                gagnerScene();
-            }
-        });
-
-        function lacher() {
-            if (!sceneDrag) return;
-            sceneDrag = null;
-            scene.classList.remove('tire');
-            if (sceneProg >= 0.6) {
-                sceneParti = true;
-                gagnerScene();
-            } else {
-                /* le sachet retombe : on a tiré, mais pas assez */
-                scene.classList.add('rate');
-                setTimeout(function () { scene.classList.remove('rate'); }, 500);
-                majScene(0);
-            }
-        }
-
-        scenePack.addEventListener('pointerup', lacher);
-        scenePack.addEventListener('pointercancel', lacher);
-        /* filet : si la capture du pointeur n'a pas pris, le doigt levé
-           ailleurs laisse quand même le sachet retomber */
-        window.addEventListener('pointerup', function () { if (sceneDrag) lacher(); });
-
-        scenePack.addEventListener('keydown', function (e) {
-            if (e.key !== 'Enter' && e.key !== ' ') return;
-            e.preventDefault();
-            if (sceneParti) return;
-            sceneParti = true;
-            gagnerScene();
-        });
-    }
-
-    function majScene(p) {
-        sceneProg = p;
-        if (!scene) return;
-        scene.style.setProperty('--p', p.toFixed(3));
-        if (p > 0.02) scene.classList.add('touche');
-        /* un grain au passage du seuil : le sachet cède sous le doigt, on le
-           sent avant de le voir */
-        if (p >= 0.6 && !scene.__seuil) {
-            scene.__seuil = true;
-            if (navigator.vibrate) { try { navigator.vibrate(12); } catch (err) {} }
-        } else if (p < 0.55) {
-            scene.__seuil = false;
-        }
-    }
-
-    function ouvrirScene(cat, b) {
-        if (!MOBILE) { dechirer(b, cat); return; }
-        if (!cat || !b) return;
-        if (!scene) construireScene();
-        sceneCat = cat;
-        sceneBooster = b;
-        sceneDrag = null;
-        sceneParti = false;
-        scene.__seuil = false;
-        scene.classList.remove('gagne', 'tire', 'rate', 'touche');
-        scene.querySelector('.pm-scene-nom').textContent = cat.nom;
-        scene.querySelector('.pm-scene-titre').textContent = cat.nom;
-        scene.querySelector('.pm-scene-sous').textContent =
-            cat.projets.length + ' projet' + (cat.projets.length > 1 ? 's' : '');
-        Array.prototype.forEach.call(
-            scene.querySelectorAll('.pm-scene-kicker b, .pm-scene-serie b, .pm-scene-num'),
-            function (n) { n.textContent = cat.num; }
-        );
-        majScene(0);
-        scene.classList.add('on');
-        document.body.classList.add('pm-scene-ouverte');
-    }
-
-    function fermerScene() {
-        if (!scene) return;
-        scene.classList.remove('on', 'gagne', 'tire', 'rate');
-        document.body.classList.remove('pm-scene-ouverte');
-        sceneCat = null;
-        sceneBooster = null;
-        sceneDrag = null;
-        sceneParti = false;
-        scene.__seuil = false;
-        majScene(0);
-    }
-
-    function gagnerScene() {
-        if (!scene || !sceneCat || !sceneBooster) return;
-        var cat = sceneCat;
-        var b = sceneBooster;
-        majScene(1);
-        scene.classList.add('gagne');
-        sceneDrag = null;
-        if (navigator.vibrate) { try { navigator.vibrate([18, 40, 26]); } catch (err) {} }
-
-        setTimeout(function () {
-            scene.classList.remove('on', 'gagne', 'tire', 'rate');
-            document.body.classList.remove('pm-scene-ouverte');
-            sceneCat = null;
-            sceneBooster = null;
-            sceneParti = false;
-            majScene(0);
-            var pack = b.querySelector('.pm-pack');
-            if (pack) gsap.fromTo(pack, { scale: 0.94 }, { scale: 1, duration: 0.45, ease: 'back.out(2)', overwrite: 'auto' });
-            /* dechirer garde l'état (paquet ouvert, bouton renommé) et fait
-               apparaître les cartes 260 ms plus tard */
-            dechirer(b, cat);
-        }, 520);
     }
 
     /* ---------- cartes qui sortent du paquet ---------- */
@@ -1817,7 +1647,6 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
 
     document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') {
-            if (scene && scene.classList.contains('on')) { fermerScene(); return; }
             if (fenetre.classList.contains('on')) { fermerProjetAvecHistorique(); return; }
             if (cartesEl.classList.contains('on')) { fermerCartesAvecHistorique(); return; }
             if (etat.focus >= 0) { sortirFocus(); return; }
