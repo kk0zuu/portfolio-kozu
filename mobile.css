@@ -171,70 +171,90 @@
         text-wrap: pretty;
     }
 
-    /* ---------- Pied de page : compact, deux colonnes ---------- */
+    /* ---------- Pied de page : colophon compact ---------- */
 
     .pied-site {
-        margin-top: 1.2rem;
-        padding: 0.85rem var(--marge-mobile) 0.8rem;
+        margin-top: 0.8rem;
+        padding: 0.7rem var(--marge-mobile) 0.65rem;
     }
 
-    /* la colonne d'écriture reçoit un peu plus de largeur : l'adresse mail
-       tient sur une ligne, et les domaines gardent la leur. */
+    /* Plus de colonnes : signature, mail et réseaux s'enchaînent au centre.
+       Les domaines disparaissent, la barre du bas fait déjà ce travail. */
     .pied-site-in {
-        grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-        gap: 0.6rem 1rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.1rem;
+        text-align: center;
+    }
+
+    .pied-site-col {
+        display: contents;
+    }
+
+    .pied-site-nav,
+    .pied-site-titre {
+        display: none;
     }
 
     .pied-site-signature {
-        grid-column: 1 / -1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
     }
 
     .pied-site-nom {
-        font-size: 1.02rem;
+        font-size: 0.95rem;
     }
 
     .pied-site-role {
-        margin-top: 0.15rem;
-        font-size: 0.72rem;
-        line-height: 1.3;
+        margin-top: 0;
+        font-size: 0.7rem;
+        line-height: 1.25;
     }
 
     .pied-site-dispo {
+        margin-top: 0.1rem;
+        font-size: 0.6rem;
+    }
+
+    .pied-site-mail-ligne {
+        justify-content: center;
+        gap: 0.5rem;
         margin-top: 0.2rem;
-        font-size: 0.66rem;
-    }
-
-    .pied-site-titre {
-        margin-bottom: 0.25rem;
-        font-size: 0.58rem;
-    }
-
-    .pied-site-nav {
-        flex-direction: row;
-        flex-wrap: wrap;
-        gap: 0.05rem 0.7rem;
-    }
-
-    .pied-site-nav a,
-    .pied-site-reseaux a {
-        font-size: 0.7rem;
-        line-height: 1.3;
     }
 
     .pied-site-mail {
-        font-size: 0.66rem;
+        font-size: 0.64rem;
     }
 
     .pied-site-reseaux {
-        gap: 0.1rem 0.7rem;
-        margin-top: 0.3rem;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.05rem 0.75rem;
+        margin-top: 0.15rem;
+    }
+
+    .pied-site-reseaux a {
+        font-size: 0.64rem;
+        line-height: 1.3;
     }
 
     .pied-site-bas {
-        margin-top: 0.55rem;
-        padding-top: 0.4rem;
-        gap: 0.25rem 0.7rem;
-        font-size: 0.62rem;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        margin-top: 0.4rem;
+        padding-top: 0.35rem;
+        gap: 0.05rem;
+        font-size: 0.56rem;
+        line-height: 1.3;
+    }
+
+    .pied-site-liens {
+        justify-content: center;
+        gap: 0.5rem;
     }
 
     /* ---------- ACCUEIL ---------- */
@@ -2992,5 +3012,71 @@
     .pm-pl-tags li {
         font-size: 0.52rem;
         padding: 0.34rem 0.55rem;
+    }
+
+    /* ======================================================================
+       COLOPHON : la ligne du bas, rien de plus
+       Quatre lignes respirables au lieu d'un bloc : signature, contact,
+       réseaux, mentions. Les domaines en sont sortis, le dock les porte.
+       ====================================================================== */
+
+    .pied-site {
+        margin-top: 0.55rem;
+        padding: 0.45rem var(--marge-mobile) 0.4rem;
+    }
+
+    .pied-site-in {
+        gap: 0;
+    }
+
+    .pied-site-nom {
+        min-height: 2.4rem;
+        font-size: 0.9rem;
+    }
+
+    .pied-site-role {
+        font-size: 0.66rem;
+    }
+
+    .pied-site-dispo {
+        margin-top: 0.05rem;
+        font-size: 0.56rem;
+    }
+
+    .pied-site-mail-ligne {
+        margin-top: 0.1rem;
+    }
+
+    .pied-site-mail {
+        min-height: 2.4rem;
+        font-size: 0.62rem;
+    }
+
+    .pied-site-copier {
+        min-height: 1.9rem;
+        padding: 0.22rem 0.45rem;
+        font-size: 0.5rem;
+    }
+
+    .pied-site-reseaux {
+        margin-top: 0;
+    }
+
+    .pied-site-reseaux a {
+        min-height: 2.2rem;
+        font-size: 0.62rem;
+    }
+
+    .pied-site-bas {
+        margin-top: 0.3rem;
+        padding-top: 0.3rem;
+        gap: 0;
+        font-size: 0.52rem;
+    }
+
+    .pied-site-legal,
+    .pied-site-haut {
+        min-height: 2.2rem;
+        font-size: 0.52rem;
     }
 }
