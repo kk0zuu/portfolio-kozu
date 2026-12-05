@@ -929,105 +929,402 @@
         line-height: 1.5;
     }
 
-    .domain-hero-section {
-        padding: 5.1rem var(--marge-mobile) 1.5rem;
+    /* ==========================================================
+       LES DEUX AXES PHOTO
+       L'ouverture reste la photo de l'axe, avec le titre posé dessus.
+       Passé ce seuil, une scène noire laisse toute la place aux images,
+       qui passent bord à bord comme une planche contact verticale :
+       plus de carte blanche, plus de grille PC, les photos au naturel.
+       ========================================================== */
+
+    /* ---- Ouverture ---- */
+    body.photo-fusion .photo-domaine-bloc > .domain-hero-section {
+        position: relative;
+        z-index: 5;               /* au-dessus du contenu : la barre fixe
+                                     qui vit dedans doit rester visible */
+        min-height: 78dvh;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;   /* sinon le titre, en max-content, déborde */
+        justify-content: flex-end;
+        text-align: left;
+        padding: 5.6rem var(--marge-mobile) 2rem;
     }
 
-    .domain-hero-title {
-        font-size: clamp(1.6rem, 7.6vw, 2.1rem);
-        line-height: 1.06;
+    /* fondu vers le noir du contenu, pour que le titre tienne sur la photo */
+    body.photo-fusion .photo-domaine-bloc > .domain-hero-section::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        background: linear-gradient(180deg,
+            rgba(11, 11, 12, 0) 32%,
+            rgba(11, 11, 12, 0.5) 64%,
+            #0B0B0C 100%);
     }
 
-    .domain-hero-subtitle {
-        font-size: 0.88rem;
-        line-height: 1.6;
+    body.photo-fusion .photo-domaine-bloc > .domain-hero-section .domain-hero-title {
+        color: #FFFFFF;
+        /* "PHOTOGRAPHIE" doit tenir dans la colonne : 8,6 vw = 33,5 px sur
+           390, soit 322 px pour le mot, contre 337 disponibles */
+        font-size: clamp(1.7rem, 8.6vw, 2.4rem);
+        line-height: 0.96;
+        margin: 0 0 0.7rem;
+        text-shadow: 0 2px 28px rgba(0, 0, 0, 0.55);
     }
 
-    .domain-subnav {
-        flex-wrap: wrap;
-        gap: 0.45rem;
-        margin-top: 0.9rem;
+    body.photo-fusion .photo-domaine-bloc > .domain-hero-section .domain-hero-subtitle {
+        max-width: 34ch;
+        margin: 0;
+        color: rgba(255, 255, 255, 0.9);
+        font-size: 0.92rem;
+        line-height: 1.55;
+        text-shadow: 0 1px 14px rgba(0, 0, 0, 0.75);
     }
 
-    .subnav-btn {
-        min-height: 2.75rem;
+    /* ---- La barre d'axe : deux pastilles fixes en haut ---- */
+    body.photo-fusion .domain-hero-section .domain-subnav {
+        display: contents;
+    }
+
+    body.photo-fusion .photo-domaine-bloc > .domain-hero-section::before {
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 2;
+        height: calc(3.3rem + env(safe-area-inset-top));
+        background: rgba(11, 11, 12, 0.8);
+        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: blur(10px);
+        pointer-events: none;
+    }
+
+    body.photo-fusion .domain-hero-section .subnav-btn {
+        position: fixed;
+        top: calc(0.55rem + env(safe-area-inset-top));
+        z-index: 3;
         display: inline-flex;
         align-items: center;
-        padding: 0.55rem 0.85rem;
-        font-size: 0.72rem;
+        min-height: 2.2rem;
+        padding: 0 0.8rem;
+        border-radius: 0.55rem;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        box-shadow: none;
+        color: #FFFFFF;
+        font-family: var(--font-display);
+        font-size: 0.58rem;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        -webkit-backdrop-filter: blur(8px);
+        backdrop-filter: blur(8px);
     }
 
-    .pr-ref {
-        padding: 0 0.6rem;
+    body.photo-fusion .domain-hero-section [data-retour] {
+        left: var(--marge-mobile);
     }
 
-    .pr-card {
+    body.photo-fusion .domain-hero-section [data-bascule] {
+        right: var(--marge-mobile);
+    }
+
+    [data-domaine="pro"] .domain-hero-section [data-bascule] {
+        border-color: rgba(255, 0, 255, 0.55);
+    }
+
+    [data-domaine="exp"] .domain-hero-section [data-bascule] {
+        border-color: rgba(53, 142, 20, 0.7);
+    }
+
+    /* ---- La scène ---- */
+    body.photo-fusion .domain-content,
+    body.photo-fusion.photo-fond-actif .domain-content {
+        background-color: #0B0B0C !important;
+        padding-bottom: 0;
+    }
+
+    body.photo-fusion .pr-ref,
+    body.photo-fusion .pe {
+        padding: 0;
+    }
+
+    body.photo-fusion .pr-card,
+    body.photo-fusion .pe-section {
         width: 100%;
-        margin: 1.1rem auto;
-        padding: 1.1rem;
-        border-radius: 1.35rem;
+        max-width: none;
+        margin: 0;
+        padding: 2.5rem var(--marge-mobile) 0.6rem;
+        background: transparent;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        overflow: visible;
+        transform: none;
     }
 
-    .pr-card .bubble-main-title {
-        font-size: 1.45rem;
-        margin-bottom: 0.75rem;
+    body.photo-fusion .pr-card + .pr-card,
+    body.photo-fusion .pe-section + .pe-section {
+        border-top: 1px solid rgba(255, 255, 255, 0.12);
     }
 
-    .pr-text,
-    .pr-tagline {
-        font-size: 0.94rem;
+    /* ---- Les titres de série ---- */
+    body.photo-fusion .bubble-main-title,
+    body.photo-fusion .pe-title {
+        color: #F6F6F7;
+        font-size: clamp(1.8rem, 8.8vw, 2.4rem);
+        line-height: 0.98;
+        letter-spacing: -0.01em;
+        text-align: left;
+        margin: 0 0 0.7rem;
+    }
+
+    [data-domaine="pro"] .bubble-main-title {
+        text-shadow: 0.07em 0.07em 0 rgba(255, 0, 255, 0.55);
+    }
+
+    [data-domaine="exp"] .pe-title {
+        text-shadow: 0.07em 0.07em 0 rgba(53, 142, 20, 0.9);
+    }
+
+    body.photo-fusion .pe-title--right,
+    body.photo-fusion .pe-title--center,
+    body.photo-fusion .pr-title--right {
+        text-align: left;
+    }
+
+    /* ---- Textes ---- */
+    body.photo-fusion .pr-tagline {
+        font-size: 0.79rem;
+        letter-spacing: 0.02em;
+        color: #97979E;
+        margin: 0 0 1rem;
+    }
+
+    body.photo-fusion .pr-text,
+    body.photo-fusion .pr-list,
+    body.photo-fusion .pe-section p {
+        color: #C7C7CC;
+        font-size: 0.92rem;
         line-height: 1.65;
     }
 
-    .pr-head--spread {
-        gap: 0.5rem;
+    body.photo-fusion .pr-text,
+    body.photo-fusion .pr-list {
+        margin: 0.9rem 0 1.1rem;
     }
 
-    .pr-pair {
-        gap: 8px;
+    body.photo-fusion .pr-subtitle {
+        color: #EFEFF1;
+        font-size: 1rem;
+        margin: 1.1rem 0 0.4rem;
     }
 
-    .pr-caption {
-        font-size: 0.82rem;
+    body.photo-fusion .pr-caption,
+    body.photo-fusion .pr-caption--center {
+        max-width: none;
+        margin: 0.55rem 0 1.2rem;
+        text-align: left;
+        font-size: 0.78rem;
         line-height: 1.5;
+        color: #8E8E95;
     }
 
-    .pr-sepia__right,
-    .pr-portrait__text {
-        margin-top: 1rem;
+    body.photo-fusion .pr-list li::before {
+        color: var(--color-magenta);
     }
 
-    .pr-video iframe,
-    .pr-video video {
-        min-height: 46vw;
-    }
-
-    .pe {
-        padding: 0 0.6rem;
-    }
-
-    .pe-section {
+    /* ---- Toutes les compositions PC s'aplatissent en une colonne ---- */
+    body.photo-fusion .pr-archi,
+    body.photo-fusion .pr-couple,
+    body.photo-fusion .pr-studio,
+    body.photo-fusion .pr-packshot,
+    body.photo-fusion .pr-portrait,
+    body.photo-fusion .pr-sepia,
+    body.photo-fusion .pr-sepia__right,
+    body.photo-fusion .pr-stack,
+    body.photo-fusion .pr-studio__mid,
+    body.photo-fusion .pr-packshot__mid,
+    body.photo-fusion .pr-portrait__text,
+    body.photo-fusion .pr-pair,
+    body.photo-fusion .pr-head,
+    body.photo-fusion .pr-head--spread,
+    body.photo-fusion .pe-grid,
+    body.photo-fusion .pe-stack {
+        display: block;
         width: 100%;
-        margin: 1.1rem auto;
-        padding: 1.1rem;
-        border-radius: 1.35rem;
+        max-width: none;
+        margin: 0;
+        gap: 0;
     }
 
-    .pe-title {
-        font-size: 1.45rem;
-        line-height: 1.06;
-        margin-bottom: 0.9rem;
+    body.photo-fusion .pr-head--spread .pr-text,
+    body.photo-fusion .pr-head--spread .bubble-main-title {
+        max-width: none;
+        text-align: left;
+        margin-bottom: 0.7rem;
     }
 
-    .pe-grid {
-        gap: 10px;
+    body.photo-fusion .pe-off-1,
+    body.photo-fusion .pe-off-2,
+    body.photo-fusion .pe-off-3,
+    body.photo-fusion .pe-off-4,
+    body.photo-fusion .pe-off-5 {
+        margin-top: 3px;
     }
 
-    .domain-content {
-        padding-bottom: 0.5rem;
+    /* ---- Les photos, bord à bord ---- */
+    /* la carte garde la marge de lecture pour les textes ; l'image la reprend
+       de chaque côté pour toucher les bords de l'écran */
+    body.photo-fusion .editorial-img-frame {
+        width: calc(100% + 2 * var(--marge-mobile));
+        margin-left: calc(-1 * var(--marge-mobile));
+        margin-right: calc(-1 * var(--marge-mobile));
+        margin-top: 3px;
+        border: 0;
+        border-radius: 0;
+        background: #151517;
+        box-shadow: none;
+        transform: none;
     }
 
-    .pied-fusion {
+    body.photo-fusion .editorial-img-frame:hover {
+        transform: none;
+        box-shadow: none;
+    }
+
+    body.photo-fusion .editorial-img-frame img {
+        display: block;
+        width: 100%;
+        height: auto;
+        object-fit: contain;
+    }
+
+    body.photo-fusion .pr-video {
+        margin: 1.4rem calc(-1 * var(--marge-mobile)) 1.6rem;
+    }
+
+    body.photo-fusion .pr-video video,
+    body.photo-fusion .pr-video iframe {
+        display: block;
+        width: 100%;
+        min-height: 52vw;
+        border: 0;
+    }
+
+    body.photo-fusion .pr-video-note {
+        margin: 0.6rem var(--marge-mobile) 0;
+        color: #8E8E95;
+        font-size: 0.74rem;
+    }
+
+    /* ---- Le texte long se replie derrière un bouton ---- */
+    body.photo-fusion .pr-text.txt-replie {
+        max-height: 6.6em;
+        overflow: hidden;
+        -webkit-mask-image: linear-gradient(180deg, #000 58%, transparent 100%);
+        mask-image: linear-gradient(180deg, #000 58%, transparent 100%);
+    }
+
+    body.photo-fusion .pr-text.txt-ouvert {
+        max-height: none;
+        -webkit-mask-image: none;
+        mask-image: none;
+    }
+
+    .txt-plus {
+        display: inline-flex;
+        align-items: center;
+        min-height: 2.5rem;
+        margin: 0.1rem 0 1.2rem;
+        padding: 0 0.85rem;
+        background: transparent;
+        border: 1px solid rgba(255, 255, 255, 0.32);
+        border-radius: 0.55rem;
+        color: #FFFFFF;
+        font-family: var(--font-display);
+        font-size: 0.58rem;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .txt-plus:active {
+        background: rgba(255, 255, 255, 0.12);
+    }
+
+    /* ---- Fin d'axe ---- */
+    body.photo-fusion .photo-social {
+        margin: 2.4rem auto 0;
+        padding: 0 var(--marge-mobile) 1.8rem;
+        text-align: left;
+    }
+
+    body.photo-fusion .photo-social p {
+        color: #C7C7CC;
+        font-size: 0.9rem;
+    }
+
+    body.photo-fusion .photo-social a {
+        color: #FFFFFF;
+    }
+
+    body.photo-fusion .domain-continuation {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.7rem;
+        margin: 0;
+        padding: 2.2rem var(--marge-mobile) 2.4rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    /* la zone du dock laissait voir la photo de fond sous le colophon */
+    body.photo-fusion.etape-domaine {
+        background-color: #0B0B0C !important;
+    }
+
+    body.photo-fusion.etape-domaine .photo-fond {
+        bottom: var(--dock-bas);
+    }
+
+    body.photo-fusion .domain-continuation .retour-domaines {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 2.9rem;
+        margin: 0;
+        border-radius: 0.7rem;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        background: rgba(255, 255, 255, 0.06);
+        color: #FFFFFF;
+        font-size: 0.66rem;
+    }
+
+    body.photo-fusion .domain-continuation .subnav-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 2.9rem;
+        margin: 0;
+        border-radius: 0.7rem;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        background: rgba(255, 255, 255, 0.06);
+        color: #FFFFFF;
+        font-size: 0.66rem;
+    }
+
+    /* le colophon suit la scène noire : sur fond transparent il retombait sur
+       la photo de fond et son texte noir devenait illisible */
+    body.photo-fusion.etape-domaine .pied-fusion {
+        --pied-texte: #F2F2F3;
+        --pied-doux: rgba(255, 255, 255, 0.62);
+        --pied-trait: rgba(255, 255, 255, 0.16);
+        --pied-accent: var(--color-neon-pink);
+        /* styles.css force un fond transparent sur ce pied de page */
+        background: #0D0D0F !important;
         padding-left: var(--marge-mobile);
         padding-right: var(--marge-mobile);
     }
