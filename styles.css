@@ -1898,11 +1898,13 @@ body.photo-choice .subnav-btn.active {
     align-items: center;
 }
 
+/* Dans la visionneuse, l'image garde ses angles droits : on regarde le
+   fichier tel qu'il est, pas une case du site. */
 .lightbox-content-box img {
     max-width: 100%;
     max-height: 80vh;
     object-fit: contain;
-    border-radius: 12px;
+    border-radius: 0;
     box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
 }
 
