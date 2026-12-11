@@ -468,6 +468,39 @@ Ajouter un **quatrième domaine** n'est pas une opération de données. Il faut 
 - Pas de `srcset` : les variantes redimensionnées n'existent pas (dette documentée).
 - **Filigrane obligatoire** sur tout nouveau média (voir ci-dessous).
 
+#### Le ratio d'origine ne se change pas
+
+Une image importée garde **son ratio d'origine** à l'écran. Ian y tient : une affiche 3:4 ne
+doit pas s'afficher dans un cadre 16:9, et l'inverse non plus. La **taille** d'affichage est
+libre, le **ratio** ne l'est pas.
+
+Règles à suivre quand on pose un visuel :
+
+- Le cadre suit l'image : `width: 100%` + `height: auto` (ou une largeur maximale). Jamais une
+  hauteur fixe sur une image importée.
+- Si la mise en page impose une hauteur, l'image passe en `object-fit: contain`, jamais en
+  `cover`. `cover` rogne : c'est une décision de cadrage, pas un détail de CSS.
+- Ne pas écrire `aspect-ratio` sur le cadre d'un visuel importé, sauf si l'image est réellement
+  à ce ratio (le vérifier dans son en-tête).
+- Les attributs `width` et `height` de la balise sont les dimensions réelles du fichier : ils
+  disent aussi le ratio, et le CSS ne doit pas les contredire à l'écran.
+- Un recadrage volontaire se demande à Ian avant, projet par projet. Les exceptions déjà en
+  place, à **ne pas étendre** : les vignettes du rayon et l'aperçu de catégorie (petites cases
+  de navigation), le collage « Les moches sont de sortie », les cases de Chris & Soleil, les
+  posters du faux lecteur vidéo.
+
+```css
+/* correct : le cadre prend le ratio du fichier */
+.mon-bloc img { width: 100%; height: auto; display: block; }
+
+/* correct : hauteur imposée, image entière, bandes noires tolérées */
+.mon-bloc { height: 70vh; }
+.mon-bloc img { width: 100%; height: 100%; object-fit: contain; }
+
+/* faux : la case décide du ratio et rogne l'image */
+.mon-bloc img { width: 100%; height: 280px; object-fit: cover; }
+```
+
 #### Le filigrane
 
 Chaque image porte « © Ian Bossut-Gandou » gravé dans le pixel, en bas à droite : 1 % de la

@@ -138,6 +138,10 @@ changer l'URL **et** l'empreinte des trois fichiers.
   d'origine, seule l'extension a changé : ne pas renommer au passage.
 - **Chemin depuis la racine du site** (`images/…`), jamais relatif au dossier. Les espaces
   doivent être encodés en `%20` dans le HTML (`fond%20accueil.webp`).
+- **Le ratio d'origine ne se change pas** : le cadre suit le fichier (`height: auto`, ou
+  `object-fit: contain` si une hauteur est imposée), jamais `cover` sur un visuel importé —
+  l'image d'ouverture d'un projet comprise. Règle complète et exceptions :
+  `AJOUTER-UN-PROJET.md` §6.1.
 - **`alt` obligatoire** et descriptif : il sert aussi de légende de secours dans les visionneuses.
 - Sur les pages photo, **`data-caption`** est la légende affichée en grand ; l'écrire avec le
   format existant : `Ville • Sujet et intention`.
