@@ -406,10 +406,9 @@ Champs d'un projet :
 | `annee` | non | idem |
 | `texte` | non | HTML autorisé, affiché en `.lead` ; vide → « Texte de présentation à venir. » |
 | `media` | oui (sauf jeu) | `[{ t:'image'\|'video', src:'images/…', alt:'…' }]` |
-| `layout` | non | `'moches'`, `'kozu'`, `'retouches'`, `'galerie'`, `'lecteur'` |
+| `layout` | non | `'moches'`, `'sections'`, `'retouches'`, `'galerie'`, `'lecteur'`, `'chris'` |
 | `lineTests` | non | booléen, **uniquement** avec `layout:'galerie'` |
-| `sections` | non | mini-projets d'une même page : `[{ nom, sous, texte, legende, media:[{src, alt, w, h}] }]`, rendus en `<section class="sec">` (titre, texte à gauche, images à droite). Utilisé par `branding` (Ciao Kombucha) et `retouches` (affiche de film) ; les `media` y passent `w`/`h` réels, contrairement à ceux du projet. |
-| `sectionsAvant` | non | booléen : les `sections` passent **avant** le collage (utile quand le premier mini-projet doit ouvrir la page, comme Ciao Kombucha devant kozu™). Sans lui, elles suivent le collage. |
+| `sections` | non | mini-projets d'une même page : `[{ nom, sous, texte, legende, media:[{src, alt, w, h}] }]`, rendus en `<section class="sec">` (titre, texte à gauche, images à droite). Utilisé par `branding` (Ciao Kombucha puis kozu™, avec `layout:'sections'`) et `retouches` (affiche de film) ; les `media` y passent `w`/`h` réels, contrairement à ceux du projet. |
 | `lapse` | non | dans une `section` : `{ note, etapes:[src…] }`. Time-lapse : la pièce finie (dernière entrée) remplace l'image principale, une barre `range` sous elle la fait reculer jusqu'à 01, et glisser sur l'image fait la même chose. Pas de bouton Lecture ; on arrive sur la dernière étape. Voir `images/numerique/pub_timelapse/`. |
 | `sousTitre` | non | `layout:'lecteur'` seulement |
 | `videos` | si lecteur | `[{ titre, src, poster, duree }]` (`src:null` → emplacement « à venir ») |
@@ -428,20 +427,20 @@ L'aperçu de droite sert aussi aux lecteurs d'écran : l'image porte le `alt` du
 (et non un texte générique) et la zone masquée `#apercuLive` annonce la catégorie avec son
 premier visuel. Si l'on retouche `apercuCat()`, garder les deux.
 
-### 4.2 Les cinq mises en page
+### 4.2 Les mises en page disponibles
 
 | `layout` | Rendu | Images utilisées |
 |---|---|---|
 | *(absent)* | hero + texte + collage `.gal` des images restantes | `media[0]` en hero, `media[1…]` en collage |
 | `'moches'` | collage éditorial affiches (titre, palette, flèche) | `media[0]`, `[1]`, `[3]` |
-| `'kozu'` | logotype / t-shirt / emplacements vidéo | `media[0]`, `[1]`, `[2]` |
+| `'sections'` | texte de présentation puis une `<section class="sec">` par mini-projet, dans l'ordre du tableau `sections` | les images des `sections` |
 | `'retouches'` | collage magazine (duo, texte, tirage large) | `media[0]`, `[1]`, `[3]`, `[4]` |
 | `'galerie'` | bandeau « model sheets » + grille cliquable + visionneuse | **toutes** les `media` |
 | `'lecteur'` | faux lecteur vidéo (média + recommandations) | `videos`, pas `media` |
 | `'chris'` | page documentaire (logline, dualité lune / soleil, recherches, entités, actes, état de production, emplacements réservés) | toutes les `media`, **par index** |
 
 Les CSS de ces mises en page sont dans le `<style>` de `numerique.html` (chercher `.moches`,
-`.kozu`, `.mr`, `.galerie`, `.yt`, `.ms`, `.lt`).
+`.sec`, `.mr`, `.galerie`, `.yt`, `.ms`, `.lt`).
 
 ### 4.3 Recette — ajouter un projet simple
 
@@ -510,7 +509,7 @@ Puis :
   page. Pour un nouveau projet en galerie, **dupliquer la fonction** avec
   les bonnes images et brancher un `layout:'galerie-XXX'`, ou rendre la fonction paramétrable.
   Ne pas laisser un autre projet hériter des planches d'O.K.O.
-- **L'ordre de `media` compte** pour `moches` (index 3), `kozu` (0/1/2) et `retouches`
+- **L'ordre de `media` compte** pour `moches` (index 3) et `retouches`
   (3/4) : ce ne sont pas des collages génériques.
 - **`layout:'chris'` a son propre rendu** (`chrisHtml()`, CSS `.cs-*` dans le `<style>` de la
   page, images dans `images/numerique/chris-soleil/`). La fonction lit les visuels **par

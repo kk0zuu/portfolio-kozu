@@ -78,7 +78,6 @@ Champs d'un projet :
 | `videos` | si lecteur | `[{ titre, src, poster, duree }]` (`src:null` → « Extrait à venir ») |
 | `game` | non | `'desktop'` ou `'mobile'` (mini-jeu) |
 | `sections` | non | mini-projets d'une même page : `[{ nom, sous, texte, legende, lapse, media:[{src, alt, w, h}] }]`. Voir §2.9. |
-| `sectionsAvant` | non | booléen : les `sections` passent **avant** le collage (sinon après). |
 
 **La première entrée de `media` sert trois fois** : vignette du rayon, image d'ouverture de la
 page projet, et aperçu de la catégorie si c'est la première image trouvée. C'est donc l'image la
@@ -93,7 +92,7 @@ données.
 |---|---|---|---|
 | *(absent)* | hero + texte + collage `.gal` des images restantes | `media[0]` en hero, `media[1…]` en collage | `<style>` de la page |
 | `'moches'` | collage éditorial affiches (titre, palette, flèche) | `media[0]`, `[1]`, `[3]` | `.moches*` |
-| `'kozu'` | logotype / t-shirt / emplacements vidéo | `media[0]`, `[1]`, `[2]` | `.kozu*` |
+| `'sections'` | texte de présentation puis une `<section class="sec">` par mini-projet | les images des `sections` | `.sec*` |
 | `'retouches'` | collage magazine (duo, texte, tirage large) | `media[0]`, `[1]`, `[3]`, `[4]` | `.mr*` |
 | `'galerie'` | bandeau « model sheets » + grille cliquable + visionneuse | **toutes** les `media` | `.galerie*` |
 | `'lecteur'` | faux lecteur vidéo (média + recommandations) | `videos`, pas `media` | `.yt*`, `.lt*` |
@@ -170,7 +169,7 @@ pas seulement une entrée de données.
   haut de page. Pour un autre projet en galerie : dupliquer la fonction avec les bonnes images et
   brancher un `layout:'galerie-XXX'`, ou rendre la fonction paramétrable. Ne jamais laisser un
   autre projet hériter des planches d'O.K.O.
-- **L'ordre de `media` compte** pour `moches` (index 3), `kozu` (0/1/2) et `retouches` (3/4) :
+- **L'ordre de `media` compte** pour `moches` (index 3) et `retouches` (3/4) :
   ce ne sont pas des collages génériques.
 - **`layout:'chris'` lit les visuels par index** : 0 = hero et vignette, 1 = planche de rotation,
   2–5 = les quatre carnations, 6 = Soleil au crayon, 7–9 = les entités. Réordonner `media` casse

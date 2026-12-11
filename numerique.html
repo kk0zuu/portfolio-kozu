@@ -447,60 +447,13 @@ h1 em .mot-cache{font-palette:--num-titre;color:var(--blanc)}
   .mr-tete{text-align:left}
 }
 
-/* ---------- mise en page kozu™ ---------- */
-.kozu{display:grid;gap:clamp(1.8rem,3.4vw,3.2rem)}
-.kozu-haut{
-  display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.8fr) minmax(0,.95fr);
-  gap:clamp(1rem,2.4vw,2.6rem);align-items:stretch;
-}
-.kozu-logo{margin:0;align-self:center}
-.kozu-logo img{display:block;width:100%;height:auto}
-.kozu-droite{display:flex;flex-direction:column;align-items:flex-end;gap:clamp(.7rem,1.4vw,1.1rem);text-align:right;min-width:0}
-.kozu-marque{margin:0;font-family:'Archivo Black',sans-serif;font-size:clamp(1.05rem,1.7vw,1.5rem);line-height:1;color:var(--neon);letter-spacing:.01em}
-.kozu-accroche{
-  margin:0;padding:.55rem .8rem;border:2px solid var(--blanc);
-  font-size:clamp(.76rem,1vw,.95rem);font-weight:700;line-height:1.3;color:var(--blanc);
-}
-.kozu-tee{margin:0;width:100%}
-.kozu-tee img{display:block;width:100%;height:auto}
-.kozu-legende{margin:0;font-size:clamp(.72rem,.95vw,.9rem);font-weight:700;line-height:1.35;color:var(--blanc)}
-.kozu-legende--centre{text-align:center}
-.kozu-bas{display:grid;gap:clamp(.8rem,1.6vw,1.2rem)}
-
-/* emplacements vidéo */
-.kozu-video{
-  position:relative;display:grid;place-content:center;gap:.55rem;text-align:center;
-  padding:1rem;min-height:clamp(220px,34vw,430px);align-self:stretch;
-  border:1px dashed rgba(255,255,255,.24);background:#101012;
-}
-.kozu-video b{font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:#c9c9c9;font-weight:500}
-.kozu-video span{font-size:.62rem;letter-spacing:.06em;color:#5f5f5f;line-height:1.6}
-.kozu-video--plein{
-  display:block;padding:0;overflow:hidden;min-height:0;aspect-ratio:4/3;
-  background:#151517;
-}
-.kozu-poster{position:absolute;inset:0;margin:0}
-.kozu-poster img{display:block;width:100%;height:100%;object-fit:contain;opacity:.92}
-.kozu-badge{
-  position:absolute;right:.9rem;bottom:.9rem;padding:.3rem .65rem;
-  border:1px solid rgba(255,0,255,.55);background:rgba(11,11,12,.72);
-  color:var(--neon);font-size:.58rem;letter-spacing:.18em;text-transform:uppercase;
-}
-
-@media (max-width:900px){
-  .kozu-haut{grid-template-columns:1fr}
-  .kozu-droite{align-items:flex-start;text-align:left}
-  .kozu-video{min-height:240px}
-  .kozu-video--plein{aspect-ratio:3/2}
-}
-
 /* ---------- mini-projets d'une même page ---------- */
 .sec{
   display:grid;gap:clamp(.9rem,1.8vw,1.5rem);
   padding-top:clamp(1.6rem,3vw,2.8rem);
   border-top:1px solid var(--ligne);
 }
-.sec + .kozu,.mr + .sec{margin-top:clamp(2rem,4vw,3.4rem)}
+.sec + .sec,.mr + .sec{margin-top:clamp(2rem,4vw,3.4rem)}
 .sec-tete{display:flex;flex-wrap:wrap;align-items:baseline;gap:.4rem 1.2rem}
 .sec-titre{margin:0;font-family:'Archivo Black',sans-serif;font-size:clamp(1.1rem,2.2vw,1.9rem);line-height:1;text-transform:uppercase;color:var(--blanc)}
 .sec-sous{margin:0;font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:#6d6d6d}
@@ -857,8 +810,7 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
            leurs angles droits : c'est l'exception demandée. Seuls les rayons
            changent, rien d'autre. --- */
         .frame, .v-img, .gal figure, .galerie-item, .yt-image, .yt-carte,
-        .yt-slot, .kozu-video, .kozu-video--plein, .kozu-accroche, .moches-img,
-        .volet, .slot, .lt-img, .ms-img {
+        .yt-slot, .moches-img, .volet, .slot, .lt-img, .ms-img {
             border-radius: 12px;
         }
 
@@ -870,7 +822,7 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
             border-radius: 10px;
         }
 
-        .kozu-badge, .lt-tag, .ms-boite {
+        .lt-tag, .ms-boite {
             border-radius: 8px;
         }
 </style>
@@ -1132,8 +1084,8 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
       note: 'Identité, affiche, édition — l’image comme outil de communication.',
       projets: [
         {
-          id:'branding', nom:'Design de marque / branding', discipline:'Branding · Publicité · Motion · Textile', annee:'2025-26', layout:'kozu', sectionsAvant:true,
-          texte:"Développement de l'univers visuel de la marque <strong>kozu™</strong>. Du logotype vectoriel aux animations typographiques en boucle, en passant par le flocage textile sur t-shirt et la mise en situation via un mock-up 3D photoréaliste animé sur After Effects.",
+          id:'branding', nom:'Design de marque / branding', discipline:'Branding · Publicité · Motion · Textile', annee:'2025-26', layout:'sections',
+          texte:"Deux projets de marque réunis : une campagne publicitaire pour <strong>Ciao Kombucha</strong>, puis l’identité <strong>kozu™</strong>, du logotype à ses déclinaisons.",
           sections:[
             {
               nom:'Ciao Kombucha',
@@ -1154,14 +1106,23 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
                 { src:'images/numerique/pub_kombucha_canettes.webp', alt:'Gamme de canettes Ciao Kombucha colorées, vues en contre-plongée', w:2400, h:1350 },
                 { src:'images/numerique/pub_kombucha_salon.webp', alt:'Salon aménagé en alcôve de bois clair : canapé orange, table basse blanche, écran mural', w:2400, h:1383 }
               ]
+            },
+            {
+              nom:'kozu™',
+              sous:'Logotype · Motion · Textile · 2025-26',
+              texte:"<p>L’identité de la marque <strong>kozu™</strong> : un logotype vectoriel, puis ses déclinaisons en motion design, en flocage textile sur t-shirt et en mock-up 3D photoréaliste animé sur After Effects.</p>" +
+                "<p>Les extraits vidéo — la boucle typographique et le contenu publicitaire — viendront compléter ces images.</p>",
+              legende:'Logotype, t-shirt floqué, mock-up produit et déclinaison.',
+              media:[
+                { src:'images/numerique/05_1e365268da58e8032271a4e990033a76.webp', alt:'kozu™ — logotype' },
+                { src:'images/numerique/06_9e58fb5af1259c036b72a99efca7edfd.webp', alt:'kozu™ — flocage textile' },
+                { src:'images/numerique/07_8f9b74c1f1891a91be3dda10353c6812.webp', alt:'kozu™ — mock-up produit' },
+                { src:'images/numerique/09_40afe9e7bdfe374919fc4c8155ff17c1.webp', alt:'kozu™ — déclinaison de la marque' }
+              ]
             }
           ],
           media:[
-            { t:'image', src:'images/numerique/05_1e365268da58e8032271a4e990033a76.webp', alt:'kozu™ — logotype' },
-            { t:'image', src:'images/numerique/06_9e58fb5af1259c036b72a99efca7edfd.webp', alt:'kozu™ — flocage textile' },
-            { t:'image', src:'images/numerique/07_8f9b74c1f1891a91be3dda10353c6812.webp', alt:'kozu™ — mock-up produit' },
-            { t:'image', src:'images/numerique/08_a74f477b7b70f109cf2ee40047f3db60.webp', alt:'kozu™ — contenu publicitaire' },
-            { t:'image', src:'images/numerique/09_40afe9e7bdfe374919fc4c8155ff17c1.webp', alt:'kozu™ — déclinaison' }
+            { t:'image', src:'images/numerique/05_1e365268da58e8032271a4e990033a76.webp', alt:'kozu™ — logotype' }
           ]
         },
         {
@@ -1656,50 +1617,6 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
     '</div>';
   }
 
-  /* Mise en page du projet kozu™ : logotype à gauche, emplacement vidéo
-     au centre, marque + accroche + t-shirt à droite, contenu produit dessous. */
-  function collageKozu(p) {
-    var m = p.media;
-    /* le logotype (index 0) est l'image d'ouverture du projet : pas de
-       visionneuse ; le t-shirt et le mock-up s'ouvrent. */
-    function figure(i, cls, altForce) {
-      var v = m[i];
-      if (!v) return '';
-      return '<figure class="' + cls + (i ? ' lightbox-trigger' : '') + '"><img src="' + v.src + '" alt="' +
-        (altForce || v.alt || '') + '" loading="lazy" /></figure>';
-    }
-    /* emplacement de vidéo : on y mettra le <video> à la place du cadre */
-    function video(id, grand, poster) {
-      if (poster) {
-        return '<div class="kozu-video kozu-video--plein" data-video="' + id + '">' +
-          figure(poster, 'kozu-poster', 'Mock-up produit kozu™') +
-          '<span class="kozu-badge">Vidéo à venir</span>' +
-        '</div>';
-      }
-      return '<div class="kozu-video" data-video="' + id + '">' +
-        '<b>Vidéo à venir</b>' +
-        '<span>' + (grand ? 'contenu publicitaire · mp4 ou webm' : 'motion design du logotype · mp4 ou webm') + '</span>' +
-      '</div>';
-    }
-
-    return '<div class="kozu">' +
-      '<div class="kozu-haut">' +
-        figure(0, 'kozu-logo', 'kozu™ — logotype') +
-        video('motion', false) +
-        '<div class="kozu-droite">' +
-          '<p class="kozu-marque">kozu™</p>' +
-          '<p class="kozu-accroche">Création d’un logo et déclinaison de ce dernier en motion design et application concrète sur textile</p>' +
-          figure(1, 'kozu-tee', 'kozu™ — t-shirt floqué') +
-          '<p class="kozu-legende">Production d’un t-shirt avec la technique du flocage</p>' +
-        '</div>' +
-      '</div>' +
-      '<div class="kozu-bas">' +
-        '<p class="kozu-legende kozu-legende--centre">Mock-up et contenu publicitaire fictif de produit (AE)</p>' +
-        video('pub', true, 2) +
-      '</div>' +
-    '</div>';
-  }
-
   /* Mise en page des retouches : deux tirages à gauche puis le texte,
      carré magenta + titre à droite, tirage vert en large dessous. */
   function collageRetouches(p) {
@@ -1743,7 +1660,7 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
       var vues = (s.media || []).map(function (m, i) {
         /* sans time-lapse, la première image est la pièce finie : elle s'ouvre
            en grand ; les sources qui suivent restent des illustrations. */
-        return '<figure class="sec-img' + ((!s.lapse && !i) ? ' lightbox-trigger' : '') + '"><img src="' + m.src + '" alt="' + (m.alt || '') +
+        return '<figure class="sec-img' + (s.lapse ? '' : ' lightbox-trigger') + '"><img src="' + m.src + '" alt="' + (m.alt || '') +
           '" width="' + m.w + '" height="' + m.h + '" loading="lazy" decoding="async" /></figure>';
       }).join('');
       return '<section class="sec">' +
@@ -2298,7 +2215,7 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
       hero.innerHTML = contenuVide(p, true);
     }
     /* le titre du projet s'affiche sur l'image d'ouverture, quelle que soit la
-       mise en page (les collages kozu / moches / retouches ne l'avaient pas) */
+       mise en page (les collages moches / retouches ne l'avaient pas) */
     if (!p.game) hero.insertAdjacentHTML('beforeend', titreHtml(p.nom));
     hero.style.display = p.game ? 'none' : '';
 
@@ -2310,8 +2227,11 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
 
     if (p.layout === 'moches') {
       corps = collageMoches(p);
-    } else if (p.layout === 'kozu') {
-      corps = (p.sectionsAvant ? sectionsHtml(p) : '') + collageKozu(p);
+    } else if (p.layout === 'sections') {
+      /* plusieurs mini-projets sur une même page : chacun son titre, son
+         texte et ses images, dans l'ordre du tableau `sections`. Le texte
+         de présentation du projet reste au-dessus. */
+      corps += sectionsHtml(p);
     } else if (p.layout === 'retouches') {
       corps = collageRetouches(p) + sectionsHtml(p);
     } else if (p.layout === 'galerie') {
