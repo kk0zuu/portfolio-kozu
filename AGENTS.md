@@ -269,7 +269,7 @@ endroit où l'on remet volontairement du manuscrit : ne pas étendre l'exception
   - Photo Pro : `architecture`, `couple-lifestyle`, `studio`, `packshot`, `portrait`.
   - Photo Expressive : `exp-architecture`, `exp-urbain`, `exp-transports`, `exp-portraits`,
     `exp-portraits-rue`, `exp-montagne`, `exp-lumiere`, `exp-obscurite`.
-  - Plastique : `bobby`, `gant`, `prothese`, `pates`, `materiaux`, `dessins`.
+  - Plastique : `bobby`, `gant`, `prothese`, `pates`, `materiaux`, `dessins`, `halloween`.
 
 ### 3.6 Le pied de page
 
