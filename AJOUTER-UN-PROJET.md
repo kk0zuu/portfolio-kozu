@@ -77,6 +77,8 @@ Champs d'un projet :
 | `sousTitre` | non | `layout:'lecteur'` seulement |
 | `videos` | si lecteur | `[{ titre, src, poster, duree }]` (`src:null` → « Extrait à venir ») |
 | `game` | non | `'desktop'` ou `'mobile'` (mini-jeu) |
+| `sections` | non | mini-projets d'une même page : `[{ nom, sous, texte, legende, lapse, media:[{src, alt, w, h}] }]`. Voir §2.9. |
+| `sectionsAvant` | non | booléen : les `sections` passent **avant** le collage (sinon après). |
 
 **La première entrée de `media` sert trois fois** : vignette du rayon, image d'ouverture de la
 page projet, et aperçu de la catégorie si c'est la première image trouvée. C'est donc l'image la
@@ -179,10 +181,39 @@ pas seulement une entrée de données.
   `/`, `·`, `—` sont ignorés, et seuls les 6 premiers morceaux sont gardés. Éviter les noms très
   longs ou purement ponctuels.
 
-### 2.9 Vérifier
+### 2.9 Recette — un time-lapse dans une section
+
+Un mini-projet (`sections`, ci-dessus) peut se terminer par un **time-lapse** : une seule image
+visible, une barre à glisser, un bouton Lecture. C'est le champ `lapse` de la section.
+
+```js
+lapse: {
+  titre:'Le montage, étape par étape',
+  note:'22 étapes, du premier assemblage à l’affiche finie. Glisse sur l’image ou sur la barre…',
+  etapes: Array.from({ length:22 }, function (_, i) {
+    return 'images/numerique/pub_timelapse/' + String(i + 1).padStart(2, '0') + '.webp';
+  })
+}
+```
+
+Préparer les images :
+
+1. Un dossier, fichiers numérotés sur deux chiffres (`01.webp` … `22.webp`), **même ratio** et
+   **même taille** d'un fichier à l'autre (sinon l'image saute pendant le glissement).
+2. WebP, hauteur maximale 1400 px suffit : la scène est affichée à 560 px de large au plus.
+3. Graver le filigrane sur le dossier (`outils/filigrane.mjs`, §6.1).
+4. Écrire `etapes` dans l'ordre du déroulé ; le compteur se calcule tout seul.
+
+Rien d'autre à brancher : `monterLapse()` pose la barre, la lecture (90 ms par étape) et le
+glissement au doigt comme à la souris (pointer events, `touch-action: pan-y` pour laisser la
+page défiler verticalement). Le bouton s'arrête à la dernière étape. Sur mobile, `mobile.css`
+agrandit la barre et le bouton à 44 px (penser à incrémenter `mobile.css?v=`).
+
+### 2.10 Vérifier
 
 Survol de la catégorie (aperçu + annonce `#apercuLive`), clic → rayon, vignette, clic → projet,
-bouton « ← Rayon », `Échap`, retour au rayon.
+bouton « ← Rayon », `Échap`, retour au rayon. Pour un time-lapse : glisser sur l'image, sur la
+barre, puis Lecture ; le compteur doit suivre et s'arrêter à la dernière étape.
 
 ---
 
