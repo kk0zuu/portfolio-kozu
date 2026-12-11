@@ -43,7 +43,7 @@ const requiert = createRequire(
 const sharp = requiert('sharp');
 
 const MARQUE = '© Ian Bossut-Gandou';
-const OPACITE = 0.3;
+const OPACITE = 0.2;
 const IGNORES = ['images/favicons', 'images/logiciels', 'images/cv'];
 /* les logos des logiciels du bandeau vivent dans images/accueil : ce sont des
    marques tierces, on ne signe pas les logos des autres */
@@ -65,10 +65,10 @@ const apercu = option('--apercu');
 const seul = option('--fichier');
 const racines = args.length ? args : ['images'];
 
-/* l'autocollant, à l'échelle de l'image : 1,5 % de la largeur, jamais moins
-   de 11 px (en dessous, le texte devient une bouillie de pixels) */
+/* l'autocollant, à l'échelle de l'image : 1 % de la largeur, jamais moins
+   de 9 px (en dessous, le texte devient une bouillie de pixels) */
 function svgMarque(largeur, hauteur) {
-    const taille = Math.max(11, Math.round(largeur * 0.015));
+    const taille = Math.max(9, Math.round(largeur * 0.01));
     const marge = Math.max(10, Math.round(Math.min(largeur, hauteur) * 0.02));
     const ombre = (taille * 0.09).toFixed(2);
     return Buffer.from(

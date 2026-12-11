@@ -155,8 +155,9 @@ changer l'URL **et** l'empreinte des trois fichiers.
   premier écran.
 - **Pas de `srcset`** : il faudrait des variantes redimensionnées, qui n'existent pas (voir §10).
 - **Filigrane** : chaque WebP de projet porte « © Ian Bossut‑Gandou » gravé en bas à droite
-  (1,5 % de la largeur, blanc à 30 %). Les images du dépôt sont toutes gravées depuis le
-  5/12/2026 ; un nouveau média se passe par `outils/filigrane.mjs` (mode d'emploi :
+  (1 % de la largeur, blanc à 20 %). Les images du dépôt sont toutes gravées depuis le
+  5/12/2026, et toutes regravées au nouveau calibre le 11/12/2026 ; un nouveau média se passe
+  par `outils/filigrane.mjs` (mode d'emploi :
   `AJOUTER-UN-PROJET.md` §6.1). Ne pas repasser un fichier déjà gravé. Exclus : favicons,
   `images/logiciels/`, `images/cv/` et les six logos de logiciels de `images/accueil/`.
 - Ne jamais réutiliser un fichier image d'un autre projet « pour tester » : les chemins cassés

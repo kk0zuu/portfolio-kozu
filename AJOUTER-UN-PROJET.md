@@ -470,8 +470,8 @@ Ajouter un **quatrième domaine** n'est pas une opération de données. Il faut 
 
 #### Le filigrane
 
-Chaque image porte « © Ian Bossut-Gandou » gravé dans le pixel, en bas à droite : 1,5 % de la
-largeur, blanc à 30 % avec un liseré d'ombre. À la taille d'affichage du site on ne le voit
+Chaque image porte « © Ian Bossut-Gandou » gravé dans le pixel, en bas à droite : 1 % de la
+largeur, blanc à 20 % avec un liseré d'ombre. À la taille d'affichage du site on ne le voit
 pas ; à taille réelle, si. C'est ce qui attribue l'image à son auteur même quand elle a été
 récupérée — ou photographiée sur un écran.
 
