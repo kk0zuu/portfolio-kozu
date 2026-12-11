@@ -1717,9 +1717,12 @@ mm.add({
 
 // --- VISIONNEUSE PHOTO : LIGHTBOX AVEC NAVIGATION ---
 (function initLightbox() {
-    // Pages qui désactivent la visionneuse plein écran (ex. la page Numérique,
-    // où les images servent de vignettes et ne doivent pas s'ouvrir au clic).
-    if (document.body.classList.contains('sans-lightbox')) return;
+    // Pages qui désactivent la visionneuse plein écran (plastique.html). La page
+    // Numérique la garde pour ses seuls visuels marqués `.lightbox-trigger`
+    // (`lightbox-partielle`) : une vignette ou une image d'ouverture ne s'ouvre
+    // pas, une affiche si.
+    if (document.body.classList.contains('sans-lightbox') &&
+        !document.body.classList.contains('lightbox-partielle')) return;
 
     let lightbox = document.querySelector('.portfolio-lightbox');
     if (!lightbox) {

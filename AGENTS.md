@@ -512,6 +512,7 @@ Puis :
   ajouter une image à la fin du tableau ne pose aucun problème. Les neuf `.cs-slot` sont des
   emplacements réservés : quand un contenu arrive, il remplace la case correspondante (et son
   texte dans le tableau `slots` de `chrisHtml`).
+- **La visionneuse ne s'ouvre que sur les visuels marqués.** La page garde `sans-lightbox` (la couche mobile s'en sert) mais ajoute `lightbox-partielle` : `initLightbox` (app.js) ne sort plus dans ce cas, et seules les figures `.lightbox-trigger` s'ouvrent. En portent : les images de collage **sauf `media[0]`** (l'image d'ouverture, qui est aussi la vignette du rayon) et **la première image d'une `section`** (la pièce finie ; les sources qui suivent restent des illustrations). La `#hero` n'en porte jamais. `layout:'galerie'` garde sa propre visionneuse (`.galerie-vue`) : ne pas y ajouter de trigger. `layout:'chris'` n'en a pas.
 - Un projet avec **une seule** image n'affiche ni collage ni emplacements (juste texte + hero).
 - `titreHtml()` découpe le nom en morceaux : les mots de plus de 9 lettres sont coupés et les
   symboles `&`, `/`, `·`, `—` sont ignorés. Éviter les noms très longs ou purement

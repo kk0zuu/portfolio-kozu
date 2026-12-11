@@ -848,7 +848,7 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
 </style>
     <link rel="stylesheet" href="mobile.css?v=124" media="(max-width: 768px)">
 </head>
-<body class="sans-lightbox">
+<body class="sans-lightbox lightbox-partielle">
     <a class="lien-evitement" href="#contenu">Aller au contenu</a>
     <script>
     (function () {
@@ -1576,7 +1576,7 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
     if (m.t === 'video') {
       return '<figure><video src="' + m.src + '" controls muted loop playsinline preload="metadata"></video></figure>';
     }
-    return '<figure><img src="' + m.src + '" alt="' + (m.alt || '') + '" loading="lazy" /></figure>';
+    return '<figure class="lightbox-trigger"><img src="' + m.src + '" alt="' + (m.alt || '') + '" loading="lazy" /></figure>';
   }
 
   function caseJeu(p) {
@@ -1590,10 +1590,12 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
      accroche + flèche + affiche violette au centre, affiche verte à droite. */
   function collageMoches(p) {
     var m = p.media;
+    /* index 0 = l'image d'ouverture du projet (aussi sa vignette) : elle ne
+       s'ouvre pas dans la visionneuse, les affiches du collage si. */
     function figure(i, cls) {
       var v = m[i];
       if (!v) return '';
-      return '<figure class="moches-img ' + (cls || '') + '">' +
+      return '<figure class="moches-img ' + (cls || '') + (i ? ' lightbox-trigger' : '') + '">' +
         '<img src="' + v.src + '" alt="' + (v.alt || '') + '" loading="lazy" />' +
       '</figure>';
     }
@@ -1630,10 +1632,12 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
      au centre, marque + accroche + t-shirt à droite, contenu produit dessous. */
   function collageKozu(p) {
     var m = p.media;
+    /* le logotype (index 0) est l'image d'ouverture du projet : pas de
+       visionneuse ; le t-shirt et le mock-up s'ouvrent. */
     function figure(i, cls, altForce) {
       var v = m[i];
       if (!v) return '';
-      return '<figure class="' + cls + '"><img src="' + v.src + '" alt="' +
+      return '<figure class="' + cls + (i ? ' lightbox-trigger' : '') + '"><img src="' + v.src + '" alt="' +
         (altForce || v.alt || '') + '" loading="lazy" /></figure>';
     }
     /* emplacement de vidéo : on y mettra le <video> à la place du cadre */
@@ -1672,10 +1676,12 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
      carré magenta + titre à droite, tirage vert en large dessous. */
   function collageRetouches(p) {
     var m = p.media;
+    /* index 0 = l'image d'ouverture du projet : pas de visionneuse pour elle,
+       les autres tirages et les affiches s'ouvrent. */
     function figure(i, cls) {
       var v = m[i];
       if (!v) return '';
-      return '<figure class="mr-img ' + (cls || '') + '">' +
+      return '<figure class="mr-img ' + (cls || '') + (i ? ' lightbox-trigger' : '') + '">' +
         '<img src="' + v.src + '" alt="' + (v.alt || '') + '" loading="lazy" />' +
       '</figure>';
     }
@@ -1706,8 +1712,10 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
   function sectionsHtml(p) {
     if (!p.sections) return '';
     return p.sections.map(function (s) {
-      var vues = (s.media || []).map(function (m) {
-        return '<figure class="sec-img"><img src="' + m.src + '" alt="' + (m.alt || '') +
+      var vues = (s.media || []).map(function (m, i) {
+        /* la première image de la section est la pièce finie : elle s'ouvre en
+           grand ; les sources qui suivent restent des illustrations. */
+        return '<figure class="sec-img' + (i ? '' : ' lightbox-trigger') + '"><img src="' + m.src + '" alt="' + (m.alt || '') +
           '" width="' + m.w + '" height="' + m.h + '" loading="lazy" decoding="async" /></figure>';
       }).join('');
       return '<section class="sec">' +
