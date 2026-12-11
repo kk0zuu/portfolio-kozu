@@ -183,31 +183,36 @@ pas seulement une entrée de données.
 
 ### 2.9 Recette — un time-lapse dans une section
 
-Un mini-projet (`sections`, ci-dessus) peut se terminer par un **time-lapse** : une seule image
-visible, une barre à glisser, un bouton Lecture. C'est le champ `lapse` de la section.
+Un mini-projet (`sections`, ci-dessus) peut prendre la forme d'un **time-lapse** : la pièce
+finie tient la place de l'image principale, et une barre sous elle la fait reculer étape par
+étape. On arrive sur la dernière image (le rendu final) ; le curseur est à droite, on le tire
+vers la gauche pour revenir au début. Pas de bouton Lecture. C'est le champ `lapse`.
 
 ```js
 lapse: {
-  titre:'Le montage, étape par étape',
-  note:'22 étapes, du premier assemblage à l’affiche finie. Glisse sur l’image ou sur la barre…',
-  etapes: Array.from({ length:22 }, function (_, i) {
+  note:'Glisse sur l’affiche ou sur la barre pour reculer jusqu’à la première étape du montage.',
+  etapes: Array.from({ length:21 }, function (_, i) {
     return 'images/numerique/pub_timelapse/' + String(i + 1).padStart(2, '0') + '.webp';
-  })
+  }).concat(['images/numerique/pub_kombucha.webp'])
 }
 ```
+
+La **dernière entrée** de `etapes` est la pièce finie : c'est le fichier déjà utilisé ailleurs
+sur la page (ou un export dédié). Ne pas importer en plus une étape qui doublerait ce rendu.
 
 Préparer les images :
 
 1. Un dossier, fichiers numérotés sur deux chiffres (`01.webp` … `22.webp`), **même ratio** et
    **même taille** d'un fichier à l'autre (sinon l'image saute pendant le glissement).
-2. WebP, hauteur maximale 1400 px suffit : la scène est affichée à 560 px de large au plus.
+2. WebP, hauteur maximale 1400 px suffit : l'étape est affichée dans la colonne des visuels.
 3. Graver le filigrane sur le dossier (`outils/filigrane.mjs`, §6.1).
-4. Écrire `etapes` dans l'ordre du déroulé ; le compteur se calcule tout seul.
+4. Écrire `etapes` dans l'ordre du déroulé, la pièce finie en dernier ; le compteur se calcule
+   tout seul.
 
-Rien d'autre à brancher : `monterLapse()` pose la barre, la lecture (90 ms par étape) et le
-glissement au doigt comme à la souris (pointer events, `touch-action: pan-y` pour laisser la
-page défiler verticalement). Le bouton s'arrête à la dernière étape. Sur mobile, `mobile.css`
-agrandit la barre et le bouton à 44 px (penser à incrémenter `mobile.css?v=`).
+Rien d'autre à brancher : `monterLapse()` pose la barre et le glissement au doigt comme à la
+souris (pointer events, `touch-action: pan-y` pour laisser la page défiler verticalement).
+Les étapes se préchargent au premier geste, pour ne pas alourdir l'ouverture. Sur mobile,
+`mobile.css` porte la barre à 44 px (penser à incrémenter `mobile.css?v=`).
 
 ### 2.10 Vérifier
 

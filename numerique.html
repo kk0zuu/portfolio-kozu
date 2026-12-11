@@ -518,12 +518,10 @@ h1 em .mot-cache{font-palette:--num-titre;color:var(--blanc)}
 }
 
 /* ---------- time-lapse d'une section ---------- */
-.tl{display:grid;gap:clamp(.7rem,1.4vw,1.1rem);margin-top:clamp(1.2rem,2.4vw,2rem)}
-.tl-tete{display:flex;flex-wrap:wrap;align-items:baseline;gap:.3rem 1.2rem}
-.tl-titre{margin:0;font-family:'Archivo Black',sans-serif;font-size:clamp(.9rem,1.5vw,1.2rem);line-height:1;text-transform:uppercase;color:var(--blanc)}
+.tl{display:grid;gap:clamp(.5rem,1vw,.8rem);grid-column:1/-1;min-width:0}
 .tl-note{margin:0;max-width:56ch;font-size:.72rem;line-height:1.5;color:#8b8b8b}
 .tl-scene{
-  position:relative;justify-self:start;display:grid;width:min(100%,560px);
+  position:relative;display:grid;width:100%;
   background:#101012;border:1px solid var(--ligne);overflow:hidden;
   touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
 }
@@ -534,15 +532,7 @@ h1 em .mot-cache{font-palette:--num-titre;color:var(--blanc)}
   border:1px solid var(--ligne);border-radius:8px;background:rgba(11,11,12,.8);
   font-size:.62rem;letter-spacing:.14em;color:#dcdcdc;font-variant-numeric:tabular-nums;
 }
-.tl-barre{display:flex;align-items:center;gap:.9rem;width:min(100%,560px)}
-.tl-play{
-  flex:0 0 auto;padding:.5rem .9rem;border-radius:12px;
-  border:1px solid rgba(255,255,255,.34);background:rgba(11,11,12,.82);color:#fff;
-  font:inherit;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;cursor:none;
-  transition:background .25s ease,border-color .25s ease,color .25s ease;
-}
-.tl-play:hover,.tl-play[aria-pressed="true"]{background:var(--neon);border-color:var(--neon);color:var(--noir)}
-.tl-play:focus-visible{outline:2px solid var(--neon);outline-offset:3px}
+.tl-barre{display:flex;align-items:center;width:100%}
 .tl-range{-webkit-appearance:none;appearance:none;flex:1;min-width:0;height:28px;background:transparent;cursor:none}
 .tl-range::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:rgba(255,255,255,.22)}
 .tl-range::-webkit-slider-thumb{
@@ -884,7 +874,7 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
             border-radius: 8px;
         }
 </style>
-    <link rel="stylesheet" href="mobile.css?v=125" media="(max-width: 768px)">
+    <link rel="stylesheet" href="mobile.css?v=126" media="(max-width: 768px)">
 </head>
 <body class="sans-lightbox lightbox-partielle">
     <a class="lien-evitement" href="#contenu">Aller au contenu</a>
@@ -1151,15 +1141,15 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
               texte:"<p>Une campagne publicitaire pour une marque de kombucha : la bouteille tenue à bout de bras devant un visage grimaçant, des canettes colorées en arrière-plan, et l’interface d’une story Instagram détournée pour rendre le pastiche crédible.</p>" +
                 "<p>Le travail tient au détourage des éléments, à leur assemblage par masques de fusion, à une chromie orangée commune et à une hiérarchie de textes nette : l’accroche, la marque, puis les mentions du réseau.</p>",
               legende:'Images sources : packshot de la bouteille, gamme de canettes et décor du salon.',
+              /* l'étape 22 est l'affiche finie, déjà en fin de liste : le
+                 curseur part de la droite et recule dans le montage */
               lapse:{
-                titre:'Le montage, étape par étape',
-                note:'22 étapes, du premier assemblage à l’affiche finie. Glisse sur l’image ou sur la barre pour dérouler le time-lapse, ou lance la lecture.',
-                etapes: Array.from({ length:22 }, function (_, i) {
+                note:'Glisse sur l’affiche ou sur la barre pour reculer jusqu’à la première étape du montage.',
+                etapes: Array.from({ length:21 }, function (_, i) {
                   return 'images/numerique/pub_timelapse/' + String(i + 1).padStart(2, '0') + '.webp';
-                })
+                }).concat(['images/numerique/pub_kombucha.webp'])
               },
               media:[
-                { src:'images/numerique/pub_kombucha.webp', alt:'Affiche publicitaire Ciao Kombucha en forme de story Instagram : bouteille citron tenue à bout de bras, visage grimaçant, canettes colorées', w:1800, h:2400 },
                 { src:'images/numerique/pub_kombucha_bouteille.webp', alt:'Packshot de la bouteille Ciao Kombucha saveur citron, étiquette jaune et bleue sur fond bleu', w:1926, h:2400 },
                 { src:'images/numerique/pub_kombucha_canettes.webp', alt:'Gamme de canettes Ciao Kombucha colorées, vues en contre-plongée', w:2400, h:1350 },
                 { src:'images/numerique/pub_kombucha_salon.webp', alt:'Salon aménagé en alcôve de bois clair : canapé orange, table basse blanche, écran mural', w:2400, h:1383 }
@@ -1758,9 +1748,9 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
     if (!p.sections) return '';
     return p.sections.map(function (s) {
       var vues = (s.media || []).map(function (m, i) {
-        /* la première image de la section est la pièce finie : elle s'ouvre en
-           grand ; les sources qui suivent restent des illustrations. */
-        return '<figure class="sec-img' + (i ? '' : ' lightbox-trigger') + '"><img src="' + m.src + '" alt="' + (m.alt || '') +
+        /* sans time-lapse, la première image est la pièce finie : elle s'ouvre
+           en grand ; les sources qui suivent restent des illustrations. */
+        return '<figure class="sec-img' + ((!s.lapse && !i) ? ' lightbox-trigger' : '') + '"><img src="' + m.src + '" alt="' + (m.alt || '') +
           '" width="' + m.w + '" height="' + m.h + '" loading="lazy" decoding="async" /></figure>';
       }).join('');
       return '<section class="sec">' +
@@ -1770,34 +1760,31 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
         '</div>' +
         '<div class="sec-corps">' +
           '<div class="sec-texte">' + s.texte + '</div>' +
-          '<div class="sec-vues">' + vues + '</div>' +
+          '<div class="sec-vues">' + (s.lapse ? lapseHtml(s.lapse) : '') + vues + '</div>' +
         '</div>' +
         (s.legende ? '<p class="sec-legende">' + s.legende + '</p>' : '') +
-        (s.lapse ? lapseHtml(s.lapse) : '') +
       '</section>';
     }).join('');
   }
 
-  /* Time-lapse d'une section : une seule image visible, une barre pour la
-     dérouler. La barre native (range) marche à la souris comme au doigt ;
-     glisser sur l'image fait la même chose, en plus direct. */
+  /* Time-lapse d'une section : la pièce finie tient la place de l'image
+     principale, et sa barre la fait reculer étape par étape. On arrive sur la
+     dernière image (le rendu final) ; la barre revient vers la première. La
+     barre native (range) marche à la souris comme au doigt ; glisser sur
+     l'image fait la même chose. */
   function lapseHtml(l) {
     var etapes = l.etapes || [];
     if (!etapes.length) return '';
     var n = etapes.length;
     return '<div class="tl">' +
-      '<div class="tl-tete">' +
-        '<h4 class="tl-titre">' + l.titre + '</h4>' +
-        '<p class="tl-note">' + l.note + '</p>' +
-      '</div>' +
       '<div class="tl-scene">' +
-        '<img class="tl-img" src="' + etapes[0] + '" alt="Étape 1 sur ' + n + '" width="1050" height="1400" decoding="async" />' +
-        '<span class="tl-pas">01 / ' + deux(n) + '</span>' +
+        '<img class="tl-img" src="' + etapes[n - 1] + '" alt="Affiche finale, étape ' + n + ' sur ' + n + '" width="1800" height="2400" decoding="async" />' +
+        '<span class="tl-pas">' + deux(n) + ' / ' + deux(n) + '</span>' +
       '</div>' +
       '<div class="tl-barre">' +
-        '<button class="tl-play" type="button" aria-pressed="false">Lecture</button>' +
-        '<input class="tl-range" type="range" min="1" max="' + n + '" step="1" value="1" aria-label="Étape du time-lapse" />' +
+        '<input class="tl-range" type="range" min="1" max="' + n + '" step="1" value="' + n + '" aria-label="Étape du montage, de la première à l’affiche finale" />' +
       '</div>' +
+      (l.note ? '<p class="tl-note">' + l.note + '</p>' : '') +
     '</div>';
   }
 
@@ -1808,40 +1795,34 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
     var img = boite.querySelector('.tl-img');
     var pas = boite.querySelector('.tl-pas');
     var range = boite.querySelector('.tl-range');
-    var play = boite.querySelector('.tl-play');
     var n = l.etapes.length;
-    var courant = 1;
-    var minuteur = 0;
+    var courant = n;
     var glisse = false;
+    var rechauffe = false;
+
+    /* les étapes sont chargées au premier geste : la fiche s'ouvre sur
+       l'affiche finale seule, et le recul reste fluide ensuite. */
+    function rechauffer() {
+      if (rechauffe) return;
+      rechauffe = true;
+      l.etapes.forEach(function (src, i) {
+        setTimeout(function () { (new Image()).src = src; }, i * 60);
+      });
+    }
 
     function montrer(i) {
-      if (!document.body.contains(boite)) { stop(); return; }
-      courant = ((i - 1 + n) % n) + 1;
+      if (!document.body.contains(boite)) return;
+      courant = Math.min(n, Math.max(1, i));
       img.src = l.etapes[courant - 1];
-      img.alt = 'Étape ' + courant + ' sur ' + n;
+      img.alt = (courant === n ? 'Affiche finale' : 'Étape ' + courant) + ' sur ' + n;
       pas.textContent = deux(courant) + ' / ' + deux(n);
       range.value = courant;
     }
 
-    function stop() {
-      if (minuteur) { clearInterval(minuteur); minuteur = 0; }
-      play.textContent = 'Lecture';
-      play.setAttribute('aria-pressed', 'false');
-    }
-
-    function lecture() {
-      if (minuteur) { stop(); return; }
-      if (courant >= n) montrer(1);
-      play.textContent = 'Pause';
-      play.setAttribute('aria-pressed', 'true');
-      minuteur = setInterval(function () {
-        if (courant >= n) { stop(); return; }
-        montrer(courant + 1);
-      }, 90);
-    }
-
-    range.addEventListener('input', function () { stop(); montrer(parseInt(range.value, 10)); });
-    play.addEventListener('click', lecture);
+    range.addEventListener('input', function () {
+      rechauffer();
+      montrer(parseInt(range.value, 10));
+    });
 
     function depuisX(x) {
       var r = scene.getBoundingClientRect();
@@ -1851,7 +1832,7 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
 
     scene.addEventListener('pointerdown', function (e) {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
-      stop();
+      rechauffer();
       glisse = true;
       boite.dataset.glisse = '1';
       try { scene.setPointerCapture(e.pointerId); } catch (err) { /* pas de capture : on continue */ }

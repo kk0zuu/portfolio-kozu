@@ -3485,17 +3485,6 @@
     /* Time-lapse d'un projet : la barre et le bouton passent à l'échelle du doigt.
        La scène garde `touch-action: pan-y` : le glissement horizontal fait
        défiler les étapes, le vertical laisse la page descendre. */
-    .tl-barre {
-        flex-wrap: wrap;
-        gap: 0.5rem 0.7rem;
-    }
-
-    .tl-play {
-        min-height: 2.75rem;
-        padding: 0.5rem 1rem;
-        font-size: 0.66rem;
-    }
-
     .tl-range {
         height: 2.75rem;
     }
