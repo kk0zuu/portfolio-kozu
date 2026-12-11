@@ -5,3 +5,6 @@ desktop.ini
 
 # pièces jointes de conversation (non publiables)
 .cloud-attachments/
+
+# sources Photoshop (PSD/PSB, exports bruts) : jamais publiées
+projets photoshop/

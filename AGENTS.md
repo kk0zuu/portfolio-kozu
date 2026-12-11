@@ -132,7 +132,7 @@ changer l'URL **et** l'empreinte des trois fichiers.
 - **Un dossier par domaine**, fichiers nommés `<numéro>_<hash>.webp` (issus de l'outil
   d'import de Ian) ou noms parlants pour les cas spéciaux
   (`diapo_amsterdam_canal.webp`, `fond accueil.webp`).
-- **Tout est en WebP** depuis la conversion du 21/11 (commit `4db6742`) : 135 fichiers, ~29 Mo.
+- **Tout est en WebP** depuis la conversion du 21/11 (commit `4db6742`) : 138 fichiers, ~33 Mo.
   Seuls les SVG (cinq favicons d'étoile, les 18 logos de logiciels) et le CV (PDF) ne le sont
   pas. Les noms gardent le hash
   d'origine, seule l'extension a changé : ne pas renommer au passage.
@@ -258,7 +258,8 @@ endroit où l'on remet volontairement du manuscrit : ne pas étendre l'exception
   jamais être renommé** une fois publié : un lien externe peut pointer dessus.
 - Registre actuel (ne pas réutiliser) :
   - Numérique : `chris-soleil`, `oko`, `2d-en-vrac`, `3d-en-vrac`, `branding`, `prints`,
-    `retouches`, `site-web`, `jeu-ordinateur`, `jeu-mobile`.
+    `retouches`, `affiche-film`, `burning-jack`, `pub-kombucha`, `site-web`,
+    `jeu-ordinateur`, `jeu-mobile`.
   - Photo Pro : `architecture`, `couple-lifestyle`, `studio`, `packshot`, `portrait`.
   - Photo Expressive : `exp-architecture`, `exp-urbain`, `exp-transports`, `exp-portraits`,
     `exp-portraits-rue`, `exp-montagne`, `exp-lumiere`, `exp-obscurite`.
