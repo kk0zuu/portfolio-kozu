@@ -139,9 +139,10 @@ changer l'URL **et** l'empreinte des trois fichiers.
 - **Chemin depuis la racine du site** (`images/…`), jamais relatif au dossier. Les espaces
   doivent être encodés en `%20` dans le HTML (`fond%20accueil.webp`).
 - **Le ratio d'origine ne se change pas** : le cadre suit le fichier (`height: auto`, ou
-  `object-fit: contain` si une hauteur est imposée), jamais `cover` sur un visuel importé —
-  l'image d'ouverture d'un projet comprise. Règle complète et exceptions :
-  `AJOUTER-UN-PROJET.md` §6.1.
+  `object-fit: contain` si une hauteur est imposée), jamais `cover` sur un visuel importé dans
+  la mise en page. Exceptions : l'image d'ouverture d'un projet (`.hero`, plein écran, en
+  `cover`, parce que l'ouverture en volet depuis la vignette s'y raccorde) et les vignettes de
+  navigation. Règle complète : `AJOUTER-UN-PROJET.md` §6.1.
 - **`alt` obligatoire** et descriptif : il sert aussi de légende de secours dans les visionneuses.
 - Sur les pages photo, **`data-caption`** est la légende affichée en grand ; l'écrire avec le
   format existant : `Ville • Sujet et intention`.
@@ -518,6 +519,10 @@ Puis :
   emplacements réservés : quand un contenu arrive, il remplace la case correspondante (et son
   texte dans le tableau `slots` de `chrisHtml`).
 - **La visionneuse ne s'ouvre que sur les visuels marqués.** La page garde `sans-lightbox` (la couche mobile s'en sert) mais ajoute `lightbox-partielle` : `initLightbox` (app.js) ne sort plus dans ce cas, et seules les figures `.lightbox-trigger` s'ouvrent. En portent : les images de collage **sauf `media[0]`** (l'image d'ouverture, qui est aussi la vignette du rayon) et **la première image d'une `section`** (la pièce finie ; les sources qui suivent restent des illustrations). La `#hero` n'en porte jamais. `layout:'galerie'` garde sa propre visionneuse (`.galerie-vue`) : ne pas y ajouter de trigger. `layout:'chris'` n'en a pas.
+- **L'image d'ouverture est en `cover`**, plein écran : c'est le seul visuel rogné d'une page
+  projet. Un `contain` la dézoome à la fin de l'ouverture en volet et casse l'effet (Ian l'a
+  fait retirer le 11/12). Ne pas la confondre avec les visuels de la mise en page, qui gardent
+  leur ratio.
 - Un projet avec **une seule** image n'affiche ni collage ni emplacements (juste texte + hero).
 - `titreHtml()` découpe le nom en morceaux : les mots de plus de 9 lettres sont coupés et les
   symboles `&`, `/`, `·`, `—` sont ignorés. Éviter les noms très longs ou purement

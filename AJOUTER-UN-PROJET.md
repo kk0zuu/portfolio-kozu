@@ -516,9 +516,10 @@ Règles à suivre quand on pose un visuel :
 - Les attributs `width` et `height` de la balise sont les dimensions réelles du fichier : ils
   disent aussi le ratio, et le CSS ne doit pas les contredire à l'écran.
 - Un recadrage volontaire se demande à Ian avant, projet par projet. Les exceptions déjà en
-  place, à **ne pas étendre** : les vignettes du rayon et l'aperçu de catégorie (petites cases
-  de navigation), le collage « Les moches sont de sortie », les cases de Chris & Soleil, les
-  posters du faux lecteur vidéo.
+  place, à **ne pas étendre** : l'image d'ouverture du projet (`.hero`, plein écran en `cover` :
+  l'ouverture en volet depuis la vignette s'y raccorde, et un `contain` la dézoomait à l'arrivée),
+  les vignettes du rayon et l'aperçu de catégorie (petites cases de navigation), le collage
+  « Les moches sont de sortie », les cases de Chris & Soleil, les posters du faux lecteur vidéo.
 
 ```css
 /* correct : le cadre prend le ratio du fichier */

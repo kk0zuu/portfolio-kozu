@@ -172,9 +172,9 @@ h1 em .mot-cache{font-palette:--num-titre;color:var(--blanc)}
 }
 .projet.on{visibility:visible}
 .hero{position:relative;height:100vh;height:100dvh;background:#151517;overflow:hidden}
-/* l'image d'ouverture garde son ratio : elle est centrée, le noir se voit
-   sur les côtés (une affiche 3:4 ne se rogne pas pour remplir l'écran) */
-.hero img,.hero video{width:100%;height:100%;object-fit:contain;display:block}
+/* l'image d'ouverture remplit l'écran : c'est le fond de la page projet, et
+   l'ouverture en volet depuis la vignette doit s'y raccorder sans dézoomer */
+.hero img,.hero video{width:100%;height:100%;object-fit:cover;display:block}
 .hero .v-vide{
   position:absolute;inset:0;display:grid;place-content:center;gap:.7rem;text-align:center;padding:2rem;
   background:repeating-linear-gradient(45deg,#121214 0 11px,#16161a 11px 22px);
