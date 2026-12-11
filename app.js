@@ -62,8 +62,12 @@ if (cursor && !MOBILE_LEGER && POINTEUR_FIN) {
 (function () {
     const topBar = document.querySelector('.top-bar');
     const navBubble = document.querySelector('.nav-bubble');
-    /* mobile : la barre est masquée, la pastille liquide n'a plus rien à suivre */
-    if (!topBar || !navBubble || MOBILE_LEGER || !POINTEUR_FIN) return;
+    /* mobile : la barre est masquée, la pastille liquide n'a plus rien à suivre.
+       On ne teste pas `pointer: fine` : un portable à écran tactile annonce
+       parfois un pointeur grossier alors qu'il affiche l'interface PC, et la
+       pastille disparaissait. Elle se pose sur le lien de la page ; seule la
+       souris la fait suivre, et son absence ne gêne personne. */
+    if (!topBar || !navBubble || MOBILE_LEGER) return;
 
     // Tous les éléments cliquables de la barre : logo + liens nav
     const logoEl = topBar.querySelector('.logo');
