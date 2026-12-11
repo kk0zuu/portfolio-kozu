@@ -238,10 +238,11 @@ endroit où l'on remet volontairement du manuscrit : ne pas étendre l'exception
   Les feuilles sont appelées avec `styles.css?v=20` dans les six pages : **incrémenter ce numéro**
   à chaque retouche de `styles.css`, sinon Ian voit l'ancienne version dans son navigateur.
   **Exceptions** : les boutons rectangulaires de Numérique (« ← Rayon », « son activé »…) et,
-  sur `plastique.html`, les **boosters** (`.pm-pack`, `.pm-slab`, `.pm-foil`) et les **cartes
-  projet** (`.pm-face`) gardent leurs angles droits — leur silhouette de sachet déchiré et leur
-  cadre noir en dépendent. Les commandes de cette page (« voir le projet », flèches, retours)
-  et la fiche projet, elles, prennent les coins arrondis.
+  sur `plastique.html`, les **boosters** (`.pm-pack`, `.pm-slab`, `.pm-foil`) gardent leurs
+  angles droits — leur silhouette de sachet déchiré en dépend. Les **cartes projet**
+  (`.pm-face`) prennent un arrondi de carte à jouer (12 px, demandé le 11/12), dans leur cadre
+  noir. Les commandes de cette page (« voir le projet », flèches, retours) et la fiche projet
+  prennent aussi les coins arrondis.
 - **Hauteurs d'écran en `dvh`** : tout écran plein écrit `100vh` **puis** `100dvh` sur la ligne
   suivante (repli pour les navigateurs qui ignorent `dvh`). C'est le cas du sas (`.sas`), du
   `.hero` de Numérique, de `body.pm-page` sur Plastique, de `photographie.html` (inline et

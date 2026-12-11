@@ -209,8 +209,10 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
 .pm-carte{position:relative;width:100%;aspect-ratio:3/4;transform-style:preserve-3d;
   transition:transform .72s cubic-bezier(.22,.61,.36,1);cursor:none;}
 .pm-carte.retournee{transform:rotateY(180deg);}
+/* angles de carte à jouer : un arrondi court, pris dans le cadre noir ;
+   les boosters (sachets) gardent leurs angles droits. */
 .pm-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
-  border:3px solid #000;box-shadow:10px 10px 0 rgba(0,0,0,.9);overflow:hidden;background:#fff;}
+  border:3px solid #000;border-radius:12px;box-shadow:10px 10px 0 rgba(0,0,0,.9);overflow:hidden;background:#fff;}
 .pm-face img{width:100%;height:100%;object-fit:cover;display:block;}
 .pm-badge{position:absolute;top:.75rem;left:.75rem;font-family:var(--font-bungee);font-size:.55rem;letter-spacing:.08em;
   text-transform:uppercase;background:#0B0B0C;color:#fff;padding:.24rem .55rem;}
