@@ -492,6 +492,29 @@ h1 em .mot-cache{font-palette:--num-titre;color:var(--blanc)}
   .kozu-video--plein{aspect-ratio:3/2}
 }
 
+/* ---------- mini-projets d'une même page ---------- */
+.sec{
+  display:grid;gap:clamp(.9rem,1.8vw,1.5rem);
+  padding-top:clamp(1.6rem,3vw,2.8rem);
+  border-top:1px solid var(--ligne);
+}
+.sec + .kozu,.mr + .sec{margin-top:clamp(2rem,4vw,3.4rem)}
+.sec-tete{display:flex;flex-wrap:wrap;align-items:baseline;gap:.4rem 1.2rem}
+.sec-titre{margin:0;font-family:'Archivo Black',sans-serif;font-size:clamp(1.1rem,2.2vw,1.9rem);line-height:1;text-transform:uppercase;color:var(--blanc)}
+.sec-sous{margin:0;font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:#6d6d6d}
+.sec-corps{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(1.2rem,2.6vw,2.6rem);align-items:start}
+.sec-texte{display:flex;flex-direction:column;gap:clamp(.8rem,1.4vw,1.2rem)}
+.sec-texte p{margin:0;font-size:clamp(.92rem,1.25vw,1.15rem);font-weight:700;line-height:1.45;color:var(--blanc);max-width:40ch}
+.sec-vues{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;min-width:0}
+.sec-img{margin:0;overflow:hidden;background:#151517}
+.sec-img:first-child{grid-column:1/-1}
+.sec-img img{display:block;width:100%;height:auto}
+.sec-legende{margin:0;font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:#6d6d6d}
+@media (max-width:900px){
+  .sec-corps{grid-template-columns:1fr}
+  .sec-vues{grid-template-columns:repeat(2,1fr)}
+}
+
 /* ---------- collage « Les moches sont de sortie » ---------- */
 .moches{
   display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.15fr) minmax(0,1fr);
@@ -1081,8 +1104,23 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
       note: 'Identité, affiche, édition — l’image comme outil de communication.',
       projets: [
         {
-          id:'branding', nom:'Design de marque / branding', discipline:'Branding · Motion · Textile', annee:'2025', layout:'kozu',
+          id:'branding', nom:'Design de marque / branding', discipline:'Branding · Publicité · Motion · Textile', annee:'2025-26', layout:'kozu', sectionsAvant:true,
           texte:"Développement de l'univers visuel de la marque <strong>kozu™</strong>. Du logotype vectoriel aux animations typographiques en boucle, en passant par le flocage textile sur t-shirt et la mise en situation via un mock-up 3D photoréaliste animé sur After Effects.",
+          sections:[
+            {
+              nom:'Ciao Kombucha',
+              sous:'Affiche publicitaire · Montage Photoshop · 2026',
+              texte:"<p>Une campagne publicitaire pour une marque de kombucha : la bouteille tenue à bout de bras devant un visage grimaçant, des canettes colorées en arrière-plan, et l’interface d’une story Instagram détournée pour rendre le pastiche crédible.</p>" +
+                "<p>Le travail tient au détourage des éléments, à leur assemblage par masques de fusion, à une chromie orangée commune et à une hiérarchie de textes nette : l’accroche, la marque, puis les mentions du réseau.</p>",
+              legende:'Images sources : packshot de la bouteille, gamme de canettes et décor du salon.',
+              media:[
+                { src:'images/numerique/pub_kombucha.webp', alt:'Affiche publicitaire Ciao Kombucha en forme de story Instagram : bouteille citron tenue à bout de bras, visage grimaçant, canettes colorées', w:1800, h:2400 },
+                { src:'images/numerique/pub_kombucha_bouteille.webp', alt:'Packshot de la bouteille Ciao Kombucha saveur citron, étiquette jaune et bleue sur fond bleu', w:1926, h:2400 },
+                { src:'images/numerique/pub_kombucha_canettes.webp', alt:'Gamme de canettes Ciao Kombucha colorées, vues en contre-plongée', w:2400, h:1350 },
+                { src:'images/numerique/pub_kombucha_salon.webp', alt:'Salon aménagé en alcôve de bois clair : canapé orange, table basse blanche, écran mural', w:2400, h:1383 }
+              ]
+            }
+          ],
           media:[
             { t:'image', src:'images/numerique/05_1e365268da58e8032271a4e990033a76.webp', alt:'kozu™ — logotype' },
             { t:'image', src:'images/numerique/06_9e58fb5af1259c036b72a99efca7edfd.webp', alt:'kozu™ — flocage textile' },
@@ -1104,6 +1142,17 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
         {
           id:'retouches', nom:'Retouches expérimentales', discipline:'Lightroom · Photoshop', annee:'2024', layout:'retouches',
           texte:"Lorsque je retouche mes photos, j’apprécie parfois me tenter à autre chose, sortir de ma zone de confort. En détournant les courbes de tonalité et l’étalonnage de Lightroom et Photoshop, chaque cliché devient une toile numérique à l’ambiance singulière.",
+          sections:[
+            {
+              nom:'Ce qu’il reste de la lumière',
+              sous:'Affiche de film · Montage Photoshop · 2026',
+              texte:"<p>L’affiche d’un film qui n’existe pas : un homme au bord d’un toit, un immeuble, un vol d’oiseaux et un ciel traversé d’une nuée rose. Elle reprend les codes du genre — le réalisateur, les prix, les logos de studios — pour donner l’illusion d’une vraie sortie en salle.</p>" +
+                "<p>Plusieurs photographies sont assemblées par masques de fusion, le ciel est retravaillé en chromie, et le titre en script jaune porte seul l’ambiance mélancolique.</p>",
+              media:[
+                { src:'images/numerique/affiche_film.webp', alt:'Affiche du film « Ce qu’il reste de la lumière » : immeuble sous un ciel bleu traversé d’une nuée rose, homme suspendu au bord du toit, oiseaux, titre en script jaune', w:1800, h:2400 }
+              ]
+            }
+          ],
           media:[
             { t:'image', src:'images/numerique/10_4a9b52a1b7d5fca22259fb7739f55070.webp', alt:'Retouche — tonalités solaires' },
             { t:'image', src:'images/numerique/11_bada61941b265902d7e718db9c03b481.webp', alt:'Retouche — contraste crépusculaire' },
@@ -1113,24 +1162,10 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
           ]
         },
         {
-          id:'affiche-film', nom:'Ce qu’il reste de la lumière', discipline:'Affiche de film · Montage Photoshop', annee:'2026',
-          texte:"Affiche de film pour un long-métrage fictif : un immeuble haussmannien au crépuscule, un homme suspendu au bord du toit et une nuée d’oiseaux qui s’envole. Le montage assemble plusieurs prises de vue sous un ciel traversé d’une nuée rose, puis la typographie script jaune et les mentions de festival viennent poser le ton mélancolique.",
-          media:[
-            { t:'image', src:'images/numerique/affiche_film.webp', alt:'Affiche du film « Ce qu’il reste de la lumière » : immeuble haussmannien sous un ciel bleu traversé d’une nuée rose, homme suspendu au bord du toit, oiseaux, titre en script jaune' }
-          ]
-        },
-        {
           id:'burning-jack', nom:'Burning Jack', discipline:'Affiche · Illustration', annee:'2026',
           texte:"Affiche pour une nuit d’Halloween à Salem : une citrouille-taureau noire plantée sur un pieu, des flammes orange et des silhouettes inquiètes. La composition joue la trame d’impression, les aplats noirs et une typographie psychédélique pour un rendez-vous de quartier à cinq dollars.",
           media:[
             { t:'image', src:'images/numerique/affiche_burning_jack.webp', alt:'Affiche « Burning Jack » : citrouille-taureau noire sur un pieu, flammes orange tramées, typographie psychédélique, Salem, 31 octobre 2026' }
-          ]
-        },
-        {
-          id:'pub-kombucha', nom:'Pub Ciao Kombucha', discipline:'Publicité · Story Instagram', annee:'2026',
-          texte:"Mise en situation publicitaire d’une marque de kombucha : une story Instagram détournée, entre une main qui brandit la bouteille citron, un visage grimaçant dans un salon et des canettes colorées au second plan. L’image finale garde l’interface du réseau pour rendre le pastiche plus crédible.",
-          media:[
-            { t:'image', src:'images/numerique/pub_kombucha.webp', alt:'Story Instagram publicitaire pour Ciao Kombucha : main tenant une bouteille citron devant un visage grimaçant, canettes colorées au second plan' }
           ]
         }
       ]
@@ -1666,6 +1701,29 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
     '</div>';
   }
 
+  /* Mini-projets d'une même page : chaque entrée de `sections` a son titre,
+     son texte et ses images. L'ordre du tableau est l'ordre de lecture. */
+  function sectionsHtml(p) {
+    if (!p.sections) return '';
+    return p.sections.map(function (s) {
+      var vues = (s.media || []).map(function (m) {
+        return '<figure class="sec-img"><img src="' + m.src + '" alt="' + (m.alt || '') +
+          '" width="' + m.w + '" height="' + m.h + '" loading="lazy" decoding="async" /></figure>';
+      }).join('');
+      return '<section class="sec">' +
+        '<div class="sec-tete">' +
+          '<h3 class="sec-titre">' + s.nom + '</h3>' +
+          (s.sous ? '<p class="sec-sous">' + s.sous + '</p>' : '') +
+        '</div>' +
+        '<div class="sec-corps">' +
+          '<div class="sec-texte">' + s.texte + '</div>' +
+          '<div class="sec-vues">' + vues + '</div>' +
+        '</div>' +
+        (s.legende ? '<p class="sec-legende">' + s.legende + '</p>' : '') +
+      '</section>';
+    }).join('');
+  }
+
   /* Lecteur vidéo façon plateforme : média à gauche, recommandations à droite */
   function lecteurMedia(v) {
     if (v && v.src) {
@@ -2133,9 +2191,9 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
     if (p.layout === 'moches') {
       corps = collageMoches(p);
     } else if (p.layout === 'kozu') {
-      corps = collageKozu(p);
+      corps = (p.sectionsAvant ? sectionsHtml(p) : '') + collageKozu(p);
     } else if (p.layout === 'retouches') {
-      corps = collageRetouches(p);
+      corps = collageRetouches(p) + sectionsHtml(p);
     } else if (p.layout === 'galerie') {
       corps = sectionModelSheets() + galerieHtml(p) + (p.lineTests ? sectionLineTests(p) : '');
     } else if (p.layout === 'lecteur') {

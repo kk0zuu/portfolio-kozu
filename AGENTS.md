@@ -132,7 +132,7 @@ changer l'URL **et** l'empreinte des trois fichiers.
 - **Un dossier par domaine**, fichiers nommés `<numéro>_<hash>.webp` (issus de l'outil
   d'import de Ian) ou noms parlants pour les cas spéciaux
   (`diapo_amsterdam_canal.webp`, `fond accueil.webp`).
-- **Tout est en WebP** depuis la conversion du 21/11 (commit `4db6742`) : 138 fichiers, ~33 Mo.
+- **Tout est en WebP** depuis la conversion du 21/11 (commit `4db6742`) : 141 fichiers, ~35 Mo.
   Seuls les SVG (cinq favicons d'étoile, les 18 logos de logiciels) et le CV (PDF) ne le sont
   pas. Les noms gardent le hash
   d'origine, seule l'extension a changé : ne pas renommer au passage.
@@ -401,6 +401,8 @@ Champs d'un projet :
 | `media` | oui (sauf jeu) | `[{ t:'image'\|'video', src:'images/…', alt:'…' }]` |
 | `layout` | non | `'moches'`, `'kozu'`, `'retouches'`, `'galerie'`, `'lecteur'` |
 | `lineTests` | non | booléen, **uniquement** avec `layout:'galerie'` |
+| `sections` | non | mini-projets d'une même page : `[{ nom, sous, texte, legende, media:[{src, alt, w, h}] }]`, rendus en `<section class="sec">` (titre, texte à gauche, images à droite). Utilisé par `branding` (Ciao Kombucha) et `retouches` (affiche de film) ; les `media` y passent `w`/`h` réels, contrairement à ceux du projet. |
+| `sectionsAvant` | non | booléen : les `sections` passent **avant** le collage (utile quand le premier mini-projet doit ouvrir la page, comme Ciao Kombucha devant kozu™). Sans lui, elles suivent le collage. |
 | `sousTitre` | non | `layout:'lecteur'` seulement |
 | `videos` | si lecteur | `[{ titre, src, poster, duree }]` (`src:null` → emplacement « à venir ») |
 | `game` | non | `'desktop'` ou `'mobile'` (jeu) |
