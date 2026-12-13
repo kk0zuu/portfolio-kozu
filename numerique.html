@@ -2615,11 +2615,12 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
 
     var h = regle.clientHeight;
     if (!h) return;
-    /* le ruban ne fait qu'une fois et demie la fenêtre : les grandes
-       graduations restent proches les unes des autres, donc le ruban
-       avance lentement par rapport au défilement. Chaque étape garde son
-       palier : la graduation arrive au milieu quand le titre y arrive. */
-    var ruban = Math.round(h * 1.4);
+    /* le ruban dépasse à peine la fenêtre : les grandes graduations restent
+       proches les unes des autres, donc le ruban avance lentement par
+       rapport au défilement et plusieurs étapes tiennent dans l'écran.
+       Chaque étape garde son palier : la graduation arrive au milieu quand
+       le titre y arrive. */
+    var ruban = Math.round(h * 1.15);
     regleRuban.style.height = ruban + 'px';
     regleH = h;
     regleLongueur = ruban;
@@ -2671,7 +2672,7 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
       var de = i === 0 ? 0 : etapes[i - 1].y;
       var a = i === etapes.length ? ruban : etapes[i].y;
       var ecart = a - de;
-      var n = Math.max(0, Math.round(ecart / 10) - 1);
+      var n = Math.max(0, Math.round(ecart / 7) - 1);
       for (var k = 1; k <= n; k++) {
         var petit = document.createElement('i');
         var y = de + ecart * k / (n + 1);
