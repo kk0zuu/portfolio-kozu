@@ -291,6 +291,13 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
   transform:translateY(100%);visibility:hidden;
   transition:transform .8s cubic-bezier(.76,0,.24,1),visibility .8s;}
 .pm-fenetre.on{transform:none;visibility:visible;}
+/* sur PC, la fenêtre projet s'arrête sous la barre du haut : elle reste
+   visible et cliquable pendant qu'on lit une fiche. Le bouton « ← Cartes »
+   descend avec elle, sinon il passerait sous la barre. */
+@media (min-width: 769px){
+  .pm-fenetre{top:4.5rem}
+  .pm-fenetre .pm-retour{top:5.05rem}
+}
 .pm-retour{position:fixed;top:1rem;left:clamp(1rem,3vw,2.4rem);z-index:1610;
   background:rgba(11,11,12,.85);border:1px solid rgba(255,255,255,.34);color:#fff;
   font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;padding:.62rem 1rem;cursor:none;
