@@ -254,7 +254,7 @@ h1 em .mot-cache{font-palette:--num-titre;color:var(--blanc)}
 .regle{display:none}
 @media (min-width:768px){
   .regle{
-    --regle-trait:rgba(255,255,255,.26);
+    --regle-trait:rgba(255,255,255,.34);
     --regle-sb:0px; /* largeur de la barre de défilement, posée par le script */
     position:fixed;right:calc(4px + var(--regle-sb));top:50%;
     transform:translateY(-50%);z-index:1205;
@@ -269,7 +269,7 @@ h1 em .mot-cache{font-palette:--num-titre;color:var(--blanc)}
   .regle-ruban{position:absolute;top:0;right:0;width:64px;height:0;will-change:transform}
   .regle-trace{position:absolute;inset:0;pointer-events:none}
   .regle-fil{position:absolute;top:0;bottom:0;right:0;width:1px;background:rgba(255,255,255,.13)}
-  .regle-petit{position:absolute;right:0;width:5px;height:1px;background:var(--regle-trait)}
+  .regle-petit{position:absolute;right:0;width:6px;height:1px;background:var(--regle-trait)}
   .regle-reperes{position:absolute;inset:0}
   .regle-repere{
     position:absolute;right:0;width:28px;height:18px;margin:0;padding:0;
@@ -284,8 +284,15 @@ h1 em .mot-cache{font-palette:--num-titre;color:var(--blanc)}
   .regle-repere:hover::before,.regle-repere:focus-visible::before{width:22px;background:rgba(255,255,255,.72)}
   /* c'est la graduation au centre qui sert d'indicateur : elle seule
      devient magenta, qu'elle soit une grande ou une petite graduation */
-  .regle-petit.centre{width:8px;height:2px;background:var(--neon)}
-  .regle-repere.centre::before{width:24px;height:2px;background:var(--neon)}
+  /* sur une petite graduation, l'indicateur reste discret : magenta
+     translucide, comme un repère en veille */
+  .regle-petit.centre{width:8px;height:2px;background:rgba(255,0,255,.48)}
+  /* sur une grande graduation, il s'allume franchement : c'est le point
+     important de la règle */
+  .regle-repere.centre::before{
+    width:28px;height:2px;background:var(--neon);
+    box-shadow:0 0 8px rgba(255,0,255,.45);
+  }
   .regle-repere:focus-visible{outline:1px solid var(--neon);outline-offset:2px}
   .regle-nom{
     position:absolute;right:28px;top:50%;
@@ -2462,6 +2469,7 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
   var regleH = 0;        /* hauteur de la fenêtre */
   var regleLongueur = 0; /* longueur du ruban gradué */
   var regleTraits = [];  /* toutes les graduations, grandes et petites, avec leur y */
+  var regleCarte = [];   /* points du ruban : défilement → hauteur, avec paliers */
   var regleCentre = null;
 
   /* Sources d'étapes, dans l'ordre de lecture : la première qui trouve
@@ -2492,7 +2500,7 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
         /* innerText garde une espace aux <br>, textContent les colle */
         var nom = (titre.innerText || titre.textContent || '')
           .replace(/^\s*\d+\s*/, '').replace(/\s+/g, ' ').trim();
-        if (nom) trouvees.push({ el: bloc, nom: nom });
+        if (nom) trouvees.push({ el: bloc, nom: nom, titre: titre });
       });
     });
     if (trouvees.length) {
@@ -2517,6 +2525,7 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
     regleReperes.replaceChildren();
     regleEtapes = [];
     regleTraits = [];
+    regleCarte = [];
     regleCentre = null;
     if (!projetCourant || !regleDemandeVue()) return;
 
@@ -2538,14 +2547,33 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
 
     var haut = projet.getBoundingClientRect().top;
     var range = Math.max(1, projet.scrollHeight - projet.clientHeight);
-    /* une étape passe au milieu du ruban quand son titre arrive à la ligne
-       de lecture (38 % de l'écran) : c'est la même ancre que l'état actif */
-    var ancre = Math.min(projet.clientHeight * 0.38, 320);
+    /* une étape passe au milieu du ruban quand son titre arrive au milieu
+       de l'écran : on peut alors relier les deux d'un trait horizontal */
+    var ancre = projet.clientHeight * 0.5;
+    /* aimant : le ruban s'arrête sur chaque grande graduation pendant une
+       cinquantaine de pixels de défilement, le temps de la marquer */
+    var verrou = Math.round(Math.min(70, Math.max(40, projet.clientHeight * 0.06)));
+    regleCarte = [{ s: 0, y: 0 }];
     etapes.forEach(function (e) {
-      e.doc = e.el.getBoundingClientRect().top - haut + projet.scrollTop;
+      /* on cale sur le milieu du titre, pas sur le haut du bloc : quand la
+         grande graduation est au milieu, le titre est sur la même ligne */
+      var ref = e.titre || e.el;
+      var tr = ref.getBoundingClientRect();
+      e.doc = tr.top + tr.height / 2 - haut + projet.scrollTop;
       e.f = Math.min(1, Math.max(0, (e.doc - ancre) / range));
+      e.a = e.f * range;
       e.y = e.f * ruban;
+      /* deux points de même y : le ruban ne bouge pas entre eux */
+      var dernier = regleCarte[regleCarte.length - 1].s;
+      var debut = Math.max(dernier + 12, e.a - verrou);
+      var fin = Math.min(range - 6, Math.max(debut + 24, e.a + verrou));
+      if (debut >= range - 6) return;
+      regleCarte.push({ s: debut, y: e.y });
+      regleCarte.push({ s: fin, y: e.y });
     });
+    if (regleCarte[regleCarte.length - 1].s < range) {
+      regleCarte.push({ s: range, y: ruban });
+    }
 
     var fil = document.createElement('span');
     fil.className = 'regle-fil';
@@ -2590,9 +2618,27 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
     regleRouler();
   }
 
+  /* hauteur du ruban pour une position de défilement donnée */
+  function reglePosition(s) {
+    var c = regleCarte;
+    if (!c || c.length < 2) return 0;
+    if (s <= c[0].s) return c[0].y;
+    for (var i = 1; i < c.length; i++) {
+      if (s <= c[i].s) {
+        var a = c[i - 1], b = c[i];
+        var t = (s - a.s) / Math.max(1, b.s - a.s);
+        return a.y + (b.y - a.y) * t;
+      }
+    }
+    return c[c.length - 1].y;
+  }
+
   function regleAller(e) {
     var doux = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-    var y = e.el.getBoundingClientRect().top - projet.getBoundingClientRect().top + projet.scrollTop - 10;
+    /* le titre vient au milieu : la graduation se pose sur la même ligne */
+    var ref = e.titre || e.el;
+    var tr = ref.getBoundingClientRect();
+    var y = tr.top + tr.height / 2 - projet.getBoundingClientRect().top + projet.scrollTop - projet.clientHeight / 2;
     projet.scrollTo({ top: Math.max(0, y), behavior: doux ? 'smooth' : 'auto' });
   }
 
@@ -2604,9 +2650,11 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
 
     var range = Math.max(1, projet.scrollHeight - projet.clientHeight);
     var p = Math.min(1, Math.max(0, projet.scrollTop / range));
-    /* le point p du ruban vient au milieu : les graduations montent, celle
-       qui arrive au centre devient l'indicateur magenta */
-    regleRuban.style.transform = 'translate3d(0,' + (h / 2 - p * ruban).toFixed(2) + 'px,0)';
+    /* hauteur du ruban pour ce défilement : droite entre deux étapes, plate
+       autour de chacune. Le ruban ralentit donc et s'arrête sur les grandes
+       graduations, au lieu de suivre le défilement à la même vitesse */
+    var yRuban = reglePosition(projet.scrollTop);
+    regleRuban.style.transform = 'translate3d(0,' + (h / 2 - yRuban).toFixed(2) + 'px,0)';
 
     /* on ne la montre qu'une fois l'image d'ouverture dépassée */
     var visible = projet.scrollTop > Math.max(180, projet.clientHeight * 0.5);
@@ -2614,7 +2662,7 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
 
     /* la graduation la plus proche du milieu devient magenta : elle sert
        d'indicateur, il n'y a pas d'élément séparé dans la règle */
-    var cible = p * ruban;
+    var cible = yRuban;
     var proche = null;
     var ecartTrait = Infinity;
     for (var t = 0; t < regleTraits.length; t++) {

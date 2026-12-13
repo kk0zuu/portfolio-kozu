@@ -224,7 +224,12 @@ barre, puis Lecture ; le compteur doit suivre et s'arrêter à la dernière éta
 Chaque fiche projet porte, au bord droit, une **règle de progression en ruban** : une grande
 graduation par section nommée, de petites graduations entre elles, espacées selon la longueur
 réelle de la fiche. La graduation qui passe au milieu de la règle devient magenta : il n'y a pas
-d'élément d'indicateur séparé, ce sont les graduations qui défilent. La règle n'apparaît qu'une
+d'élément d'indicateur séparé, ce sont les graduations qui défilent. Sur une grande graduation,
+elle s'allume en magenta plein et le ruban **s'arrête** une cinquantaine de pixels de
+défilement (l'aimant qui marque l'étape) ; sur une petite, elle reste magenta translucide et le
+ruban glisse. Une étape est calée sur le **milieu de son titre** : quand sa graduation est au
+milieu de la règle, le titre est sur la même ligne, au milieu de l'écran. Entre deux étapes, le
+ruban avance donc plus lentement que le défilement. La règle n'apparaît qu'une
 fois l'image d'ouverture dépassée, et
 s'efface si l'on remonte dessus. Un clic sur un repère défile doucement jusqu'à l'étape ; son nom
 s'affiche au survol et au focus clavier. La règle est masquée sous 768 px.

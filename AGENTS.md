@@ -547,7 +547,14 @@ Puis :
   ne pas les écrire dans les données.
 - **La règle d'étapes du bord droit** (`#regleProjet`) est un **ruban** : les graduations
   défilent (`translate3d` du `.regle-ruban`, une fois par image) et celle qui passe au milieu
-  devient magenta. Il n'y a **pas** d'élément d'indicateur séparé. Elle se construit toute seule : une graduation par `section.sec`,
+  devient magenta. Il n'y a **pas** d'élément d'indicateur séparé. Une **grande** graduation
+  prend un magenta plein et le ruban **s'arrête** une cinquantaine de pixels de défilement
+  autour d'elle (aimant) ; une **petite** prend un magenta translucide et le ruban glisse.
+  Chaque étape est calée sur le **milieu de son titre** (`.cs-kick`, `.sec-titre`…) : quand
+  la graduation est au milieu de la règle, le titre est au milieu de l'écran, sur la même
+  ligne. La position du ruban se lit donc dans `regleCarte` (points défilement → hauteur,
+  avec un palier par étape), pas dans une fraction linéaire : entre deux étapes le ruban
+  avance plus lentement que le défilement. Elle se construit toute seule : une graduation par `section.sec`,
   `section.cs-bloc`, `section.ms`, `.galerie` ou `section.lt`, lue dans `REGLE_SOURCES` (le
   script de la page). Une nouvelle mise en page qui découpe la fiche en chapitres doit y être
   ajoutée, sinon elle n'aura qu'une graduation. Elle n'apparaît qu'une fois l'image d'ouverture
