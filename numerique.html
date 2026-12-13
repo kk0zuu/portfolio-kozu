@@ -2560,9 +2560,11 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
 
     var h = regle.clientHeight;
     if (!h) return;
-    /* le ruban est trois fois plus long que la fenêtre : il défile et la
-       règle garde une densité lisible */
-    var ruban = Math.round(h * 3);
+    /* le ruban ne fait qu'une fois et demie la fenêtre : les grandes
+       graduations restent proches les unes des autres, donc le ruban
+       avance lentement par rapport au défilement. Chaque étape garde son
+       palier : la graduation arrive au milieu quand le titre y arrive. */
+    var ruban = Math.round(h * 1.4);
     regleRuban.style.height = ruban + 'px';
     regleH = h;
     regleLongueur = ruban;
@@ -2581,7 +2583,7 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
     var ancre = projet.clientHeight * 0.5;
     /* aimant : le ruban s'arrête sur chaque grande graduation pendant une
        cinquantaine de pixels de défilement, le temps de la marquer */
-    var verrou = Math.round(Math.min(70, Math.max(40, projet.clientHeight * 0.06)));
+    var verrou = Math.round(Math.min(56, Math.max(32, projet.clientHeight * 0.05)));
     regleCarte = [{ s: 0, y: 0 }];
     etapes.forEach(function (e) {
       /* on cale sur le milieu du titre, pas sur le haut du bloc : quand la
