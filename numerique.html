@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Bebas+Neue&family=Bungee&family=Cinzel:wght@900&family=Nabla:EDPT@0..200&EHLT@0..2&family=Playfair+Display:ital,wght@1,900&family=Space+Grotesk:wght@400;500;700&family=Special+Elite&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=26" />
+<link rel="stylesheet" href="styles.css?v=27" />
 <link rel="stylesheet" href="jeux.css" />
 <style>
 :root{
@@ -482,19 +482,19 @@ h1 em .mot-cache{font-palette:--num-titre;color:var(--blanc)}
 .tl-scene[data-glisse]{border-color:rgba(255,0,255,.5)}
 .tl-pas{
   position:absolute;right:.6rem;bottom:.6rem;padding:.22rem .55rem;
-  border:1px solid var(--ligne);border-radius:8px;background:rgba(11,11,12,.8);
+  border:1px solid var(--ligne);border-radius: var(--radius-sm);background:rgba(11,11,12,.8);
   font-size:.62rem;letter-spacing:.14em;color:#dcdcdc;font-variant-numeric:tabular-nums;
 }
 .tl-barre{display:flex;align-items:center;width:100%}
 .tl-range{-webkit-appearance:none;appearance:none;flex:1;min-width:0;height:28px;background:transparent;cursor:none}
-.tl-range::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:rgba(255,255,255,.22)}
+.tl-range::-webkit-slider-runnable-track{height:4px;border-radius:var(--radius-sm);background:rgba(255,255,255,.22)}
 .tl-range::-webkit-slider-thumb{
   -webkit-appearance:none;appearance:none;width:18px;height:18px;margin-top:-7px;
   border:2px solid #fff;border-radius:50%;background:var(--neon);box-shadow:0 2px 8px rgba(0,0,0,.45);
 }
-.tl-range::-moz-range-track{height:4px;border-radius:4px;background:rgba(255,255,255,.22)}
+.tl-range::-moz-range-track{height:4px;border-radius:var(--radius-sm);background:rgba(255,255,255,.22)}
 .tl-range::-moz-range-thumb{width:16px;height:16px;border:2px solid #fff;border-radius:50%;background:var(--neon)}
-.tl-range:focus-visible{outline:2px solid var(--neon);outline-offset:4px;border-radius:8px}
+.tl-range:focus-visible{outline:2px solid var(--neon);outline-offset:4px;border-radius: var(--radius-sm)}
 
 /* ---------- collage « Les moches sont de sortie » ---------- */
 .moches{
@@ -684,14 +684,14 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
            pas d'Archivo Black géant (demandé par Ian le 23/11) */
         .cs-chapeau{margin:0;max-width:64ch;font-size:clamp(.98rem,1.2vw,1.12rem);line-height:1.75;color:#bdbdbd}
         .cs-chapeau em{font-style:normal;color:var(--cs-soleil)}
-        .cs-fiche{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;margin:0;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.1);border-radius:12px;overflow:hidden}
+        .cs-fiche{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;margin:0;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.1);border-radius: var(--radius);overflow:hidden}
         .cs-fiche > div{display:grid;gap:.45rem;align-content:start;padding:1rem 1.05rem;background:#0d0d0f}
         .cs-fiche dt{margin:0;font-size:.54rem;letter-spacing:.2em;text-transform:uppercase;color:#6f6f6f}
         .cs-fiche dd{margin:0;font-size:.8rem;line-height:1.5;color:#d2d2d2}
 
         /* l'éclipse, dessinée en CSS */
         .cs-cosm{
-            position:relative;aspect-ratio:5/4;border-radius:16px;overflow:hidden;
+            position:relative;aspect-ratio:5/4;border-radius: var(--radius);overflow:hidden;
             border:1px solid rgba(255,255,255,.09);
             background:radial-gradient(circle at 70% 40%,rgba(245,192,68,.18),transparent 46%),
                        radial-gradient(circle at 16% 82%,rgba(180,87,206,.16),transparent 52%),#08080A;
@@ -711,9 +711,9 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
         .cs-astres span{font-size:.82rem;line-height:1.65;color:#a6a6a6}
 
         .cs-persos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1rem,2vw,1.6rem)}
-        .cs-perso{position:relative;display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:clamp(.9rem,1.8vw,1.5rem);align-items:start;padding:clamp(1rem,1.6vw,1.3rem);border:1px solid rgba(255,255,255,.09);border-radius:16px;background:#0d0d0f;overflow:hidden}
+        .cs-perso{position:relative;display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:clamp(.9rem,1.8vw,1.5rem);align-items:start;padding:clamp(1rem,1.6vw,1.3rem);border:1px solid rgba(255,255,255,.09);border-radius: var(--radius);background:#0d0d0f;overflow:hidden}
         .cs-perso::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(155deg,rgba(255,255,255,.05),transparent 55%)}
-        .cs-perso figure{margin:0;border-radius:12px;overflow:hidden;background:#08080A}
+        .cs-perso figure{margin:0;border-radius: var(--radius);overflow:hidden;background:#08080A}
         .cs-perso img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover}
         .cs-perso-txt{display:grid;gap:.65rem;align-content:start}
         .cs-tag{margin:0;font-size:.54rem;letter-spacing:.2em;text-transform:uppercase;color:var(--cs-accent,var(--cs-soleil))}
@@ -724,15 +724,15 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
         .cs-detail li::before{content:"";position:absolute;left:0;top:.42rem;width:4px;height:4px;border-radius:50%;background:var(--cs-accent,var(--cs-soleil))}
 
         .cs-rech{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-        .cs-rech figure{margin:0;display:grid;gap:.6rem;padding:8px;border:1px solid rgba(255,255,255,.08);border-radius:12px;background:#0d0d0f}
-        .cs-rech img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;background:#08080A}
+        .cs-rech figure{margin:0;display:grid;gap:.6rem;padding:8px;border:1px solid rgba(255,255,255,.08);border-radius: var(--radius);background:#0d0d0f}
+        .cs-rech img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius: var(--radius);background:#08080A}
         .cs-rech figcaption{font-size:.56rem;letter-spacing:.14em;text-transform:uppercase;line-height:1.45;color:#7d7d7d}
         .cs-rech--large{grid-column:1/-1}
         .cs-rech--large img{aspect-ratio:auto;height:auto;object-fit:contain}
         .cs-rech-note{margin:0;max-width:70ch;font-size:.76rem;line-height:1.7;color:#8f8f8f}
 
         .cs-concept{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:10px}
-        .cs-concept figure{position:relative;margin:0;border-radius:12px;overflow:hidden;background:#08080A}
+        .cs-concept figure{position:relative;margin:0;border-radius: var(--radius);overflow:hidden;background:#08080A}
         .cs-concept img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
         .cs-concept figcaption{position:absolute;left:0;right:0;bottom:0;padding:2.2rem .8rem .7rem;font-size:.54rem;letter-spacing:.14em;text-transform:uppercase;line-height:1.5;color:#c9c9c9;background:linear-gradient(transparent,rgba(6,6,8,.92))}
 
@@ -740,7 +740,7 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
            ne porte plus que le chiffre romain qui ouvre la case */
         .cs-actes{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
         .cs-acte{position:relative;display:flex;flex-direction:column;padding:1.25rem 1.2rem 1.35rem;
-            border:1px solid rgba(255,255,255,.07);border-radius:12px;background:#0d0d0f}
+            border:1px solid rgba(255,255,255,.07);border-radius: var(--radius);background:#0d0d0f}
         .cs-acte-num{display:block;font-family:'Archivo Black',sans-serif;font-size:1.35rem;
             line-height:1;letter-spacing:.02em;color:var(--teinte)}
         /* « Acte I » reste lu par les lecteurs d'écran, le chiffre le dit à l'œil */
@@ -751,18 +751,18 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
         .cs-acte p{margin:0;font-size:.78rem;line-height:1.66;color:#989898}
 
         .cs-da{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-        .cs-da article{display:grid;gap:.7rem;align-content:start;padding:clamp(1.1rem,1.8vw,1.6rem);border:1px solid rgba(255,255,255,.08);border-radius:12px;background:#0d0d0f}
+        .cs-da article{display:grid;gap:.7rem;align-content:start;padding:clamp(1.1rem,1.8vw,1.6rem);border:1px solid rgba(255,255,255,.08);border-radius: var(--radius);background:#0d0d0f}
         .cs-da h4{margin:0;font-family:'Archivo Black',sans-serif;font-size:.9rem;text-transform:uppercase;letter-spacing:.01em;color:#EDEDED}
         .cs-da p{margin:0;font-size:.82rem;line-height:1.72;color:#a3a3a3}
         .cs-nuancier{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:.3rem}
-        .cs-nuancier i{display:block;height:44px;border-radius:8px}
+        .cs-nuancier i{display:block;height:44px;border-radius: var(--radius)}
         .cs-nuancier-legende{display:flex;justify-content:space-between;gap:1rem;font-size:.54rem;letter-spacing:.14em;text-transform:uppercase;color:#6a6a6a}
 
         .cs-etat{margin:0;display:grid;border-top:1px solid rgba(255,255,255,.1)}
         .cs-etat-ligne{display:grid;grid-template-columns:minmax(0,15ch) minmax(0,1fr) auto;gap:1.2rem;align-items:center;padding:.85rem 0;border-bottom:1px solid rgba(255,255,255,.1)}
         .cs-etat-ligne b{font-size:.82rem;font-weight:500;color:#E4E4E4}
         .cs-etat-ligne span{font-size:.76rem;line-height:1.55;color:#8d8d8d}
-        .cs-etat-tag{justify-self:end;padding:.28rem .55rem;border-radius:8px;border:1px solid rgba(255,255,255,.16);font-size:.52rem;letter-spacing:.18em;text-transform:uppercase;color:#b5b5b5;white-space:nowrap}
+        .cs-etat-tag{justify-self:end;padding:.28rem .55rem;border-radius: var(--radius-sm);border:1px solid rgba(255,255,255,.16);font-size:.52rem;letter-spacing:.18em;text-transform:uppercase;color:#b5b5b5;white-space:nowrap}
         .cs-etat-tag--fait{background:var(--cs-soleil);border-color:var(--cs-soleil);color:#0B0B0C}
         .cs-etat-tag--encours{border-color:rgba(180,87,206,.65);color:#C68BD8}
         .cs-etat-tag--avenir{border-style:dashed;color:#6f6f6f}
@@ -770,7 +770,7 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
         .cs-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
         .cs-slot{
             position:relative;display:grid;gap:.5rem;align-content:start;min-height:172px;
-            padding:1.2rem 1.2rem 1.35rem;border:1px solid rgba(255,255,255,.12);border-radius:12px;
+            padding:1.2rem 1.2rem 1.35rem;border:1px solid rgba(255,255,255,.12);border-radius: var(--radius);
             background:linear-gradient(180deg,rgba(255,255,255,.028),transparent 68%),#0b0b0d;
             overflow:hidden;transition:border-color .3s ease;
         }
@@ -779,11 +779,11 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
         .cs-slot-num{font-family:'Archivo Black',sans-serif;font-size:.58rem;letter-spacing:.14em;color:var(--cs-soleil)}
         .cs-slot b{font-size:.88rem;font-weight:500;line-height:1.3;color:#E4E4E4}
         .cs-slot p{margin:0;font-size:.75rem;line-height:1.66;color:#8b8b8b}
-        .cs-slot em{justify-self:start;margin-top:.35rem;padding:.24rem .5rem;border-radius:8px;border:1px solid rgba(255,255,255,.14);font-style:normal;font-size:.5rem;letter-spacing:.18em;text-transform:uppercase;color:#5f5f5f}
+        .cs-slot em{justify-self:start;margin-top:.35rem;padding:.24rem .5rem;border-radius: var(--radius-sm);border:1px solid rgba(255,255,255,.14);font-style:normal;font-size:.5rem;letter-spacing:.18em;text-transform:uppercase;color:#5f5f5f}
         .cs-fin{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.6rem 2rem;padding-top:1.1rem;border-top:1px solid rgba(255,255,255,.1);font-size:.58rem;letter-spacing:.16em;text-transform:uppercase;color:#6d6d6d}
         /* retour en haut, en bas de la fiche : discret, même famille de formes */
         .cs-haut-bloc{margin:2.4rem 0 0;text-align:center}
-        .cs-haut{background:none;border:1px solid rgba(255,255,255,.16);border-radius:12px;color:#8c8c8c;
+        .cs-haut{background:none;border:1px solid rgba(255,255,255,.16);border-radius: var(--radius);color:#8c8c8c;
             font:inherit;font-size:.58rem;letter-spacing:.16em;text-transform:uppercase;
             padding:.58rem 1.05rem;cursor:none;transition:color .25s ease,border-color .25s ease,background .25s ease}
         .cs-haut:hover{color:#EDEDED;border-color:rgba(255,255,255,.45);background:rgba(255,255,255,.04)}
@@ -811,22 +811,26 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
            changent, rien d'autre. --- */
         .frame, .v-img, .gal figure, .galerie-item, .yt-image, .yt-carte,
         .yt-slot, .moches-img, .volet, .slot, .lt-img, .ms-img {
-            border-radius: 12px;
+            border-radius: var(--radius);
         }
 
         .hero, .projet, .game-wrap, .rayon, .portes-panneau {
-            border-radius: 16px;
+            border-radius: var(--radius);
         }
 
         .gal img, .gal video, .galerie-item img, .yt-vignette {
-            border-radius: 10px;
+            border-radius: var(--radius);
         }
 
-        .lt-tag, .ms-boite {
-            border-radius: 8px;
+        .lt-tag {
+            border-radius: var(--radius-sm);
+        }
+
+        .ms-boite {
+            border-radius: var(--radius);
         }
 </style>
-    <link rel="stylesheet" href="mobile.css?v=126" media="(max-width: 768px)">
+    <link rel="stylesheet" href="mobile.css?v=127" media="(max-width: 768px)">
 </head>
 <body class="sans-lightbox lightbox-partielle">
     <a class="lien-evitement" href="#contenu">Aller au contenu</a>

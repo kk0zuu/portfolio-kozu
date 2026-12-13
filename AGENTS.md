@@ -215,12 +215,17 @@ endroit où l'on remet volontairement du manuscrit : ne pas étendre l'exception
   ses styles de mise en page. Ne pas déplacer l'existant.
 - Toute animation nouvelle doit respecter `@media (prefers-reduced-motion: reduce)`.
 - **Une seule famille de formes** : partout, cases, boutons et blocs de texte sont des
-  **rectangles à coins arrondis** — jamais des pilules (`999px`), jamais des angles droits. Les
-  rayons sont posés dans la section « FORME UNIQUE » en fin de `styles.css`, avec
-  `--forme-bloc` (20 px), `--forme-bouton` (12 px) et `--forme-tag` (8 px) ; une page qui porte
-  ses propres styles (Numérique, Plastique, 404) a la sienne en fin de `<style>`. Un nouveau
-  bloc ou bouton reprend ces rayons, et un calque qui couvre toute la surface (liseré, texture
-  en `::before`) reçoit le même rayon, sinon il repeint des angles droits par-dessus.
+  **rectangles à coins arrondis** — jamais des pilules (`999px`), jamais des angles droits. Un
+  **seul rayon** : `--radius: 16px`, défini dans le `:root` en haut de `styles.css` et utilisé
+  partout (boutons, badges, petites boîtes, grandes cartes, conteneurs, desktop comme mobile).
+  Ne jamais écrire une valeur en dur : une nouvelle case ou un nouveau bouton prend
+  `border-radius: var(--radius)`. Seule exception de valeur, `--radius-sm: 8px`, réservé aux
+  micro-pastilles trop basses pour un arrondi de 16 px (chips, compteurs). Les anciens noms
+  `--forme-bloc`, `--forme-bouton` et `--forme-tag` restent définis en fin de `styles.css` comme
+  alias : ils pointent tous vers `--radius` (et `--radius-sm` pour les tags). Une page qui porte
+  ses propres styles (Numérique, Plastique, 404) appelle la même variable. Un nouveau bloc ou
+  bouton reprend ce rayon, et un calque qui couvre toute la surface (liseré, texture en
+  `::before`) reçoit le même rayon, sinon il repeint des angles droits par-dessus.
   Les vrais cercles (points, curseur, étoiles, flèches rondes, avatars) restent ronds, et les
   **photos** (`.editorial-img-frame`, donc toute la page Photographie) gardent leurs angles
   droits : ce sont des images, pas des boutons — leur case, elle, reste arrondie.
@@ -235,14 +240,13 @@ endroit où l'on remet volontairement du manuscrit : ne pas étendre l'exception
   étiquettes est conservé ; seules les rotations de repos ont disparu.
   Les trois ombres sont **à 70 % d'opacité** (`--ombre-etiquette: rgba(0, 0, 0, 0.7)`), Ian l'a
   demandé : à noir plein elles pesaient plus que la case.
-  Les feuilles sont appelées avec `styles.css?v=20` dans les six pages : **incrémenter ce numéro**
+  Les feuilles sont appelées avec `styles.css?v=27` dans les six pages : **incrémenter ce numéro**
   à chaque retouche de `styles.css`, sinon Ian voit l'ancienne version dans son navigateur.
   **Exceptions** : les boutons rectangulaires de Numérique (« ← Rayon », « son activé »…) et,
   sur `plastique.html`, les **boosters** (`.pm-pack`, `.pm-slab`, `.pm-foil`) gardent leurs
   angles droits — leur silhouette de sachet déchiré en dépend. Les **cartes projet**
-  (`.pm-face`) prennent un arrondi de carte à jouer (12 px, demandé le 11/12), dans leur cadre
-  noir. Les commandes de cette page (« voir le projet », flèches, retours) et la fiche projet
-  prennent aussi les coins arrondis.
+  (`.pm-face`) prennent le rayon commun (16 px) dans leur cadre noir, et les cartes qui
+  dépassent du sachet (`.pm-pile i`) le suivent.
 - **Hauteurs d'écran en `dvh`** : tout écran plein écrit `100vh` **puis** `100dvh` sur la ligne
   suivante (repli pour les navigateurs qui ignorent `dvh`). C'est le cas du sas (`.sas`), du
   `.hero` de Numérique, de `body.pm-page` sur Plastique, de `photographie.html` (inline et

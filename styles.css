@@ -27,6 +27,12 @@
     --font-ransom-typewriter: 'Special Elite', cursive;
     --font-ransom-cinzel: 'Cinzel', serif;
     --font-ransom-tall: 'Bebas Neue', sans-serif;
+
+    /* rayon d'angle unique du site : toutes les cases, cartes, panneaux,
+       boutons et pastilles partagent cette valeur. --radius-sm ne sert
+       qu'aux micro-pastilles (chips de quelques pixels de haut). */
+    --radius: 16px;
+    --radius-sm: 8px;
 }
 
 /* FOND PHOTOGRAPHIQUE DE L'ACCUEIL : s'efface au fil du scroll */
@@ -73,7 +79,7 @@ body {
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 1rem;
+    border-radius: var(--radius);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -102,7 +108,7 @@ body {
         backdrop-filter: blur(6px);
         -webkit-backdrop-filter: blur(6px);
         border: 1px solid rgba(255, 255, 255, 0.6);
-        border-radius: 0.7rem;
+        border-radius: var(--radius);
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
         transition: left 0.6s cubic-bezier(0.22, 0.61, 0.36, 1), width 0.6s cubic-bezier(0.22, 0.61, 0.36, 1), opacity 0.35s ease;
         will-change: left, width, transform;
@@ -158,7 +164,7 @@ body.pm-page .top-bar a:hover {
     left: 50%;
     width: var(--fb-w, 52px);
     transform: translateX(-50%);
-    border-radius: var(--fb-r, 26px);
+    border-radius: var(--fb-r, var(--radius));
     background: rgba(255, 255, 255, 0.15);
     border: 1px solid rgba(255, 255, 255, 0.2);
     box-sizing: border-box;
@@ -1384,7 +1390,7 @@ body.contact-page .logiciels-aide-point {
     background: var(--color-black);
     color: var(--color-white);
     padding: 0.4rem 1.2rem;
-    border-radius: 999px;
+    border-radius: var(--radius);
     font-size: 0.85rem;
     font-weight: 700;
     text-transform: uppercase;
@@ -1428,7 +1434,7 @@ body.contact-page .logiciels-aide-point {
 
 .subnav-btn {
     padding: 0.6rem 1.6rem;
-    border-radius: 999px;
+    border-radius: var(--radius);
     font-family: var(--font-display);
     font-size: 0.9rem;
     text-transform: uppercase;
@@ -1460,7 +1466,7 @@ body.contact-page .logiciels-aide-point {
     gap: 0.7rem;
     padding: 0.68rem 1.05rem;
     border: 1px solid var(--retour-trait);
-    border-radius: 99px;
+    border-radius: var(--radius);
     background: var(--retour-fond);
     color: var(--retour-texte);
     font-family: var(--font-display);
@@ -1581,7 +1587,7 @@ body.photo-choice .subnav-btn.active {
 /* --- LA BULLE DE PROJET (CAPSULE LIQUID-SCRAPBOOK) --- */
 .project-bubble {
     background: #FFFFFF;
-    border-radius: 32px;
+    border-radius: var(--radius);
     border: 1px solid rgba(0, 0, 0, 0.07);
     box-shadow: 0 16px 45px rgba(0, 0, 0, 0.06), 0 2px 8px rgba(0, 0, 0, 0.02);
     padding: 2.8rem 3.2rem;
@@ -1620,7 +1626,7 @@ body.photo-choice .subnav-btn.active {
     text-transform: uppercase;
     letter-spacing: 1px;
     padding: 0.45rem 1.2rem;
-    border-radius: 999px;
+    border-radius: var(--radius);
     box-shadow: 0 4px 10px rgba(156, 29, 189, 0.25);
 }
 
@@ -1686,7 +1692,7 @@ body.photo-choice .subnav-btn.active {
     background: #FFFDF0;
     border: 1.5px solid #222222;
     padding: 0.35rem 0.9rem;
-    border-radius: 8px;
+    border-radius: var(--radius);
     box-shadow: 2px 3px 0px rgba(0, 0, 0, 0.8);
     transform: none;
     margin: 0.8rem 0;
@@ -1745,7 +1751,7 @@ body.photo-choice .subnav-btn.active {
 
 .bubble-img-card {
     position: relative;
-    border-radius: 20px;
+    border-radius: var(--radius);
     overflow: hidden;
     background: #F5F5F5;
     border: 1px solid rgba(0, 0, 0, 0.08);
@@ -1810,7 +1816,7 @@ body.photo-choice .subnav-btn.active {
     margin: 3rem auto 2.5rem;
     background: var(--color-black);
     color: var(--color-white);
-    border-radius: 18px;
+    border-radius: var(--radius);
     padding: 1.5rem 1.8rem;
     display: flex;
     align-items: center;
@@ -1938,7 +1944,7 @@ body.photo-choice .subnav-btn.active {
 @media (max-width: 768px) {
     .project-bubble {
         padding: 1.8rem 1.4rem;
-        border-radius: 22px;
+        border-radius: var(--radius);
         width: calc(100% - 1.5rem);
         margin: 2rem auto;
     }
@@ -1957,7 +1963,7 @@ body.photo-choice .subnav-btn.active {
     }
     .next-domain-flow {
         padding: 1.1rem 1.2rem;
-        border-radius: 14px;
+        border-radius: var(--radius);
     }
 }
 
@@ -1974,7 +1980,7 @@ body.photo-choice .subnav-btn.active {
     color: #FFFFFF;
     text-decoration: none;
     padding: 0.6rem 1.2rem;
-    border-radius: 999px;
+    border-radius: var(--radius);
     font-family: var(--font-headline);
     font-size: 0.95rem;
     letter-spacing: 0.04em;
@@ -2004,7 +2010,7 @@ body.photo-choice .subnav-btn.active {
 
 .contact-bubble {
     background: #FFFFFF;
-    border-radius: 36px;
+    border-radius: var(--radius);
     box-shadow: 0 16px 48px rgba(0, 0, 0, 0.07), 0 2px 8px rgba(0, 0, 0, 0.04);
     border: 1px solid rgba(0, 0, 0, 0.06);
     padding: 3.5rem 3rem;
@@ -2053,7 +2059,7 @@ body.photo-choice .subnav-btn.active {
     flex-direction: column;
     align-items: flex-start;
     padding: 2rem;
-    border-radius: 24px;
+    border-radius: var(--radius);
     background: #F8F9FA;
     border: 1px solid rgba(0, 0, 0, 0.06);
     text-decoration: none;
@@ -2075,7 +2081,7 @@ body.photo-choice .subnav-btn.active {
     text-transform: uppercase;
     letter-spacing: 0.08em;
     padding: 0.3rem 0.8rem;
-    border-radius: 999px;
+    border-radius: var(--radius);
     margin-bottom: 1rem;
     background: #E5E7EB;
     color: #374151;
@@ -2152,7 +2158,7 @@ body.photo-choice .subnav-btn.active {
 
 .cv-viewer-bubble {
     background: #FFFFFF;
-    border-radius: 32px;
+    border-radius: var(--radius);
     padding: 2rem;
     box-shadow: 0 16px 48px rgba(0, 0, 0, 0.06);
     border: 1px solid rgba(0, 0, 0, 0.05);
@@ -2166,7 +2172,7 @@ body.photo-choice .subnav-btn.active {
     position: relative;
     width: 100%;
     max-width: 620px;
-    border-radius: 18px;
+    border-radius: var(--radius);
     overflow: hidden;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
     border: 1px solid rgba(0, 0, 0, 0.08);
@@ -2194,7 +2200,7 @@ body.photo-choice .subnav-btn.active {
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
     padding: 0.6rem 1.1rem;
-    border-radius: 999px;
+    border-radius: var(--radius);
     font-family: var(--font-headline);
     font-size: 0.85rem;
     display: flex;
@@ -2224,7 +2230,7 @@ body.photo-choice .subnav-btn.active {
     align-items: center;
     gap: 0.5rem;
     padding: 0.8rem 1.6rem;
-    border-radius: 999px;
+    border-radius: var(--radius);
     font-family: var(--font-headline);
     font-size: 0.95rem;
     text-decoration: none;
@@ -2266,7 +2272,7 @@ body.photo-choice .subnav-btn.active {
 
 .cv-detail-card {
     background: #FFFFFF;
-    border-radius: 28px;
+    border-radius: var(--radius);
     padding: 2.2rem;
     box-shadow: 0 14px 40px rgba(0, 0, 0, 0.05);
     border: 1px solid rgba(0, 0, 0, 0.05);
@@ -2290,7 +2296,7 @@ body.photo-choice .subnav-btn.active {
 
 .cv-skill-pill {
     padding: 0.45rem 0.9rem;
-    border-radius: 999px;
+    border-radius: var(--radius);
     font-size: 0.85rem;
     font-family: var(--font-body);
     font-weight: 500;
@@ -2381,7 +2387,7 @@ body.photo-choice .subnav-btn.active {
 
 .editorial-board {
     background: #ffffff;
-    border-radius: 20px;
+    border-radius: var(--radius);
     padding: clamp(1.8rem, 3.5vw, 3rem);
     margin: 0 auto 3.5rem auto;
     max-width: 1320px;
@@ -2445,7 +2451,7 @@ body.photo-choice .subnav-btn.active {
 .editorial-img-frame {
     position: relative;
     overflow: hidden;
-    border-radius: 6px;
+    border-radius: 0;
     background: #f7f7f7;
     display: flex;
     align-items: center;
@@ -2536,7 +2542,7 @@ body.photo-choice .subnav-btn.active {
     max-width: 1080px;
     margin: 3.5rem auto;
     background: #ffffff;
-    border-radius: 20px;
+    border-radius: var(--radius);
     padding: clamp(1rem, 2.5vw, 2rem);
     box-shadow: 0 10px 35px rgba(0, 0, 0, 0.05);
     border: 1px solid rgba(0, 0, 0, 0.06);
@@ -2546,7 +2552,7 @@ body.photo-choice .subnav-btn.active {
     position: relative;
     width: 100%;
     aspect-ratio: 16 / 9;
-    border-radius: 12px;
+    border-radius: var(--radius);
     overflow: hidden;
     background: #000000;
 }
@@ -2570,7 +2576,7 @@ body.photo-choice .subnav-btn.active {
     font-size: 0.82rem;
     font-weight: 700;
     padding: 6px 14px;
-    border-radius: 20px;
+    border-radius: var(--radius);
     display: flex;
     align-items: center;
     gap: 8px;
@@ -2830,7 +2836,7 @@ body.photo-choice .subnav-btn.active {
 .split-side-badge {
     display: inline-block;
     padding: 6px 14px;
-    border-radius: 20px;
+    border-radius: var(--radius);
     font-family: var(--font-body);
     font-weight: 700;
     font-size: 0.85rem;
@@ -2888,7 +2894,7 @@ body.photo-choice .subnav-btn.active {
     font-weight: 700;
     font-size: 1.1rem;
     padding: 0.9rem 2.2rem;
-    border-radius: 30px;
+    border-radius: var(--radius);
     background: #ffffff;
     color: #000000;
     transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.3s ease, color 0.3s ease;
@@ -3375,7 +3381,7 @@ body.photo-choice .subnav-btn.active {
 
     .pr-card {
         width: calc(100% - 1.2rem);
-        border-radius: 24px;
+        border-radius: var(--radius);
     }
 
     .pr-footer-nav {
@@ -3461,7 +3467,7 @@ body.photo-choice .subnav-btn.active {
     margin: clamp(1.4rem, 2.6vw, 2.6rem) auto;
     padding: clamp(1.3rem, 3vw, 3rem);
     background: #FFFFFF;
-    border-radius: 32px;
+    border-radius: var(--radius);
     border: 1px solid rgba(0, 0, 0, 0.07);
     box-shadow: 0 16px 45px rgba(0, 0, 0, 0.06), 0 2px 8px rgba(0, 0, 0, 0.02);
 }
@@ -3814,7 +3820,7 @@ body.contact-page > .next-domain-flow {
     align-items: end;
     gap: clamp(1.4rem, 3vw, 2.8rem);
     padding: clamp(1.7rem, 3vw, 2.4rem) clamp(1.5rem, 3vw, 2.5rem) clamp(1.6rem, 2.6vw, 2.1rem);
-    border-radius: 20px;
+    border-radius: var(--radius);
     border: 2px solid rgba(255, 255, 255, 0.09);
     box-shadow: 8px 8px 0 var(--color-neon-pink);
     overflow: hidden;
@@ -3888,7 +3894,7 @@ body.contact-page .flow-cta-btn {
     padding: 0.82rem 1.25rem;
     background: #FFFFFF;
     border: 2px solid #FFFFFF;
-    border-radius: 999px;
+    border-radius: var(--radius);
     color: var(--color-black);
     font-family: var(--font-display);
     font-size: 0.76rem;
@@ -3934,7 +3940,7 @@ body.contact-page .flow-cta-btn:hover i {
     margin-left: auto;
     padding: 0.5rem 0.95rem;
     border: 1px solid rgba(255, 255, 255, 0.42);
-    border-radius: 999px;
+    border-radius: var(--radius);
     /* Le fond des pois passe derrière les pastilles : un verre à 8 % les laissait
        traverser et le texte blanc se perdait dessus. Même teinte qu'avant, mais
        posée sur le bleu de la page, donc opaque : les pois ne passent plus au
@@ -5513,7 +5519,7 @@ body > footer {
     color: var(--pied-doux);
     background: none;
     border: 1px solid var(--pied-trait);
-    border-radius: var(--forme-tag, 8px);
+    border-radius: var(--radius);
     padding: 0.28rem 0.42rem 0.24rem;
     cursor: pointer;
     transition: color 0.2s ease, border-color 0.2s ease;
@@ -5616,7 +5622,7 @@ body > footer {
     padding: clamp(1.4rem, 3vw, 2.2rem);
     background: #0B0B0C;
     border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 8px;
+    border-radius: var(--radius);
     box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
     font-family: var(--font-body);
     text-align: left;
@@ -5677,7 +5683,7 @@ body > footer {
     color: #0B0B0C;
     background: #F2F2F3;
     border: 0;
-    border-radius: var(--forme-bouton, 12px);
+    border-radius: var(--radius);
     padding: 0.6rem 1rem;
     cursor: pointer;
     transition: background 0.2s ease, color 0.2s ease;
@@ -5953,10 +5959,12 @@ html.anim .contact-liens > a {
 /* FORME UNIQUE — rectangles à coins arrondis            */
 /* ==================================================== */
 /* Une seule famille de formes sur tout le site : ni     */
-/* pilule, ni rectangle à angles droits. Les pastilles   */
-/* en 999px deviennent des rectangles arrondis, les      */
-/* blocs carrés aussi ; les grandes surfaces gardent des */
-/* coins un peu plus larges, comme les cases photo.      */
+/* pilule, ni rectangle à angles droits. Toutes les      */
+/* cases, cartes, panneaux, boutons et pastilles         */
+/* prennent --radius (16px), quelle que soit leur        */
+/* taille. --radius-sm (8px) reste réservé aux très      */
+/* petites pastilles, pour qu'elles ne deviennent pas    */
+/* des ovales.                                           */
 /* Restent ronds les vrais cercles (points, curseur,     */
 /* étoiles, flèches rondes, avatars). Les boutons        */
 /* rectangulaires de Numérique (« ← Rayon », « son       */
@@ -5965,9 +5973,11 @@ html.anim .contact-liens > a {
 /* propriété, donc aucune mécanique ne bouge.            */
 
 :root {
-    --forme-bloc: 20px;     /* cases, cartes, panneaux */
-    --forme-bouton: 12px;   /* boutons, pastilles, badges */
-    --forme-tag: 8px;       /* micro-pastilles */
+    /* anciens noms, conservés pour les règles qui les appellent encore :
+       ils pointent tous vers le rayon unique du site. */
+    --forme-bloc: var(--radius);     /* cases, cartes, panneaux */
+    --forme-bouton: var(--radius);   /* boutons, pastilles, badges */
+    --forme-tag: var(--radius-sm);   /* micro-pastilles */
 }
 
 /* --- Pastilles : rectangles arrondis, plus jamais des pilules --- */
@@ -5996,7 +6006,7 @@ body.contact-page .flow-cta-btn {
 .section-title,
 .brutal-highlight,
 .erreur-titre {
-    border-radius: 16px;
+    border-radius: var(--radius);
 }
 
 /* les blocs-titres noirs à texte magenta n'ont plus de seconde couche
@@ -6006,7 +6016,7 @@ body.contact-page .flow-cta-btn {
 }
 
 .cv-telecharger {
-    border-radius: 14px;
+    border-radius: var(--radius);
 }
 
 .contact-mail,
@@ -6014,27 +6024,27 @@ body.contact-page .flow-cta-btn {
 .contact-infos,
 .contact-domaine,
 .contact-cv {
-    border-radius: var(--forme-bloc);
+    border-radius: var(--radius);
 }
 
 .cv {
-    border-radius: 24px;
+    border-radius: var(--radius);
 }
 
 /* l'en-tête du CV vient buter sur le haut de la feuille : ses coins
    suivent les siens, sinon il dépasse des coins arrondis */
 .cv-tete {
-    border-radius: 21px 21px 0 0;
+    border-radius: var(--radius) var(--radius) 0 0;
 }
 
 /* le liseré rayé de l'en-tête est un calque plein cadre : sans coins
    arrondis il repeint des angles droits par-dessus ceux du CV */
 .cv-tete::before {
-    border-radius: 21px 21px 0 0;
+    border-radius: var(--radius) var(--radius) 0 0;
 }
 
 .cv-colonne {
-    border-radius: 16px;
+    border-radius: var(--radius);
 }
 
 /* --- Blocs moyens, cadres d'images, lignes de contenu --- */
@@ -6044,7 +6054,7 @@ body.contact-page .flow-cta-btn {
 .scrapbook-note,
 .contact-info,
 .contact-cv-vignette {
-    border-radius: 12px;
+    border-radius: var(--radius);
 }
 
 /* les étiquettes des bulles de l'accueil sont des cases comme les autres :
@@ -6054,7 +6064,7 @@ body.contact-page .flow-cta-btn {
 }
 
 .contact-sous-titre {
-    border-radius: 10px;
+    border-radius: var(--radius);
 }
 
 /* les photos gardent leurs angles droits : ce sont des images, pas des
@@ -6077,13 +6087,13 @@ body.contact-page .flow-pre-badge {
 
 .cv-telecharger-format,
 .cv-titre::before {
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
 }
 
 /* la bulle de l'accueil : son image devient un carré au survol,
    elle devient un carré arrondi comme le reste */
 .bubble-card:hover .bubble-image-wrapper {
-    border-radius: 12px;
+    border-radius: var(--radius);
 }
 
 /* ==================================================== */

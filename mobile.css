@@ -44,7 +44,7 @@
         padding: 0 0.85rem;
         background: rgba(255, 255, 255, 0.94);
         border: 1px solid rgba(255, 255, 255, 0.2);
-        border-radius: 1rem;
+        border-radius: var(--radius);
         box-shadow: 0 8px 32px rgba(0, 0, 0, 0.37);
         /* détachée du bord, un simple −100 % la laisserait dépasser : elle
            sort franchement au-dessus de l'écran */
@@ -146,7 +146,7 @@
         padding: 0.36rem 0.42rem;
         background: rgba(255, 255, 255, 0.15);
         border: 1px solid rgba(255, 255, 255, 0.2);
-        border-radius: 1rem;
+        border-radius: var(--radius);
         box-shadow: 0 8px 32px rgba(0, 0, 0, 0.37);
         -webkit-backdrop-filter: blur(12px);
         backdrop-filter: blur(12px);
@@ -163,7 +163,7 @@
         min-height: 2.9rem;
         padding: 0.32rem 0.1rem 0.3rem;
         border: 1px solid transparent;
-        border-radius: 0.7rem;
+        border-radius: var(--radius);
         color: #000000;
         text-decoration: none;
         text-align: center;
@@ -753,7 +753,7 @@
 
     .frame {
         width: 100%;
-        border-radius: 1rem;
+        border-radius: var(--radius);
     }
 
     /* une seule ligne de légende, quelle que soit la catégorie : la case
@@ -820,7 +820,7 @@
     }
 
     .frame {
-        border-radius: 1.1rem;
+        border-radius: var(--radius);
         aspect-ratio: 16 / 10;
     }
 
@@ -933,7 +933,7 @@
     .vignette .v-img {
         flex: 0 0 auto;
         height: 44dvh;
-        border-radius: 1rem;
+        border-radius: var(--radius);
     }
 
     .v-titre {
@@ -985,7 +985,7 @@
         position: fixed;
         z-index: 1400;
         overflow: hidden;
-        border-radius: 1rem;
+        border-radius: var(--radius);
         background: #151517;
         pointer-events: none;
         will-change: left, top, width, height;
@@ -1224,7 +1224,7 @@
         padding: 0.9rem 0.95rem;
         border: 1px solid rgba(255, 255, 255, 0.18);
         border-right: 1px solid rgba(255, 255, 255, 0.18);
-        border-radius: 1.25rem;
+        border-radius: var(--radius);
         box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
     }
 
@@ -1299,7 +1299,7 @@
         min-height: 2.35rem;
         margin-top: 0.6rem;
         padding: 0.4rem 0.75rem;
-        border-radius: 0.75rem;
+        border-radius: var(--radius);
         background: rgba(255, 255, 255, 0.12);
         border: 1px solid rgba(255, 255, 255, 0.3);
         -webkit-backdrop-filter: blur(6px);
@@ -1413,7 +1413,7 @@
         align-items: center;
         min-height: 2.2rem;
         padding: 0 0.8rem;
-        border-radius: 0.55rem;
+        border-radius: var(--radius);
         background: rgba(255, 255, 255, 0.08);
         border: 1px solid rgba(255, 255, 255, 0.3);
         box-shadow: none;
@@ -1664,7 +1664,7 @@
         padding: 0 0.85rem;
         background: transparent;
         border: 1px solid rgba(255, 255, 255, 0.32);
-        border-radius: 0.55rem;
+        border-radius: var(--radius);
         color: #FFFFFF;
         font-family: var(--font-display);
         font-size: 0.58rem;
@@ -1718,7 +1718,7 @@
         justify-content: center;
         min-height: 2.9rem;
         margin: 0;
-        border-radius: 0.7rem;
+        border-radius: var(--radius);
         border: 1px solid rgba(255, 255, 255, 0.3);
         background: rgba(255, 255, 255, 0.06);
         color: #FFFFFF;
@@ -1731,7 +1731,7 @@
         justify-content: center;
         min-height: 2.9rem;
         margin: 0;
-        border-radius: 0.7rem;
+        border-radius: var(--radius);
         border: 1px solid rgba(255, 255, 255, 0.3);
         background: rgba(255, 255, 255, 0.06);
         color: #FFFFFF;
@@ -2213,7 +2213,7 @@
         position: absolute;
         inset: 7%;
         border: 2px solid var(--color-magenta);
-        border-radius: 8px;
+        border-radius: var(--radius);
         background: repeating-linear-gradient(115deg,
             rgba(255, 0, 255, 0.16) 0 10px,
             rgba(53, 142, 20, 0.12) 10px 20px);
@@ -2237,7 +2237,7 @@
 
     .pm-face {
         border-width: 2px;
-        border-radius: 0.35rem;
+        border-radius: var(--radius);
         box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.85);
     }
 
@@ -2251,7 +2251,7 @@
         white-space: nowrap;
         font-size: 0.5rem;
         padding: 0.18rem 0.4rem;
-        border-radius: 0.2rem;
+        border-radius: var(--radius);
     }
 
     .pm-pied {
@@ -2324,7 +2324,7 @@
         left: var(--marge-mobile);
         min-height: 2.75rem;
         padding: 0 0.95rem;
-        border-radius: 0.6rem;
+        border-radius: var(--radius);
         background: rgba(24, 24, 28, 0.96);
         font-size: 0.66rem;
     }
@@ -2375,7 +2375,7 @@
 
     .pm-pl-planche figure {
         padding: 0.4rem;
-        border-radius: 0.35rem;
+        border-radius: var(--radius);
     }
 
     /* l'image se cale au milieu de sa case, sans bande noire en bas */
@@ -2391,7 +2391,7 @@
 
     .pm-pl-vues figure {
         padding: 0.3rem;
-        border-radius: 0.3rem;
+        border-radius: var(--radius);
     }
 
     .pm-pl-vues figcaption {
@@ -2557,7 +2557,7 @@
         margin: 1.8rem auto 0;
         overflow: hidden;
         border-width: 2px;
-        border-radius: 0.35rem;
+        border-radius: var(--radius);
         box-shadow: 6px 6px 0 var(--color-black);
     }
 
@@ -2843,7 +2843,7 @@
     .mentions-boite {
         max-height: 86dvh;
         overscroll-behavior: contain;
-        border-radius: 0.85rem;
+        border-radius: var(--radius);
     }
 
     /* Fermeture : l'animation d'apparition jouée à l'envers — la fente
@@ -3114,7 +3114,7 @@
         bottom: calc(var(--dock-bas) + 0.55rem);
         background: #FFFDF0;
         border: 1.5px solid #0B0B0C;
-        border-radius: 0.75rem;
+        border-radius: var(--radius);
         box-shadow: 3px 3px 0 #0B0B0C;
         color: #0B0B0C;
     }
@@ -3251,7 +3251,7 @@
        arrondis, comme le reste des commandes du site, et 48 px de haut. */
     .retour-domaines {
         min-height: 3rem;
-        border-radius: 0.75rem;
+        border-radius: var(--radius);
         font-size: 0.7rem;
         letter-spacing: 0.03em;
     }
@@ -3274,7 +3274,7 @@
         justify-content: center;
         min-height: 3rem;
         padding: 0 1rem;
-        border-radius: 0.75rem;
+        border-radius: var(--radius);
         font-size: 0.7rem;
         letter-spacing: 0.04em;
     }
