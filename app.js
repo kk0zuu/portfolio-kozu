@@ -2996,6 +2996,9 @@ if (!document.body.classList.contains('photo-fusion') && !MOBILE_LEGER) construi
     var minuteur = null;
     var saisie = false;
     var fini = false;          // une lettre a déjà été bougée : plus d'invitation
+    /* première entrée : l'invite n'a le droit d'apparaître qu'une fois la page
+       réveillée par le premier geste. Avant, elle ne se montre jamais. */
+    var revele = !window.__attendreScroll;
 
     // L'invitation arrive 550 ms après le dernier défilement. Bouger la souris
     // ne compte pas : seule l'immobilité de la page compte.
@@ -3005,6 +3008,7 @@ if (!document.body.classList.contains('photo-fusion') && !MOBILE_LEGER) construi
     var PREMIERE = 600;
 
     function possible() {
+        if (!revele) return false;
         if (fini || saisie || window.scrollY > 12) return false;
         var r = heroSection.getBoundingClientRect();
         return r.bottom > 160 && r.top < window.innerHeight - 80;
@@ -3079,6 +3083,8 @@ if (!document.body.classList.contains('photo-fusion') && !MOBILE_LEGER) construi
             programmer(PREMIERE);
         });
     }
+
+    document.addEventListener('accueil:reveil', function () { revele = true; }, { once: true });
 
     /* filet : si l'intro du titre n'a pas lieu (animation coupée), l'invitation
        vient quand même, plus tard, une fois la page au repos. Programmer sur
