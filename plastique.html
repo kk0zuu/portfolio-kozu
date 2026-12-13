@@ -79,14 +79,16 @@ body.pm-focus .pm-halo{opacity:.2;}
 
 /* lueur derrière le booster de face : très discrète, elle s'allume quand
    la roue s'est arrêtée et s'éteint pendant qu'elle tourne */
-/* le halo épouse la forme du sachet : une ellipse au même rapport (3 : 4),
-   deux fois plus grande que lui. Le bord du sachet tombe donc à 50 % du
-   rayon, où la lumière est encore forte : elle déborde des quatre côtés
-   au lieu de ne sortir qu'à gauche et à droite. */
-.pm-booster::before{content:'';position:absolute;left:50%;top:200px;width:200%;height:200%;
+/* le halo est un rectangle arrondi, à la forme du sachet, noyé dans un flou
+   large : pas un rond, pas une ellipse — la lumière garde la silhouette du
+   paquet et se répand tout autour. Le flou fait le dégradé : le cœur reste
+   blanc, les bords s'éteignent sur une soixantaine de pixels. */
+.pm-booster::before{content:'';position:absolute;left:50%;top:200px;width:150%;height:136%;
   transform:translate(-50%,-50%);z-index:0;pointer-events:none;
-  background:radial-gradient(ellipse 50% 50% at 50% 50%,#fff 0%,rgba(255,255,255,.94) 38%,rgba(255,255,255,.72) 52%,rgba(255,255,255,.36) 64%,rgba(255,255,255,.12) 74%,rgba(255,255,255,0) 86%);
-  filter:blur(16px);opacity:0;transition:opacity 1s ease;}
+  background:rgba(255,255,255,.92);
+  border-radius:44px;
+  -webkit-filter:blur(58px);filter:blur(58px);
+  opacity:0;transition:opacity 1s ease;}
 /* lumière blanche, bien visible, avec un battement lent. L'allumage
    passe par la transition d'opacité : l'animation ne fait que le souffle.
    Elle ne s'allume qu'une fois le sachet mis au premier plan (pm-focus),
