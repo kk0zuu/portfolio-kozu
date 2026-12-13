@@ -8,6 +8,16 @@ if (typeof gsap !== 'undefined') {
     }
 }
 
+// --- PREMIÈRE ENTRÉE DANS LE SITE ---------------------------------------------
+// L'accueil n'attend un geste qu'à la toute première ouverture de l'onglet.
+// Une visite d'une autre page du site compte aussi comme une entrée : le
+// retour à l'accueil, lui, se charge directement (drapeau lu dans index.html).
+(function () {
+    const page = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+    if (page === 'index.html') return; // index.html pose déjà le drapeau
+    try { sessionStorage.setItem('accueil-ouvert', '1'); } catch (err) {}
+})();
+
 // --- RÉGIME ALLÉGÉ SOUS 768 px ------------------------------------------------
 // Le mobile ne prend ni le curseur, ni les boucles de particules, ni la 3D, ni
 // les ScrollTriggers de décor : les modules concernés sortent avant de
@@ -435,6 +445,9 @@ if (cursor && !MOBILE_LEGER) {
     if (window.__retourAccueil) return;
 
     const racine = document.documentElement;
+    /* on est déjà venu sur le site dans cet onglet : l'accueil se charge
+       directement, sans l'entrée en deux temps (drapeau posé dans index.html) */
+    if (racine.classList.contains('accueil-deja-vu')) return;
     if (racine.classList.contains('sas-domaines-arrivee') ||
         racine.classList.contains('retour-domaines-arrivee')) return;
 
@@ -528,6 +541,8 @@ if (cursor && !MOBILE_LEGER) {
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     if (window.__retourAccueil) return;
     const racine = document.documentElement;
+    /* déjà entré sur le site : la photo est en place, pas de plouf blanc */
+    if (racine.classList.contains('accueil-deja-vu')) return;
     if (racine.classList.contains('sas-domaines-arrivee') ||
         racine.classList.contains('retour-domaines-arrivee')) return;
 

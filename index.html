@@ -131,6 +131,23 @@
     })();
     </script>
     <script>
+    /* première entrée du site : la seule où l'accueil attend un geste (titre +
+       flèche, puis le reste). Tout retour vers l'accueil dans le même onglet —
+       logo de la barre, bouton de retour, navigation arrière — charge la page
+       d'un coup, avec tout en place. Le drapeau est posé avant le premier
+       rendu, pour que la page ne clignote jamais. */
+    (function () {
+        var r = document.documentElement;
+        try {
+            if (sessionStorage.getItem('accueil-ouvert') === '1') {
+                r.classList.add('accueil-deja-vu');
+                return;
+            }
+            sessionStorage.setItem('accueil-ouvert', '1');
+        } catch (e) { /* sans stockage : chaque chargement est une première fois */ }
+    })();
+    </script>
+    <script>
     /* retour au choix des domaines : le vert du choix est posé avant le premier
        rendu, pour que la page ne s'affiche jamais d'un coup */
     (function () {
