@@ -79,10 +79,10 @@ body.pm-focus .pm-halo{opacity:.2;}
 
 /* lueur derrière le booster de face : très discrète, elle s'allume quand
    la roue s'est arrêtée et s'éteint pendant qu'elle tourne */
-.pm-booster::before{content:'';position:absolute;left:50%;top:200px;width:180%;height:148%;
-  transform:translate(-50%,-50%);z-index:-1;pointer-events:none;
-  background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(255,255,255,.62) 0%,rgba(255,255,255,.4) 34%,rgba(255,255,255,.16) 58%,rgba(255,255,255,0) 78%);
-  filter:blur(24px);opacity:0;transition:opacity 1s ease;}
+.pm-booster::before{content:'';position:absolute;left:50%;top:200px;width:154%;height:134%;
+  transform:translate(-50%,-50%);z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse 50% 50% at 50% 50%,#fff 0%,#fff 30%,rgba(255,255,255,.95) 42%,rgba(255,255,255,.62) 54%,rgba(255,255,255,.28) 64%,rgba(255,255,255,0) 76%);
+  filter:blur(12px);opacity:0;transition:opacity 1s ease;}
 /* lumière blanche, bien visible, avec un battement lent. L'allumage
    passe par la transition d'opacité : l'animation ne fait que le souffle. */
 .pm-booster.devant::before{opacity:1;animation:pm-lueur 3.8s ease-in-out infinite;}
@@ -94,7 +94,9 @@ body.pm-focus .pm-halo{opacity:.2;}
 /* vignettage fixe de la page : il ne touche jamais le centre, plus dense
    sur les bords. Il s'efface quand un booster passe devant. */
 .pm-vignette{position:fixed;inset:0;z-index:800;pointer-events:none;opacity:0;
-  background:radial-gradient(ellipse 78% 74% at 50% 50%,rgba(0,0,0,0) 46%,rgba(0,0,0,.1) 62%,rgba(0,0,0,.32) 82%,rgba(0,0,0,.56) 100%);
+  /* les pourcentages de taille sont des rayons : 46 % / 52 % pose le
+     noir au bord de l'écran, et le laisse à zéro autour du sachet */
+  background:radial-gradient(ellipse 46% 52% at 50% 50%,rgba(0,0,0,0) 42%,rgba(0,0,0,.16) 62%,rgba(0,0,0,.4) 82%,rgba(0,0,0,.62) 100%);
   transition:opacity 1.2s ease;}
 .pm-vignette.vu{opacity:1;}
 body.pm-focus .pm-vignette,
