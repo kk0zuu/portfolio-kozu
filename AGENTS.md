@@ -352,6 +352,11 @@ Règles :
   le referme. Fermer par l'interface (bouton retour, `Escape`, clic dans le vide) consomme
   l'entrée (`consommerEntree`) pour que le retour suivant quitte bien la page. Un nouvel
   écran plein page suit ce modèle plutôt que d'inventer son propre historique.
+  **Sortie par la barre du haut** (`numerique.html`) : un lien de `.top-bar` ou du dock
+  cliqué pendant qu'un rayon ou une fiche est ouvert referme d'abord l'écran, retire
+  l'entrée empilée (`history.go(-profondeur)`, puis navigation sur le `popstate`), et charge
+  la page demandée. Le retour depuis l'autre page retombe donc sur la page principale, pas
+  sur l'onglet de choix de projet. Un nouveau domaine qui empile des écrans copie ce bloc.
 
 ---
 

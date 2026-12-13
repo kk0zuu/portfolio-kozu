@@ -1521,11 +1521,56 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
   }
 
   window.addEventListener('popstate', function () {
+    /* un lien de la barre du haut nous fait quitter la page : on part
+       maintenant que l'entrée de l'écran a été retirée */
+    if (sortieVers) { location.href = sortieVers; return; }
     /* notre propre history.back() : l'écran a déjà été refermé au clic */
     if (retourSysteme) { retourSysteme = false; return; }
     profondeur = Math.max(0, profondeur - 1);
     if (projetCourant) { sortir(); return; }
     if (rayon.classList.contains('on')) fermerRayon();
+  });
+
+  /* ---------------- sortie par la barre du haut ----------------
+     Un lien de la barre (ou du dock) cliqué pendant qu'un rayon ou une fiche
+     est ouvert ne doit pas laisser cet écran en place : on revient d'abord à
+     la page principale, on retire l'entrée d'historique que l'écran avait
+     empilée, puis on charge la page demandée. Sans ça, le retour depuis
+     l'autre page ramenait l'onglet de choix de projet. */
+  var sortieVers = null;
+
+  function laisserEcran() {
+    if (projetCourant) {
+      projet.classList.remove('on');
+      projet.setAttribute('aria-hidden', 'true');
+      projetCourant = null;
+      regle.classList.remove('on');
+      projet.scrollTop = 0;
+    }
+    fermerRayon();
+  }
+
+  function partirVers(href) {
+    var n = profondeur;
+    laisserEcran();
+    if (!n) { location.href = href; return; }
+    sortieVers = href;
+    profondeur = 0;
+    retourSysteme = true; /* le popstate qui suit ne referme rien */
+    history.go(-n);
+    /* filet : si le navigateur ne rend pas la main, on part quand même */
+    setTimeout(function () { if (sortieVers) location.href = sortieVers; }, 400);
+  }
+
+  document.addEventListener('click', function (e) {
+    if (!profondeur) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
+    var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if (!a || !a.closest('.top-bar, .dock-mobile')) return;
+    var href = a.getAttribute('href');
+    if (!href || href.charAt(0) === '#') return;
+    e.preventDefault();
+    partirVers(a.href);
   });
 
   document.getElementById('fermerRayon').addEventListener('click', fermerRayonAvecHistorique);
