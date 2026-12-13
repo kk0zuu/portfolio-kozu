@@ -456,8 +456,44 @@ if (cursor && !MOBILE_LEGER) {
         ecoutes.forEach(function (c) { window.removeEventListener(c[0], c[1], c[2]); });
         ecoutes.length = 0;
         racine.classList.remove('accueil-attente');
+        verrouiller();
         document.dispatchEvent(new Event('accueil:reveil'));
     }
+
+    /* ---- la page ne descend pas tant que l'arrivée n'est pas finie ----
+       Molette, doigt, clavier et barre de défilement sont retenus ; la page
+       est ramenée en haut si quelque chose l'a fait glisser. Le verrou tombe
+       sur `accueil:revele` (barre ouverte, photo posée), ou au bout de 4 s
+       si cet événement n'arrive pas. */
+    let deverrouiller = null;
+
+    function verrouiller() {
+        if (deverrouiller) return;
+        const geste = function (e) { if (e.cancelable) e.preventDefault(); };
+        const touche = function (e) {
+            const defile = ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' ', 'Spacebar', 'End', 'Home'];
+            if (defile.indexOf(e.key) < 0) return;
+            e.preventDefault();
+        };
+        const recaler = function () { if (window.scrollY) window.scrollTo(0, 0); };
+        window.addEventListener('wheel', geste, { passive: false });
+        window.addEventListener('touchmove', geste, { passive: false });
+        window.addEventListener('keydown', touche, false);
+        window.addEventListener('scroll', recaler, { passive: true });
+
+        deverrouiller = function () {
+            window.removeEventListener('wheel', geste, { passive: false });
+            window.removeEventListener('touchmove', geste, { passive: false });
+            window.removeEventListener('keydown', touche, false);
+            window.removeEventListener('scroll', recaler, { passive: true });
+            deverrouiller = null;
+        };
+        setTimeout(function () { if (deverrouiller) deverrouiller(); }, 4000);
+    }
+
+    document.addEventListener('accueil:revele', function () {
+        if (deverrouiller) deverrouiller();
+    }, { once: true });
 
     function ecouter(type, fn, options) {
         window.addEventListener(type, fn, options);
