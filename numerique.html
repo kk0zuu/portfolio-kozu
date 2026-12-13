@@ -261,7 +261,7 @@ h1 em .mot-cache{font-palette:--num-titre;color:var(--blanc)}
 .regle{display:none}
 @media (min-width:768px){
   .regle{
-    --regle-trait:rgba(255,255,255,.34);
+    --regle-trait:rgba(255,255,255,.56);
     --regle-sb:0px; /* largeur de la barre de défilement, posée par le script */
     position:fixed;right:calc(4px + var(--regle-sb));top:50%;
     transform:translateY(-50%);z-index:1205;
@@ -275,7 +275,7 @@ h1 em .mot-cache{font-palette:--num-titre;color:var(--blanc)}
   .regle.on{opacity:1;visibility:visible;transition:opacity .45s ease,visibility 0s}
   .regle-ruban{position:absolute;top:0;right:0;width:64px;height:0;will-change:transform}
   .regle-trace{position:absolute;inset:0;pointer-events:none}
-  .regle-fil{position:absolute;top:0;bottom:0;right:0;width:1px;background:rgba(255,255,255,.13)}
+  .regle-fil{position:absolute;top:0;bottom:0;right:0;width:1px;background:rgba(255,255,255,.24)}
   /* les traits s'allongent vers la gauche près du milieu : la vague
      se dessine par transform (pas de mise en page à chaque image) */
   .regle-petit{position:absolute;right:0;width:6px;height:1px;background:var(--regle-trait);
