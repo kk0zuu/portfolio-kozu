@@ -94,9 +94,9 @@ body.pm-focus .pm-halo{opacity:.2;}
 /* vignettage fixe de la page : il ne touche jamais le centre, plus dense
    sur les bords. Il s'efface quand un booster passe devant. */
 .pm-vignette{position:fixed;inset:0;z-index:800;pointer-events:none;opacity:0;
-  /* les pourcentages de taille sont des rayons : 62 % / 68 % étale le
-     voile loin dans l'écran, et le laisse à zéro autour du sachet */
-  background:radial-gradient(ellipse 62% 68% at 50% 50%,rgba(0,0,0,0) 44%,rgba(0,0,0,.08) 62%,rgba(0,0,0,.2) 82%,rgba(0,0,0,.38) 100%);
+  /* les pourcentages de taille sont des rayons : 54 % / 60 % porte le noir
+     au bord de l'écran sans envahir le centre (à zéro autour du sachet) */
+  background:radial-gradient(ellipse 54% 60% at 50% 50%,rgba(0,0,0,0) 43%,rgba(0,0,0,.12) 62%,rgba(0,0,0,.3) 82%,rgba(0,0,0,.52) 100%);
   transition:opacity 1.2s ease;}
 .pm-vignette.vu{opacity:1;}
 body.pm-focus .pm-vignette,
