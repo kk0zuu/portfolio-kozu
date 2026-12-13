@@ -64,6 +64,14 @@
     }
     .fleche-invite path { fill: #1232B4; }
 
+    /* première entrée : la flèche guide n'a pas de montée. Elle prend la
+       place exacte de la flèche d'invite, qui rapetisse dessus : les deux se
+       croisent sans que rien ne bouge. */
+    html.fleche-sans-montee .fleche-guide {
+        transform: translateY(0);
+        transition: opacity 0.55s ease;
+    }
+
     /* la flèche guide : un trait bleu (le bleu du fond de Contact) qui s'étire
        au fil du scroll, la pointe posée au bout. z-index négatif : elle passe
        derrière tout le contenu, comme la photo de fond de l'accueil. Le tracé

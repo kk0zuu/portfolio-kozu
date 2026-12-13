@@ -444,6 +444,8 @@ if (cursor && !MOBILE_LEGER) {
 
     window.__attendreScroll = true;
     racine.classList.add('accueil-attente');
+    /* la flèche guide n'aura pas de montée : elle prend la place de l'invite */
+    racine.classList.add('fleche-sans-montee');
 
     let reveil = false;
     const ecoutes = [];
@@ -3122,8 +3124,19 @@ if (!document.body.classList.contains('photo-fusion') && !MOBILE_LEGER) construi
 
     gsap.set(svg, { opacity: 0, transformOrigin: '50% 50%' });
 
-    /* posée en fixe : elle ne bouge pas, la page ne défile pas encore */
+    /* posée en fixe : elle ne bouge pas, la page ne défile pas encore. Si la
+       flèche guide est déjà mesurée, on se cale **exactement** sur sa pointe :
+       c'est là que l'invite rapetissera, et le passage ne se verra pas. */
     function placer() {
+        const pointe = document.querySelector('.fleche-pointe');
+        if (pointe) {
+            const rp = pointe.getBoundingClientRect();
+            if (rp.width > 2) {
+                svg.style.left = (rp.left + rp.width / 2) + 'px';
+                svg.style.top = (rp.top + rp.height / 2 - 25) + 'px';
+                return;
+            }
+        }
         const r = titre.getBoundingClientRect();
         svg.style.left = (r.left + r.width / 2) + 'px';
         svg.style.top = (r.bottom + 22) + 'px';
@@ -3147,15 +3160,23 @@ if (!document.body.classList.contains('photo-fusion') && !MOBILE_LEGER) construi
 
     document.addEventListener('accueil:reveil', function () {
         window.removeEventListener('resize', placer);
-        if (respiration) respiration.kill();
-        gsap.to(svg, {
-            opacity: 0,
-            scale: 0.33,
-            y: 0,
-            duration: 0.5,
-            ease: 'power2.in',
-            onComplete: function () { if (svg.parentNode) svg.remove(); }
-        });
+        /* on laisse la vague de la photo passer sous l'invite avant de
+           l'échanger contre la flèche guide : sinon elle s'efface sous le
+           calque blanc et la guide semble surgir de nulle part */
+        setTimeout(function () {
+            placer();
+            if (respiration) respiration.kill();
+            /* 0,42 : la taille de la pointe réelle, 15 × 17 px */
+            gsap.to(svg, {
+                opacity: 0,
+                scale: 0.42,
+                y: 0,
+                duration: 0.55,
+                ease: 'sine.inOut',
+                onComplete: function () { if (svg.parentNode) svg.remove(); }
+            });
+            document.dispatchEvent(new Event('accueil:transfert'));
+        }, 800);
     }, { once: true });
 })();
 
@@ -4734,9 +4755,13 @@ if (!document.body.classList.contains('photo-fusion') && !MOBILE_LEGER) construi
         svg.classList.add('fleche-prete');
     }
     if (window.__attendreScroll) {
-        /* première entrée : elle ne prend son poste qu'au premier geste, quand
-           la flèche d'invite lui rend la place */
-        document.addEventListener('accueil:reveil', paraitre, { once: true });
+        /* première entrée : elle n'entre qu'au moment exact où la flèche
+           d'invite rapetisse sur elle (même taille, même place) */
+        document.addEventListener('accueil:transfert', paraitre, { once: true });
+        /* filet : si l'invite n'a pas lieu, la flèche vient quand même */
+        document.addEventListener('accueil:reveil', function () {
+            setTimeout(paraitre, 1600);
+        }, { once: true });
     } else {
         document.addEventListener('hero:titre-parait', paraitre, { once: true });
         setTimeout(paraitre, 900);
