@@ -23,7 +23,11 @@ html:not(.js) .pm-entete{opacity:1;}
    ne les touche plus. */
 .pm-entete{position:absolute;top:6.5rem;left:0;right:0;text-align:center;z-index:900;pointer-events:none;
   opacity:0;}
-.pm-titre{font-family:var(--font-display);font-size:clamp(1.3rem,2.7vw,2.1rem);text-transform:uppercase;letter-spacing:-.01em;margin:.9rem 0 .45rem;line-height:1;}
+/* le titre de la page prend Matemasie : une display ultra-grasse, ronde,
+   qui élargit vers le haut. Elle est plus large que l'ancien Archivo, le
+   corps descend d'un cran et l'interligne s'ouvre pour que les deux lignes
+   ne se touchent pas. */
+.pm-titre{font-family:'Matemasie',var(--font-display);font-size:clamp(1.2rem,2.4vw,1.9rem);text-transform:uppercase;letter-spacing:0;margin:.9rem 0 .75rem;line-height:1.18;}
 .pm-sous{max-width:52ch;margin:0 auto;font-size:.84rem;line-height:1.65;color:#0B0B0C;}
 body.pm-focus .pm-entete{opacity:0 !important;}
 
@@ -153,10 +157,7 @@ body.pm-cartes-ouvertes .pm-vignette::after{
 
 .pm-serie{position:absolute;top:.75rem;left:.78rem;font-family:var(--font-bungee);font-size:.56rem;letter-spacing:.12em;text-transform:uppercase;color:var(--color-neon-green);}
 .pm-num{position:absolute;top:.5rem;right:.72rem;font-family:var(--font-display);font-size:1.4rem;color:#0B0B0C;opacity:.9;}
-/* le nom du sachet passe en Matemasie : une display ultra-grasse, ronde,
-   qui élargit vers le haut. Elle est plus large que l'ancienne, le corps
-   descend d'un cran pour que les noms longs tiennent dans le sachet. */
-.pm-pack-nom{position:absolute;left:1rem;right:1rem;top:60%;transform:translateY(-50%);font-family:'Matemasie',var(--font-display);font-size:1rem;line-height:1.2;text-transform:uppercase;letter-spacing:-.005em;color:#0B0B0C;}
+.pm-pack-nom{position:absolute;left:1rem;right:1rem;top:60%;transform:translateY(-50%);font-family:var(--font-display);font-size:1.14rem;line-height:1.12;text-transform:uppercase;color:#0B0B0C;}
 .pm-pack-count{position:absolute;left:0;right:0;top:72%;font-size:.7rem;color:#5b5b5b;}
 .pm-pack-ico{position:absolute;left:50%;bottom:1.6rem;transform:translateX(-50%);width:38px;height:38px;opacity:.2;
   background:radial-gradient(circle,#0B0B0C 34%,transparent 35%),conic-gradient(from 0deg,#0B0B0C 0 25%,transparent 0 50%,#0B0B0C 0 75%,transparent 0);border-radius:50%;}
