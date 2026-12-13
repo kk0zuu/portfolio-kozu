@@ -2595,7 +2595,7 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
         petit.className = 'regle-petit';
         petit.style.top = y + 'px';
         regleTrace.appendChild(petit);
-        regleTraits.push({ el: petit, y: y, w: 6, petit: true });
+        regleTraits.push({ el: petit, y: y, w: 6, max: 9, petit: true });
       }
     }
 
@@ -2616,7 +2616,7 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
       e.bouton = b;
       /* largeur de base du trait, avant la vague */
       var base = window.matchMedia && window.matchMedia('(max-width: 1024px)').matches ? 12 : 16;
-      regleTraits.push({ el: b, y: e.y, w: base, petit: false });
+      regleTraits.push({ el: b, y: e.y, w: base, max: base + 6, petit: false });
     });
 
     regleEtapes = etapes;
@@ -2680,22 +2680,17 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
       if (regleCentre) regleCentre.classList.add('centre');
     }
 
-    /* LA VAGUE : chaque trait s'allonge vers la gauche selon sa distance
-       au milieu, sur une gaussienne. La hauteur de la colline suit la
-       largeur utile de la règle, donc elle ne déborde jamais sur la fiche.
-       On n'écrit que si la valeur change : le coût reste faible. */
-    var sigma = Math.max(55, h * 0.15);
+    /* VARIATION LÉGÈRE : la règle garde ses tailles classiques (6 px et
+       16 px) ; les traits proches du milieu gagnent seulement 2 à 3 px,
+       sur une gaussienne étroite. Ce n'est pas une vague, juste un
+       léger gonflement autour de l'indicateur. */
+    var sigma = Math.max(34, h * 0.08);
     var portee = sigma * 3;
-    /* la largeur utile est celle du ruban (64 px), pas celle de la boîte
-       de la règle (320 px) : au-delà, la vague mordrait sur la fiche. En
-       version courte la règle est plus étroite, la vague suit. */
-    var utile = Math.min(regleRuban.clientWidth, regle.clientWidth);
-    var maxTrait = Math.max(28, utile - 8);
     for (var w = 0; w < regleTraits.length; w++) {
       var tr = regleTraits[w];
       var dw = Math.abs(tr.y - cible);
       var g = dw > portee ? 0 : Math.exp(-(dw * dw) / (2 * sigma * sigma));
-      var k = 1 + (maxTrait / tr.w - 1) * g;
+      var k = 1 + (tr.max / tr.w - 1) * g;
       if (Math.abs(k - (tr.k === undefined ? 1 : tr.k)) < 0.008) continue;
       tr.k = k;
       if (tr.petit) tr.el.style.transform = 'scaleX(' + k.toFixed(3) + ')';
