@@ -222,7 +222,9 @@ body.pm-focus .pm-commandes,body.pm-focus .pm-aide{opacity:0;pointer-events:none
 /* le bouton de retour au choix des domaines est le même sur tout le site
    (.retour-domaines dans styles.css) ; ici il est simplement posé en bas à
    gauche, puisque le rail occupe tout l'écran */
-.pm-retour-domaines{position:fixed;left:clamp(1rem,3vw,2.4rem);bottom:1.6rem;z-index:6;}
+/* au-dessus de la vignette (z 800) : sinon le voile l'assombrit et le flou
+   des bords l'attrape, alors qu'il doit rester net et cliquable */
+.pm-retour-domaines{position:fixed;left:clamp(1rem,3vw,2.4rem);bottom:1.6rem;z-index:900;}
 body.pm-focus .pm-retour-domaines{opacity:0;pointer-events:none;}
 
 .pm-retour-focus{position:fixed;top:4.4rem;left:clamp(1rem,3vw,2.4rem);z-index:70;
