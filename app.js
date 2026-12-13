@@ -304,6 +304,8 @@ if (cursor && !MOBILE_LEGER) {
     try {
         depuisBulle = sessionStorage.getItem('sas-bulle') === '1';
         if (depuisBulle) sessionStorage.removeItem('sas-bulle');
+        /* le reste de la page s'en sert : pas de plouf de photo au retour */
+        window.__retourAccueil = depuisBulle;
     } catch (err) {}
 
     const pastille = bar.querySelector('.nav-bubble');
@@ -403,6 +405,68 @@ if (cursor && !MOBILE_LEGER) {
     } else {
         tl.play();
     }
+})();
+
+// --- PLOUF D'OUVERTURE : la photo du fond jaillit du centre vers les bords ---
+// Uniquement au premier chargement de l'accueil ou à une actualisation. Un
+// retour depuis une autre page (la barre revient en bulle) ou un retour au
+// choix des domaines ne le rejoue pas : la photo est déjà là.
+(function initPloufAccueil() {
+    if (typeof gsap === 'undefined') return;
+    const page = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+    if (page !== 'index.html') return;
+    if (MOBILE_LEGER) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (window.__retourAccueil) return;
+    const racine = document.documentElement;
+    if (racine.classList.contains('sas-domaines-arrivee') ||
+        racine.classList.contains('retour-domaines-arrivee')) return;
+
+    /* le calque blanc, avec sa copie de la photo, posé au-dessus de la photo
+       fixe et sous le contenu du hero */
+    const calque = document.createElement('div');
+    calque.className = 'plouf';
+    calque.setAttribute('aria-hidden', 'true');
+    const photo = document.createElement('div');
+    photo.className = 'plouf-photo';
+    calque.appendChild(photo);
+    document.body.appendChild(calque);
+
+    const demi = Math.hypot(innerWidth, innerHeight) * 0.5;
+    const N = 150;
+    /* r : rayon du front d'onde (0 → 1,06) ; a : amplitude des ondulations,
+       qui retombe à zéro quand l'onde a fini de couvrir l'écran */
+    const etat = { r: 0, a: 0.075 };
+
+    function peindre() {
+        const R = etat.r * demi * 1.02;
+        const pts = [];
+        for (let i = 0; i < N; i++) {
+            const ang = i / N * Math.PI * 2;
+            /* deux sinusoïdes décalées : le bord ondule comme une vague, sans
+               jamais dessiner le même cercle deux fois */
+            const ond = 1 + etat.a * (Math.sin(ang * 7 + 1.3) * 0.62 + Math.sin(ang * 11 + 2.7) * 0.38);
+            const x = 50 + (Math.cos(ang) * R * ond) / innerWidth * 100;
+            const y = 50 + (Math.sin(ang) * R * ond) / innerHeight * 100;
+            pts.push(x.toFixed(2) + '% ' + y.toFixed(2) + '%');
+        }
+        photo.style.clipPath = 'polygon(' + pts.join(',') + ')';
+    }
+    peindre();
+
+    function lancer() {
+        gsap.to(etat, {
+            r: 1.06, a: 0, duration: 1.5, ease: 'power2.out', delay: 0.12,
+            onUpdate: peindre,
+            onComplete: function () { if (calque.parentNode) calque.remove(); }
+        });
+    }
+
+    /* on attend la photo : sans elle, le plouf n'étalerait que du vide */
+    const img = new Image();
+    img.onload = lancer;
+    img.onerror = lancer;
+    img.src = 'images/accueil/fond%20accueil.webp';
 })();
 
 // --- BANDEAU DES LOGICIELS : DÉFILEMENT AU SCROLL + GLISSER À LA MAIN ---

@@ -17,6 +17,28 @@
        plus d'éclair de la barre à sa place définitive au chargement */
     html.barre-attente .top-bar { opacity: 0; }
 
+    /* Plouf d'ouverture : la page est blanche, puis la photo du fond jaillit
+       du centre vers les bords. Le calque est au-dessus de la photo fixe
+       (z-index -1) et sous le contenu du hero (z-index 10). Il est créé par
+       app.js, uniquement au premier chargement. */
+    .plouf {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        background: #fff;
+        pointer-events: none;
+    }
+    .plouf-photo {
+        position: absolute;
+        inset: 0;
+        background-image: url('images/accueil/fond accueil.webp');
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        opacity: 0.55;
+        will-change: clip-path;
+    }
+
     /* la flèche guide : un trait bleu (le bleu du fond de Contact) qui s'étire
        au fil du scroll, la pointe posée au bout. z-index négatif : elle passe
        derrière tout le contenu, comme la photo de fond de l'accueil. Le tracé
