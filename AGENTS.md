@@ -533,9 +533,9 @@ Puis :
   ponctuels.
 - `p.catNum` / `p.catNom` sont ajoutés **au moment du clic** (ils viennent de la catégorie) :
   ne pas les écrire dans les données.
-- **La règle d'étapes du bord droit** (`#regleProjet`) est un **ruban** : le repère magenta
-  reste fixe au milieu, les graduations défilent derrière lui (`translate3d` du `.regle-ruban`,
-  une fois par image). Elle se construit toute seule : une graduation par `section.sec`,
+- **La règle d'étapes du bord droit** (`#regleProjet`) est un **ruban** : les graduations
+  défilent (`translate3d` du `.regle-ruban`, une fois par image) et celle qui passe au milieu
+  devient magenta. Il n'y a **pas** d'élément d'indicateur séparé. Elle se construit toute seule : une graduation par `section.sec`,
   `section.cs-bloc`, `section.ms`, `.galerie` ou `section.lt`, lue dans `REGLE_SOURCES` (le
   script de la page). Une nouvelle mise en page qui découpe la fiche en chapitres doit y être
   ajoutée, sinon elle n'aura qu'une graduation. Elle n'apparaît qu'une fois l'image d'ouverture

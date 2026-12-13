@@ -244,8 +244,8 @@ h1 em .mot-cache{font-palette:--num-titre;color:var(--blanc)}
 
 /* ---------- règle de progression (étapes de la fiche) ----------
    Fixée au bord droit, la règle se montre quand l'image d'ouverture est
-   passée. C'est un ruban gradué qui défile : le repère magenta reste au
-   milieu de la fenêtre, ce sont les graduations qui passent devant lui.
+   passée. C'est un ruban gradué qui défile : la graduation qui passe au
+   milieu de la fenêtre devient magenta. Il n'y a pas d'indicateur séparé.
    Une grande graduation par section nommée, de petites graduations
    régulières entre elles, espacées selon la longueur réelle de la fiche.
    Le nom s'affiche au survol ou au focus ; un clic défile doucement
@@ -271,13 +271,6 @@ h1 em .mot-cache{font-palette:--num-titre;color:var(--blanc)}
   .regle-fil{position:absolute;top:0;bottom:0;right:0;width:1px;background:rgba(255,255,255,.13)}
   .regle-petit{position:absolute;right:0;width:5px;height:1px;background:var(--regle-trait)}
   .regle-reperes{position:absolute;inset:0}
-  /* le repère fixe, au milieu de la fenêtre : les graduations défilent
-     derrière lui, il ne bouge jamais */
-  .regle-curseur{
-    position:absolute;right:0;top:50%;width:30px;height:2px;
-    transform:translateY(-50%);background:var(--neon);
-    box-shadow:0 0 10px rgba(255,0,255,.5);pointer-events:none;
-  }
   .regle-repere{
     position:absolute;right:0;width:28px;height:18px;margin:0;padding:0;
     display:flex;align-items:center;justify-content:flex-end;
@@ -289,7 +282,10 @@ h1 em .mot-cache{font-palette:--num-titre;color:var(--blanc)}
     transition:width .25s ease,height .25s ease,background .25s ease;
   }
   .regle-repere:hover::before,.regle-repere:focus-visible::before{width:22px;background:rgba(255,255,255,.72)}
-  .regle-repere.actif::before{width:24px;height:2px;background:rgba(255,255,255,.85)}
+  /* c'est la graduation au centre qui sert d'indicateur : elle seule
+     devient magenta, qu'elle soit une grande ou une petite graduation */
+  .regle-petit.centre{width:8px;height:2px;background:var(--neon)}
+  .regle-repere.centre::before{width:24px;height:2px;background:var(--neon)}
   .regle-repere:focus-visible{outline:1px solid var(--neon);outline-offset:2px}
   .regle-nom{
     position:absolute;right:28px;top:50%;
@@ -303,12 +299,12 @@ h1 em .mot-cache{font-palette:--num-titre;color:var(--blanc)}
     transition:opacity .18s ease,transform .18s ease;
   }
   .regle-repere:hover .regle-nom,.regle-repere:focus-visible .regle-nom{opacity:1;transform:translate(0,-50%)}
-  /* entre 768 et 1024 px : version courte, sans petites graduations ni noms */
+  /* entre 768 et 1024 px : version courte, sans noms */
   @media (max-width:1024px){
     .regle{height:min(44vh,380px);width:44px}
-    .regle-petit,.regle-nom{display:none}
+    .regle-nom{display:none}
     .regle-repere::before{width:12px}
-    .regle-repere.actif::before{width:18px}
+    .regle-repere.centre::before{width:18px}
   }
   @media (prefers-reduced-motion:reduce){
     .regle,.regle-nom,.regle-repere::before{transition:none}
@@ -1098,7 +1094,6 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
           <div class="regle-trace" aria-hidden="true"></div>
           <div class="regle-reperes"></div>
         </div>
-        <span class="regle-curseur" aria-hidden="true"></span>
       </nav>
       <button class="descendre cache" type="button" id="descendre" aria-label="Faire défiler vers le bas">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15"/><path d="M5.5 12.5 12 19l6.5-6.5"/></svg>
@@ -2451,8 +2446,8 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
      RÈGLE DE PROGRESSION (bord droit de la fiche)
      Une grande graduation par section nommée, de petites graduations
      régulières entre elles. L'espacement suit la longueur réelle de la
-     fiche : la règle est une mini-carte du projet. Le repère de l'étape
-     courante s'allume en magenta, un clic défile doucement jusqu'à elle.
+     fiche : la règle est une mini-carte du projet. La graduation qui
+     passe au milieu devient magenta ; un clic défile doucement à l'étape.
      Les étapes sont lues dans le HTML de la fiche, jamais déclarées :
      ajouter une section nommée suffit (AJOUTER-UN-PROJET.md §2.11).
   ------------------------------------------------------------------ */
@@ -2464,6 +2459,8 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
   var regleAttente = 0;
   var regleH = 0;        /* hauteur de la fenêtre */
   var regleLongueur = 0; /* longueur du ruban gradué */
+  var regleTraits = [];  /* toutes les graduations, grandes et petites, avec leur y */
+  var regleCentre = null;
 
   /* Sources d'étapes, dans l'ordre de lecture : la première qui trouve
      des blocs fournit les graduations. `titre` donne l'étiquette. */
@@ -2517,12 +2514,14 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
     regleTrace.replaceChildren();
     regleReperes.replaceChildren();
     regleEtapes = [];
+    regleTraits = [];
+    regleCentre = null;
     if (!projetCourant || !regleDemandeVue()) return;
 
     var h = regle.clientHeight;
     if (!h) return;
-    /* le ruban est trois fois plus long que la fenêtre : il défile sous le
-       repère fixe et la règle garde une densité lisible */
+    /* le ruban est trois fois plus long que la fenêtre : il défile et la
+       règle garde une densité lisible */
     var ruban = Math.round(h * 3);
     regleRuban.style.height = ruban + 'px';
     regleH = h;
@@ -2559,9 +2558,11 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
       var n = Math.max(0, Math.round(ecart / 10) - 1);
       for (var k = 1; k <= n; k++) {
         var petit = document.createElement('i');
+        var y = de + ecart * k / (n + 1);
         petit.className = 'regle-petit';
-        petit.style.top = (de + ecart * k / (n + 1)) + 'px';
+        petit.style.top = y + 'px';
         regleTrace.appendChild(petit);
+        regleTraits.push({ el: petit, y: y });
       }
     }
 
@@ -2580,6 +2581,7 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
       b.addEventListener('focus', function () { regleAller(e); });
       regleReperes.appendChild(b);
       e.bouton = b;
+      regleTraits.push({ el: b, y: e.y });
     });
 
     regleEtapes = etapes;
@@ -2600,15 +2602,30 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
 
     var range = Math.max(1, projet.scrollHeight - projet.clientHeight);
     var p = Math.min(1, Math.max(0, projet.scrollTop / range));
-    /* le point p du ruban vient au milieu : les graduations montent,
-       le repère magenta ne bouge pas */
+    /* le point p du ruban vient au milieu : les graduations montent, celle
+       qui arrive au centre devient l'indicateur magenta */
     regleRuban.style.transform = 'translate3d(0,' + (h / 2 - p * ruban).toFixed(2) + 'px,0)';
 
     /* on ne la montre qu'une fois l'image d'ouverture dépassée */
     var visible = projet.scrollTop > Math.max(180, projet.clientHeight * 0.5);
     if (visible !== regle.classList.contains('on')) regle.classList.toggle('on', visible);
 
-    /* l'étape dont la graduation est la plus proche du repère fixe */
+    /* la graduation la plus proche du milieu devient magenta : elle sert
+       d'indicateur, il n'y a pas d'élément séparé dans la règle */
+    var cible = p * ruban;
+    var proche = null;
+    var ecartTrait = Infinity;
+    for (var t = 0; t < regleTraits.length; t++) {
+      var dt = Math.abs(regleTraits[t].y - cible);
+      if (dt < ecartTrait) { ecartTrait = dt; proche = regleTraits[t].el; }
+    }
+    if (proche !== regleCentre) {
+      if (regleCentre) regleCentre.classList.remove('centre');
+      regleCentre = proche;
+      if (regleCentre) regleCentre.classList.add('centre');
+    }
+
+    /* l'étape dont la graduation est la plus proche du milieu */
     var actif = 0;
     var ecartMin = Infinity;
     for (var i = 0; i < regleEtapes.length; i++) {
