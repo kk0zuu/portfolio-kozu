@@ -1553,6 +1553,16 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
   function partirVers(href) {
     var n = profondeur;
     laisserEcran();
+    /* retour à l'accueil : la barre y revient en bulle, comme depuis la page
+       principale. Sans ce drapeau, l'accueil qui charge ici (« index.html »
+       posé d'un coup après history.go) rejouait sa chute de barre, alors que
+       la page d'accueil vue depuis la barre du site ne la rejoue pas. */
+    try {
+      var chemin = new URL(href, location.href).pathname;
+      if (/\/index\.html$/.test(chemin) || /\/$/.test(chemin)) {
+        sessionStorage.setItem('sas-bulle', '1');
+      }
+    } catch (err) {}
     if (!n) { location.href = href; return; }
     sortieVers = href;
     profondeur = 0;
