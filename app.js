@@ -342,11 +342,19 @@ if (cursor && !MOBILE_LEGER) {
         tl.to(bar, { top: finT, opacity: 1, duration: 0.45, ease: 'power3.out' }, 0);
     }
     const ouvrir = depuisBulle ? 0 : 0.5;
+    /* la forme s'ouvre en partant vite puis en se posant doucement, et la
+       barre s'étire un rien en hauteur avant de se remettre d'aplomb : le
+       mouvement respire au lieu d'être un simple changement de largeur */
     tl.to(bar, {
           '--fb-w': finW + 'px',
           '--fb-r': '16px',
-          duration: 0.7,
-          ease: 'power3.inOut'
+          duration: 0.85,
+          ease: 'expo.out'
+      }, ouvrir)
+      .fromTo(bar, { scaleY: 1.14 }, {
+          scaleY: 1,
+          duration: 0.95,
+          ease: 'power3.out'
       }, ouvrir)
       .add(() => {
           // la pastille de navigation naît en même temps que le texte
@@ -367,10 +375,10 @@ if (cursor && !MOBILE_LEGER) {
       }, depuisBulle ? 0.12 : 0.62)
       .add(() => {
           bar.classList.remove('barre-intro');
-          gsap.set(bar, { clearProps: 'top,opacity' });
+          gsap.set(bar, { clearProps: 'top,opacity,transform' });
           bar.style.removeProperty('--fb-w');
           bar.style.removeProperty('--fb-r');
-      }, depuisBulle ? 0.72 : 1.2);
+      }, depuisBulle ? 0.9 : 1.4);
 
     let parti = false;
     function entrer() {
@@ -1495,12 +1503,16 @@ mm.add({
                 window.location.href = href;
             }
         });
-        tl.to(cibles, { opacity: 0, duration: 0.26, ease: 'power2.in' }, 0.04)
-          .to(pastille, { opacity: 0, duration: 0.2, ease: 'power2.in' }, 0.04)
-          .to(bar, { '--fb-w': '52px', '--fb-r': '26px', duration: 0.46, ease: 'power3.inOut' }, 0.16)
+        tl.to(cibles, { opacity: 0, duration: 0.3, ease: 'power2.in', stagger: 0.03 }, 0.02)
+          .to(pastille, { opacity: 0, duration: 0.2, ease: 'power2.in' }, 0.02)
+          /* la forme se rétracte en accélérant, pendant que la barre s'étire
+             un peu en hauteur : elle se love en bulle au lieu de rétrécir
+             comme une boîte */
+          .to(bar, { '--fb-w': '52px', '--fb-r': '26px', duration: 0.6, ease: 'expo.inOut' }, 0.1)
+          .to(bar, { scaleY: 1.14, duration: 0.6, ease: 'power2.in' }, 0.1)
           /* la bulle reste sur place un court instant, le temps d'être vue,
              puis la page d'accueil s'ouvre et reprend la même bulle */
-          .to({}, { duration: 0.16 });
+          .to({}, { duration: 0.14 });
     }, true);
 
     window.addEventListener('pageshow', (e) => {
