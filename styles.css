@@ -34,11 +34,12 @@
        est haut, plus il monte, avec un plafond pour ne jamais faire une
        pilule. Les valeurs montent par paliers de 4 px environ, comme une
        courbe continue : 8, 12, 16, 22, 28. */
-    --radius: 16px;          /* étalon : barre, boutons de 44 à 58 px */
-    --radius-sm: 8px;        /* micro-pastilles, moins de 28 px */
-    --radius-petit: 12px;    /* pastilles et boutons de 28 à 42 px */
-    --radius-moyen: 26px;    /* blocs de 60 à 110 px */
-    --radius-grand: 30px;    /* grands panneaux, plus de 110 px */
+    --radius: 17px;          /* étalon : barre, boutons de 44 à 58 px */
+    --radius-sm: 9px;        /* micro-pastilles, moins de 28 px */
+    --radius-xs: 6px;        /* puces de 20 px ou moins */
+    --radius-petit: 13px;    /* pastilles et boutons de 28 à 42 px */
+    --radius-moyen: 27px;    /* blocs de 60 à 110 px */
+    --radius-grand: 31px;    /* grands panneaux, plus de 110 px */
 }
 
 /* FOND PHOTOGRAPHIQUE DE L'ACCUEIL : s'efface au fil du scroll */
@@ -4364,7 +4365,8 @@ body.contact-page .nav-links a {
 }
 
 .cv-telecharger-format {
-    padding: 0.1rem 0.35rem;
+    /* assez haute pour que 6 px de rayon ne fasse pas une pilule */
+    padding: 0.18rem 0.42rem;
     background: var(--color-black);
     color: #FFFFFF;
     font-size: 0.5rem;
@@ -5998,19 +6000,24 @@ html.anim .contact-liens > a {
 .cv-image-overlay-badge,
 .cv-skill-pill,
 .split-side-badge,
-.video-placeholder-badge {
+.video-placeholder-badge,
+.subnav-btn,
+.retour-domaines {
     border-radius: var(--radius-petit);
 }
 
-.subnav-btn,
-.retour-domaines,
 .bio-cv-link,
 .cv-action-btn,
 .split-side-cta,
-.cv-merci span,
-.cv-merci a,
 body.contact-page .flow-cta-btn {
     border-radius: var(--radius);
+}
+
+/* le merci et le retour d'accueil sont bas (28 px) : avec 16 px ils
+   faisaient des pilules. Ils prennent le palier des micro-pastilles. */
+.cv-merci span,
+.cv-merci a {
+    border-radius: var(--radius-sm);
 }
 
 /* --- Grandes surfaces : cases, cartes, panneaux --- */
@@ -6077,7 +6084,12 @@ body.contact-page .flow-cta-btn {
 
 /* --- Blocs moyens, cadres d'images, lignes de contenu --- */
 
-.portfolio-badge,
+/* large bandeau de 64 px : 27 px en faisait une pilule, 17 garde la
+   courbe des boutons */
+.portfolio-badge {
+    border-radius: var(--radius);
+}
+
 .case-secrete,
 .scrapbook-note,
 .contact-info,
@@ -6116,6 +6128,15 @@ body.contact-page .flow-pre-badge {
 .cv-telecharger-format,
 .cv-titre::before {
     border-radius: var(--radius-sm);
+}
+
+/* puces très basses : avec 9 px elles devenaient des pilules */
+.pied-site-copier,
+.cv-kicker,
+.cv-date,
+.contact-cv-zoom,
+.cv-telecharger-format {
+    border-radius: var(--radius-xs);
 }
 
 /* la bulle de l'accueil : son image devient un carré au survol,

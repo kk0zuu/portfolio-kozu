@@ -223,11 +223,12 @@ endroit où l'on remet volontairement du manuscrit : ne pas étendre l'exception
 
   | Hauteur du bloc | Variable | Valeur | Exemple |
   |---|---|---|---|
-  | moins de 28 px | `--radius-sm` | 8 px | micro-pastilles, compteurs |
-  | 28 à 42 px | `--radius-petit` | 12 px | pastilles d'axe, bulle de la barre, petits boutons |
-  | 42 à 60 px | `--radius` | 16 px | barre du haut, boutons, « Où on va ? » |
-  | 60 à 110 px | `--radius-moyen` | 26 px | titres « Qui suis-je ? », cadres d'images |
-  | plus de 110 px | `--radius-grand` | 30 px | cartes contact, CV, fenêtre de fiche, cartes plastique |
+  | 20 px ou moins | `--radius-xs` | 6 px | puces « à produire », badge PDF, « Copier » |
+  | moins de 28 px | `--radius-sm` | 9 px | micro-pastilles, compteurs, merci du CV |
+  | 28 à 42 px | `--radius-petit` | 13 px | pastilles d'axe, bulle de la barre, petits boutons |
+  | 42 à 60 px | `--radius` | 17 px | barre du haut, boutons, « Où on va ? » |
+  | 60 à 110 px | `--radius-moyen` | 27 px | titres « Qui suis-je ? », cadres d'images |
+  | plus de 110 px | `--radius-grand` | 31 px | cartes contact, CV, fenêtre de fiche, cartes plastique |
 
   Ne jamais écrire une valeur en dur : une nouvelle case prend la variable de sa famille.
   Deux pièges : un élément **imbriqué** prend le rayon du parent moins l'écart (la bulle de
@@ -252,7 +253,7 @@ endroit où l'on remet volontairement du manuscrit : ne pas étendre l'exception
   étiquettes est conservé ; seules les rotations de repos ont disparu.
   Les trois ombres sont **à 70 % d'opacité** (`--ombre-etiquette: rgba(0, 0, 0, 0.7)`), Ian l'a
   demandé : à noir plein elles pesaient plus que la case.
-  Les feuilles sont appelées avec `styles.css?v=29` dans les six pages : **incrémenter ce numéro**
+  Les feuilles sont appelées avec `styles.css?v=31` dans les six pages : **incrémenter ce numéro**
   à chaque retouche de `styles.css`, sinon Ian voit l'ancienne version dans son navigateur.
   **Exceptions** : les boutons rectangulaires de Numérique (« ← Rayon », « son activé »…) et,
   sur `plastique.html`, les **boosters** (`.pm-pack`, `.pm-slab`, `.pm-foil`) gardent leurs
