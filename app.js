@@ -3166,12 +3166,16 @@ if (!document.body.classList.contains('photo-fusion') && !MOBILE_LEGER) construi
         setTimeout(function () {
             placer();
             if (respiration) respiration.kill();
-            /* 0,42 : la taille de la pointe réelle, 15 × 17 px */
+            /* L'invite ne s'efface pas : elle rétrécit **sur** la pointe de la
+               flèche guide, qui s'allume dessous pendant ce temps. À la fin,
+               les deux font exactement 15 × 17 px au même endroit : on retire
+               l'invite dans l'image où elle arrive, et rien ne bouge. Un fondu
+               laissait, au croisement, deux flèches à demi transparentes —
+               donc invisibles sur la photo, d'où le trou perçu. */
             gsap.to(svg, {
-                opacity: 0,
                 scale: 0.42,
                 y: 0,
-                duration: 0.55,
+                duration: 0.5,
                 ease: 'sine.inOut',
                 onComplete: function () { if (svg.parentNode) svg.remove(); }
             });
