@@ -1168,18 +1168,23 @@
       ]
     };
 
-    /* Le gyroscope n'a pas la même course dans les deux sens : l'appareil
-       s'incline beaucoup à gauche et à droite (gamma, ±90°) mais très peu
-       d'avant en arrière une fois tenu en main (bêta, ~±30° autour de la
-       posture de départ). On normalise donc chaque axe sur sa propre course,
-       puis on la ramène sur la largeur / la hauteur du monde : un geste égal
-       donne un balayage égal, et aucune direction ne sature avant l'autre. */
+    /* Le gyroscope ne se lit pas en β et γ bruts : ces deux angles
+       s'enroulent (β passe de +90 à −90, γ saute d'un bord à l'autre) dès
+       qu'on tient l'appareil droit — d'où les sauts, et un axe vertical
+       cloué à sa butée. On reconstruit donc la direction de la pesanteur
+       dans le repère de l'appareil (un vecteur, qui lui ne s'enroule pas),
+       puis on en tire deux angles francs : le roulis gauche/droite et le
+       tangage avant/arrière, mesurés autour de la posture de départ. Chaque
+       axe a sa course, ramenée sur la largeur / la hauteur du monde : un
+       geste égal donne un balayage égal, sans saturation d'un côté. */
     var GYRO = {
-      h: 50,           // degrés d'inclinaison pour traverser toute la largeur
-      v: 30,           // degrés pour traverser toute la hauteur
-      zoneMorte: 1.2,  // l'appareil tenu à la main tremble toujours un peu
-      courbe: 1.3,     // les petits gestes dosent, les grands vont jusqu'au bord
-      base: null       // posture de départ, reprise à chaque partie
+      h: 30,           // degrés de roulis pour traverser toute la largeur
+      v: 24,           // degrés de tangage pour traverser toute la hauteur
+      zoneMorte: 0.9,  // l'appareil tenu à la main tremble toujours un peu
+      courbe: 1.25,    // les petits gestes dosent, les grands vont jusqu'au bord
+      lissage: 0.3,    // part du nouveau relevé gardée à chaque événement
+      base: null,      // posture de départ, reprise à chaque partie
+      vu: { h: 0, v: 0 }
     };
 
     var enCours = false;
@@ -1217,6 +1222,8 @@
       /* la posture dans laquelle on tient le téléphone à cet instant devient
          le centre du viseur : pas de décalage hérité d'une partie précédente */
       GYRO.base = null;
+      GYRO.vu.h = 0;
+      GYRO.vu.v = 0;
       etat.niveau = 0;
       etat.sujet = 0;
       etat.jauge = 0;
@@ -1246,24 +1253,67 @@
     }
 
     function ecouterGyro() {
+      var DEG = 180 / Math.PI;
+      /* écart d'angle ramené dans −180..180 : deux relevés qui encadrent
+         la couture ±180 ne doivent pas se lire comme un saut de 360° */
+      function ecart(a, b) {
+        var d = a - b;
+        while (d > 180) d -= 360;
+        while (d < -180) d += 360;
+        return d;
+      }
+
       window.addEventListener('deviceorientation', function (e) {
-        if (e.gamma == null && e.beta == null) return;
+        if (e.beta == null && e.gamma == null) return;
+
+        /* pesanteur dans le repère de l'appareil, tirée du couple
+           (β, γ) de la spécification : un simple vecteur unitaire */
+        var b = (e.beta || 0) / DEG;
+        var g = (e.gamma || 0) / DEG;
+        var cb = Math.cos(b);
+        var ux = -cb * Math.sin(g);
+        var uy = Math.sin(b);
+        var uz = cb * Math.cos(g);
+
+        /* appareil posé à plat : la pesanteur tombe dans l'axe de l'écran,
+           les deux angles n'ont plus de sens. On garde le dernier relevé. */
+        if (Math.abs(uy) < 0.25) return;
+
         etat.gyro = true;
 
-        var g = e.gamma || 0;
-        var b = e.beta || 0;
-        var h, v;
+        /* roulis (gauche/droite) et tangage (avant/arrière), stables tant
+           que l'appareil est tenu debout : c'est le cas de jeu */
+        /* roulis : positif quand on penche l'appareil vers la droite,
+           tangage : positif quand on penche le haut vers soi */
+        var h = Math.atan2(ux, uy) * DEG;
+        var v = Math.atan2(-uz, uy) * DEG;
+
+        /* en paysage, les deux axes échangent leur rôle : ce qui penche
+           à gauche et à droite pour l'œil, c'est le tangage du capteur */
+        var H = h;
+        var V = v;
         switch (angleEcran()) {
-          case 90:  h = b;  v = -g; break;
-          case 180: h = -g; v = -b; break;
-          case 270: h = -b; v = g;  break;
-          default:  h = g;  v = b;
+          case 90:  H = v;  V = h;  break;
+          case 180: H = h;  V = -v; break;
+          case 270: H = -v; V = -h; break;
         }
 
-        if (!GYRO.base) GYRO.base = { h: h, v: v };
+        var vu = GYRO.vu;
+        if (!GYRO.base) {
+          /* la posture du départ devient le centre du viseur */
+          GYRO.base = { h: H, v: V };
+          vu.h = H;
+          vu.v = V;
+          return;
+        }
 
-        var dh = h - GYRO.base.h;
-        var dv = v - GYRO.base.v;
+        /* lissage : le capteur d'un téléphone tremble, et un relevé isolé
+           ne doit pas faire sauter la scène */
+        vu.h += ecart(H, vu.h) * GYRO.lissage;
+        vu.v += ecart(V, vu.v) * GYRO.lissage;
+
+        var dh = ecart(vu.h, GYRO.base.h);
+        var dv = ecart(vu.v, GYRO.base.v);
         if (Math.abs(dh) < GYRO.zoneMorte) dh = 0;
         if (Math.abs(dv) < GYRO.zoneMorte) dv = 0;
 
@@ -1272,6 +1322,8 @@
         nh = Math.sign(nh) * Math.pow(Math.abs(nh), GYRO.courbe);
         nv = Math.sign(nv) * Math.pow(Math.abs(nv), GYRO.courbe);
 
+        /* on penche à droite, on vise à droite ; on penche le haut vers
+           soi, on vise vers le bas */
         etat.cibleX = (MONDE_L - VUE_L) / 2 + nh * ((MONDE_L - VUE_L) / 2);
         etat.cibleY = (MONDE_H - VUE_H) / 2 + nv * ((MONDE_H - VUE_H) / 2);
       }, true);
