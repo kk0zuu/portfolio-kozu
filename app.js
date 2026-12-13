@@ -24,6 +24,11 @@ const TOUCH_SEUL = window.matchMedia('(hover: none) and (pointer: coarse)').matc
 const cursor = document.querySelector('.custom-cursor');
 
 function installerCurseur() {
+    /* Une vraie souris a bougé : on le dit au document. Cette classe passe
+       devant le repli tactile de styles.css, quel que soit ce que le
+       navigateur annonce dans ses media queries. */
+    document.documentElement.classList.add('curseur-maison');
+
     /* On écoute le pointeur et non la souris : saisir une lettre annule le
        pointerdown, ce qui coupe les événements souris de compatibilité. Avec
        mousemove, le curseur restait figé dès qu'on attrapait une lettre. */

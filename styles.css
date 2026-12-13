@@ -6222,3 +6222,19 @@ body.contact-page .flow-pre-badge {
         display: none !important;
     }
 }
+
+/* --------------------------------------------------------------------------
+   LE CURSEUR MAISON GAGNE QUAND UNE VRAIE SOURIS EST LÀ
+   Même si le système se déclare tactile, `app.js` pose `curseur-maison` sur
+   `<html>` au premier mouvement de souris. Ces règles ont la même priorité
+   que le repli ci-dessus mais une spécificité plus forte : le rond revient,
+   et le curseur du système s'efface.
+   -------------------------------------------------------------------------- */
+html.curseur-maison *,
+html.curseur-maison *::before,
+html.curseur-maison *::after {
+    cursor: none !important;
+}
+html.curseur-maison .custom-cursor {
+    display: block !important;
+}

@@ -253,7 +253,7 @@ endroit où l'on remet volontairement du manuscrit : ne pas étendre l'exception
   étiquettes est conservé ; seules les rotations de repos ont disparu.
   Les trois ombres sont **à 70 % d'opacité** (`--ombre-etiquette: rgba(0, 0, 0, 0.7)`), Ian l'a
   demandé : à noir plein elles pesaient plus que la case.
-  Les feuilles sont appelées avec `styles.css?v=32` dans les six pages : **incrémenter ce numéro**
+  Les feuilles sont appelées avec `styles.css?v=33` dans les six pages : **incrémenter ce numéro**
   à chaque retouche de `styles.css`, sinon Ian voit l'ancienne version dans son navigateur.
   **Exceptions** : les boutons rectangulaires de Numérique (« ← Rayon », « son activé »…) et,
   sur `plastique.html`, les **boosters** (`.pm-pack`, `.pm-slab`, `.pm-foil`) gardent leurs
