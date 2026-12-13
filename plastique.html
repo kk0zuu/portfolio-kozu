@@ -104,6 +104,23 @@ body.pm-focus .pm-booster.devant::before{opacity:1;animation:pm-lueur 3.8s ease-
      au bord de l'écran sans envahir le centre (à zéro autour du sachet) */
   background:radial-gradient(ellipse 54% 60% at 50% 50%,rgba(0,0,0,0) 43%,rgba(0,0,0,.12) 62%,rgba(0,0,0,.3) 82%,rgba(0,0,0,.52) 100%);
   transition:opacity 1.2s ease;}
+/* le flou suit la vignette : net au centre, de plus en plus flou vers les
+   bords. Deux couches de `backdrop-filter` masquées en ellipse : la
+   première adoucit à partir du milieu du rayon, la seconde, plus forte,
+   ne prend qu'aux abords du bord. Les étoiles bleues sont les seules
+   choses visibles à ce niveau, c'est donc elles que le flou touche. */
+.pm-vignette::before,
+.pm-vignette::after{content:'';position:absolute;inset:0;pointer-events:none;}
+.pm-vignette::before{
+  -webkit-backdrop-filter:blur(2.5px);backdrop-filter:blur(2.5px);
+  -webkit-mask-image:radial-gradient(ellipse 54% 60% at 50% 50%,transparent 52%,rgba(0,0,0,.4) 72%,#000 90%,#000 100%);
+  mask-image:radial-gradient(ellipse 54% 60% at 50% 50%,transparent 52%,rgba(0,0,0,.4) 72%,#000 90%,#000 100%);
+}
+.pm-vignette::after{
+  -webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);
+  -webkit-mask-image:radial-gradient(ellipse 54% 60% at 50% 50%,transparent 78%,rgba(0,0,0,.6) 90%,#000 100%);
+  mask-image:radial-gradient(ellipse 54% 60% at 50% 50%,transparent 78%,rgba(0,0,0,.6) 90%,#000 100%);
+}
 .pm-vignette.vu{opacity:1;}
 body.pm-focus .pm-vignette,
 body.pm-cartes-ouvertes .pm-vignette{opacity:0;}
