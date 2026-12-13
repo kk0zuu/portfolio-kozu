@@ -98,32 +98,46 @@ body.pm-focus .pm-booster.devant::before{opacity:1;animation:pm-lueur 3.8s ease-
 }
 
 /* vignettage fixe de la page : il ne touche jamais le centre, plus dense
-   sur les bords. Il s'efface quand un booster passe devant. */
-.pm-vignette{position:fixed;inset:0;z-index:800;pointer-events:none;opacity:0;
+   sur les bords. Il s'efface quand un booster passe devant.
+   L'assombrissement est porté par un enfant, pas par l'opacité de la
+   vignette : opacifier un élément qui contient des `backdrop-filter`
+   passait par une composition fausse, très noire et très contrastée,
+   pendant toute l'apparition. */
+.pm-vignette{position:fixed;inset:0;z-index:800;pointer-events:none;}
+.pm-vignette-ombre{position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease;
   /* les pourcentages de taille sont des rayons : 54 % / 60 % porte le noir
      au bord de l'écran sans envahir le centre (à zéro autour du sachet) */
-  background:radial-gradient(ellipse 54% 60% at 50% 50%,rgba(0,0,0,0) 43%,rgba(0,0,0,.12) 62%,rgba(0,0,0,.3) 82%,rgba(0,0,0,.52) 100%);
-  transition:opacity 1.2s ease;}
+  background:radial-gradient(ellipse 54% 60% at 50% 50%,rgba(0,0,0,0) 43%,rgba(0,0,0,.12) 62%,rgba(0,0,0,.3) 82%,rgba(0,0,0,.52) 100%);}
+.pm-vignette.vu .pm-vignette-ombre{opacity:1;}
 /* le flou suit la vignette : net au centre, de plus en plus flou vers les
    bords. Deux couches de `backdrop-filter` masquées en ellipse : la
    première adoucit à partir du milieu du rayon, la seconde, plus forte,
    ne prend qu'aux abords du bord. Les étoiles bleues sont les seules
-   choses visibles à ce niveau, c'est donc elles que le flou touche. */
+   choses visibles à ce niveau, c'est donc elles que le flou touche.
+   Sa force monte par la transition de `backdrop-filter` (jamais par
+   l'opacité) : le rendu reste juste du premier au dernier pixel. */
 .pm-vignette::before,
-.pm-vignette::after{content:'';position:absolute;inset:0;pointer-events:none;}
+.pm-vignette::after{content:'';position:absolute;inset:0;pointer-events:none;
+  -webkit-backdrop-filter:blur(0px);backdrop-filter:blur(0px);
+  transition:-webkit-backdrop-filter 1.2s ease,backdrop-filter 1.2s ease;}
 .pm-vignette::before{
-  -webkit-backdrop-filter:blur(2.5px);backdrop-filter:blur(2.5px);
   -webkit-mask-image:radial-gradient(ellipse 54% 60% at 50% 50%,transparent 52%,rgba(0,0,0,.4) 72%,#000 90%,#000 100%);
   mask-image:radial-gradient(ellipse 54% 60% at 50% 50%,transparent 52%,rgba(0,0,0,.4) 72%,#000 90%,#000 100%);
 }
 .pm-vignette::after{
-  -webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);
   -webkit-mask-image:radial-gradient(ellipse 54% 60% at 50% 50%,transparent 78%,rgba(0,0,0,.6) 90%,#000 100%);
   mask-image:radial-gradient(ellipse 54% 60% at 50% 50%,transparent 78%,rgba(0,0,0,.6) 90%,#000 100%);
 }
-.pm-vignette.vu{opacity:1;}
-body.pm-focus .pm-vignette,
-body.pm-cartes-ouvertes .pm-vignette{opacity:0;}
+.pm-vignette.vu::before{-webkit-backdrop-filter:blur(2.5px);backdrop-filter:blur(2.5px);}
+.pm-vignette.vu::after{-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);}
+body.pm-focus .pm-vignette-ombre,
+body.pm-cartes-ouvertes .pm-vignette-ombre{opacity:0;}
+body.pm-focus .pm-vignette::before,
+body.pm-focus .pm-vignette::after,
+body.pm-cartes-ouvertes .pm-vignette::before,
+body.pm-cartes-ouvertes .pm-vignette::after{
+  -webkit-backdrop-filter:blur(0px);backdrop-filter:blur(0px);
+}
 
 /* ombre portée au sol sous chaque booster */
 .pm-booster::after{content:'';position:absolute;left:50%;top:calc(100% + 170px);width:300px;height:32px;margin-left:-150px;
@@ -421,7 +435,8 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
 
 @media (prefers-reduced-motion:reduce){
   .pm-pack{opacity:1;}
-  .pm-vignette{opacity:1;transition:none;}
+  .pm-vignette-ombre{transition:none;}
+  .pm-vignette::before,.pm-vignette::after{transition:none;}
   body.pm-focus .pm-booster.devant::before{animation:none;opacity:1;transition:none;}
 }
 
@@ -486,7 +501,7 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
 </header>
 
 <main class="pm-rail" id="pmRail" tabindex="-1">
-    <div class="pm-vignette" aria-hidden="true"></div>
+    <div class="pm-vignette" aria-hidden="true"><i class="pm-vignette-ombre"></i></div>
     <div class="pm-halo"></div>
     <div class="pm-piste" id="pmPiste"></div>
     <div class="pm-commandes">
