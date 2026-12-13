@@ -28,11 +28,17 @@
     --font-ransom-cinzel: 'Cinzel', serif;
     --font-ransom-tall: 'Bebas Neue', sans-serif;
 
-    /* rayon d'angle unique du site : toutes les cases, cartes, panneaux,
-       boutons et pastilles partagent cette valeur. --radius-sm ne sert
-       qu'aux micro-pastilles (chips de quelques pixels de haut). */
-    --radius: 16px;
-    --radius-sm: 8px;
+    /* arrondis du site : une même courbe à l'œil, adaptée à la taille du
+       bloc. Un élément de 48 px (la barre du haut) avec 16 px de rayon
+       sert d'étalon. Plus le bloc est bas, plus le rayon baisse ; plus il
+       est haut, plus il monte, avec un plafond pour ne jamais faire une
+       pilule. Les valeurs montent par paliers de 4 px environ, comme une
+       courbe continue : 8, 12, 16, 22, 28. */
+    --radius: 16px;          /* étalon : barre, boutons de 44 à 58 px */
+    --radius-sm: 8px;        /* micro-pastilles, moins de 28 px */
+    --radius-petit: 12px;    /* pastilles et boutons de 28 à 42 px */
+    --radius-moyen: 26px;    /* blocs de 60 à 110 px */
+    --radius-grand: 30px;    /* grands panneaux, plus de 110 px */
 }
 
 /* FOND PHOTOGRAPHIQUE DE L'ACCUEIL : s'efface au fil du scroll */
@@ -98,6 +104,8 @@ body {
         z-index: 2;
     }
     /* Liquid‑glass bubble effect */
+    /* la bulle est posée 4 px à l'intérieur de la barre : son rayon vaut
+       16 − 4 = 12 px, pour que sa courbe intérieure suive celle du bord */
     .top-bar .nav-bubble {
         position: absolute;
         top: 4px;
@@ -108,7 +116,7 @@ body {
         backdrop-filter: blur(6px);
         -webkit-backdrop-filter: blur(6px);
         border: 1px solid rgba(255, 255, 255, 0.6);
-        border-radius: var(--radius);
+        border-radius: var(--radius-petit);
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
         transition: left 0.6s cubic-bezier(0.22, 0.61, 0.36, 1), width 0.6s cubic-bezier(0.22, 0.61, 0.36, 1), opacity 0.35s ease;
         will-change: left, width, transform;
@@ -5981,32 +5989,50 @@ html.anim .contact-liens > a {
 }
 
 /* --- Pastilles : rectangles arrondis, plus jamais des pilules --- */
+/* les plus basses (28 à 42 px) prennent 12 px, pour que leur courbe
+   paraisse aussi douce que celle de la barre (16 px de haut) */
 
 .domain-pill-badge,
-.subnav-btn,
-.retour-domaines,
 .bubble-category-pill,
-.bio-cv-link,
 .contact-card-badge,
 .cv-image-overlay-badge,
-.cv-action-btn,
 .cv-skill-pill,
 .split-side-badge,
+.video-placeholder-badge {
+    border-radius: var(--radius-petit);
+}
+
+.subnav-btn,
+.retour-domaines,
+.bio-cv-link,
+.cv-action-btn,
 .split-side-cta,
-.video-placeholder-badge,
 .cv-merci span,
 .cv-merci a,
 body.contact-page .flow-cta-btn {
-    border-radius: var(--forme-bouton);
+    border-radius: var(--radius);
 }
 
 /* --- Grandes surfaces : cases, cartes, panneaux --- */
 
-/* les blocs-titres (blancs ou noirs) ont exactement la même forme */
+/* les blocs-titres (blancs ou noirs) ont exactement la même forme.
+   Ils sont hauts (87 px) : 26 px de rayon garde la même courbe à l'œil
+   que les 16 px d'un bloc de 48 px. */
 .section-title,
-.brutal-highlight,
+.brutal-highlight {
+    border-radius: var(--radius-moyen);
+}
+
+/* le titre de la 404 est bien plus haut : il prend le palier au-dessus */
 .erreur-titre {
-    border-radius: var(--radius);
+    border-radius: var(--radius-grand);
+}
+
+/* « Où on va ? » est plus bas (42 px) que « Qui suis-je ? » (87 px) :
+   il reprend le rayon d'un bloc de sa taille, pas celui des titres.
+   12 sur 42 et 26 sur 87 donnent la même courbe à l'œil. */
+.section-title.titre-centre {
+    border-radius: var(--radius-petit);
 }
 
 /* les blocs-titres noirs à texte magenta n'ont plus de seconde couche
@@ -6019,32 +6045,34 @@ body.contact-page .flow-cta-btn {
     border-radius: var(--radius);
 }
 
+/* grands panneaux (plus de 110 px de haut) : 30 px, sinon ils
+   paraissent presque carrés à côté des boutons */
 .contact-mail,
 .contact-lien,
 .contact-infos,
 .contact-domaine,
 .contact-cv {
-    border-radius: var(--radius);
+    border-radius: var(--radius-grand);
 }
 
 .cv {
-    border-radius: var(--radius);
+    border-radius: var(--radius-grand);
 }
 
 /* l'en-tête du CV vient buter sur le haut de la feuille : ses coins
    suivent les siens, sinon il dépasse des coins arrondis */
 .cv-tete {
-    border-radius: var(--radius) var(--radius) 0 0;
+    border-radius: var(--radius-grand) var(--radius-grand) 0 0;
 }
 
 /* le liseré rayé de l'en-tête est un calque plein cadre : sans coins
    arrondis il repeint des angles droits par-dessus ceux du CV */
 .cv-tete::before {
-    border-radius: var(--radius) var(--radius) 0 0;
+    border-radius: var(--radius-grand) var(--radius-grand) 0 0;
 }
 
 .cv-colonne {
-    border-radius: var(--radius);
+    border-radius: var(--radius-grand);
 }
 
 /* --- Blocs moyens, cadres d'images, lignes de contenu --- */
@@ -6054,7 +6082,7 @@ body.contact-page .flow-cta-btn {
 .scrapbook-note,
 .contact-info,
 .contact-cv-vignette {
-    border-radius: var(--radius);
+    border-radius: var(--radius-moyen);
 }
 
 /* les étiquettes des bulles de l'accueil sont des cases comme les autres :
