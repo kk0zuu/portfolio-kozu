@@ -163,6 +163,7 @@
         min-height: 2.9rem;
         padding: 0.32rem 0.1rem 0.3rem;
         border: 1px solid transparent;
+        /* 48 px de haut, comme la barre du haut : même palier qu'elle */
         border-radius: var(--radius);
         color: #000000;
         text-decoration: none;
@@ -753,7 +754,8 @@
 
     .frame {
         width: 100%;
-        border-radius: var(--radius);
+        /* l'aperçu fait plus de 200 px de haut : palier des grands blocs */
+        border-radius: var(--radius-grand);
     }
 
     /* une seule ligne de légende, quelle que soit la catégorie : la case
@@ -820,7 +822,7 @@
     }
 
     .frame {
-        border-radius: var(--radius);
+        border-radius: var(--radius-grand);
         aspect-ratio: 16 / 10;
     }
 
@@ -933,7 +935,8 @@
     .vignette .v-img {
         flex: 0 0 auto;
         height: 44dvh;
-        border-radius: var(--radius);
+        /* grande case : le palier des grands blocs, comme les cartes */
+        border-radius: var(--radius-grand);
     }
 
     .v-titre {
@@ -985,7 +988,8 @@
         position: fixed;
         z-index: 1400;
         overflow: hidden;
-        border-radius: var(--radius);
+        /* le calque reprend la courbe de la vignette qu'il couvre */
+        border-radius: var(--radius-grand);
         background: #151517;
         pointer-events: none;
         will-change: left, top, width, height;
@@ -1224,7 +1228,7 @@
         padding: 0.9rem 0.95rem;
         border: 1px solid rgba(255, 255, 255, 0.18);
         border-right: 1px solid rgba(255, 255, 255, 0.18);
-        border-radius: var(--radius);
+        border-radius: var(--radius-grand);
         box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
     }
 
@@ -1664,7 +1668,7 @@
         padding: 0 0.85rem;
         background: transparent;
         border: 1px solid rgba(255, 255, 255, 0.32);
-        border-radius: var(--radius);
+        border-radius: var(--radius-petit);
         color: #FFFFFF;
         font-family: var(--font-display);
         font-size: 0.58rem;
@@ -1972,7 +1976,7 @@
         min-height: 1.7rem;
         padding: 0 0.7rem;
         border: 1px solid rgba(11, 11, 12, 0.24);
-        border-radius: var(--forme-bouton);
+        border-radius: var(--radius-sm);
         background: rgba(255, 255, 255, 0.36);
         color: rgba(11, 11, 12, 0.6);
         font-family: var(--font-bungee);
@@ -2213,7 +2217,7 @@
         position: absolute;
         inset: 7%;
         border: 2px solid var(--color-magenta);
-        border-radius: var(--radius);
+        border-radius: var(--radius-grand);
         background: repeating-linear-gradient(115deg,
             rgba(255, 0, 255, 0.16) 0 10px,
             rgba(53, 142, 20, 0.12) 10px 20px);
@@ -2237,7 +2241,8 @@
 
     .pm-face {
         border-width: 2px;
-        border-radius: var(--radius);
+        /* la carte garde la courbe du bureau (--radius-grand) */
+        border-radius: var(--radius-grand);
         box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.85);
     }
 
@@ -2251,7 +2256,7 @@
         white-space: nowrap;
         font-size: 0.5rem;
         padding: 0.18rem 0.4rem;
-        border-radius: var(--radius);
+        border-radius: var(--radius-xs);
     }
 
     .pm-pied {
@@ -2375,7 +2380,8 @@
 
     .pm-pl-planche figure {
         padding: 0.4rem;
-        border-radius: var(--radius);
+        /* les cases de la planche sont hautes : palier des grands blocs */
+        border-radius: var(--radius-grand);
     }
 
     /* l'image se cale au milieu de sa case, sans bande noire en bas */
@@ -2391,7 +2397,7 @@
 
     .pm-pl-vues figure {
         padding: 0.3rem;
-        border-radius: var(--radius);
+        border-radius: var(--radius-grand);
     }
 
     .pm-pl-vues figcaption {
@@ -2557,7 +2563,8 @@
         margin: 1.8rem auto 0;
         overflow: hidden;
         border-width: 2px;
-        border-radius: var(--radius);
+        /* une feuille A4 : le palier des très grands blocs */
+        border-radius: var(--radius-grand);
         box-shadow: 6px 6px 0 var(--color-black);
     }
 
