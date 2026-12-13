@@ -14,12 +14,16 @@ if (typeof gsap !== 'undefined') {
 // s'installer, ce qui évite les calculs et les images par seconde inutiles.
 // Au-dessus de 768 px, MOBILE_LEGER vaut false et la version PC est intacte.
 const MOBILE_LEGER = window.matchMedia('(max-width: 768px)').matches;
-const POINTEUR_FIN = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+/* Même piège que la pastille de la barre : un portable à écran tactile
+   s'annonce parfois « pointeur grossier » alors qu'il affiche l'interface PC
+   et que la souris est là. On n'exclut donc que les appareils vraiment
+   tactiles : ni survol, ni pointeur fin. */
+const TOUCH_SEUL = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
 
 // --- GESTION DU CURSEUR PERSONNALISÉ ---
 const cursor = document.querySelector('.custom-cursor');
 
-if (cursor && !MOBILE_LEGER && POINTEUR_FIN) {
+function installerCurseur() {
     /* On écoute le pointeur et non la souris : saisir une lettre annule le
        pointerdown, ce qui coupe les événements souris de compatibilité. Avec
        mousemove, le curseur restait figé dès qu'on attrapait une lettre. */
@@ -56,6 +60,20 @@ if (cursor && !MOBILE_LEGER && POINTEUR_FIN) {
     document.addEventListener('mouseout', (e) => {
         if (!enSpirale(e.relatedTarget)) document.body.classList.remove('hovering');
     });
+}
+
+if (cursor && !MOBILE_LEGER) {
+    if (TOUCH_SEUL) {
+        /* hybride qui se déclare tactile : le curseur s'installe au premier
+           vrai mouvement de souris, et pas avant */
+        document.addEventListener('pointermove', function reveil(e) {
+            if (e.pointerType === 'touch') return;
+            document.removeEventListener('pointermove', reveil);
+            installerCurseur();
+        }, { passive: true });
+    } else {
+        installerCurseur();
+    }
 }
 
 // --- NAVIGATION BUBBLE (liquid glass) ---

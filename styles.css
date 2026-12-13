@@ -6212,7 +6212,7 @@ body.contact-page .flow-pre-badge {
    la page sans aucun repère. On rend donc le curseur du système sur ces
    appareils et on retire le rond personnalisé, qui resterait figé.
    -------------------------------------------------------------------------- */
-@media (hover: none), (pointer: coarse) {
+@media (hover: none) and (pointer: coarse) {
     *,
     *::before,
     *::after {

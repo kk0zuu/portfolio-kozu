@@ -253,7 +253,7 @@ endroit où l'on remet volontairement du manuscrit : ne pas étendre l'exception
   étiquettes est conservé ; seules les rotations de repos ont disparu.
   Les trois ombres sont **à 70 % d'opacité** (`--ombre-etiquette: rgba(0, 0, 0, 0.7)`), Ian l'a
   demandé : à noir plein elles pesaient plus que la case.
-  Les feuilles sont appelées avec `styles.css?v=31` dans les six pages : **incrémenter ce numéro**
+  Les feuilles sont appelées avec `styles.css?v=32` dans les six pages : **incrémenter ce numéro**
   à chaque retouche de `styles.css`, sinon Ian voit l'ancienne version dans son navigateur.
   **Exceptions** : les boutons rectangulaires de Numérique (« ← Rayon », « son activé »…) et,
   sur `plastique.html`, les **boosters** (`.pm-pack`, `.pm-slab`, `.pm-foil`) gardent leurs
@@ -266,9 +266,14 @@ endroit où l'on remet volontairement du manuscrit : ne pas étendre l'exception
   panneau JS) et du `404`. Un nouvel écran plein suit ce modèle : `vh` ignore la barre d'URL
   mobile et laisse un bandeau coupé en bas.
 - **Le curseur n'existe que sur souris** : `cursor: none` est global. Un bloc
-  `@media (hover: none), (pointer: coarse)` en **fin de `styles.css`** remet `cursor: auto
+  `@media (hover: none) and (pointer: coarse)` en **fin de `styles.css`** remet `cursor: auto
   !important` et masque `.custom-cursor` avec `!important`. Sans lui, un doigt n'a aucun retour
   visuel et le curseur reste caché. Ne pas le supprimer en « nettoyant » la fin du fichier.
+  **Les deux conditions sont liées par `and`, pas par une virgule** : un portable à écran
+  tactile s'annonce parfois `pointer: coarse` alors qu'il affiche l'interface PC avec sa
+  souris, et le curseur maison disparaissait (même piège que la pastille de la barre,
+  §4.1). Côté `app.js`, `TOUCH_SEUL` reprend exactement ce test ; sur un hybride, le curseur
+  s'installe au premier vrai mouvement de souris.
 - **Traits de soulignement** : les deux liens de pied de page qui étaient déjà soulignés
   (`.editorial-footer-nav a`, `.pr-footer-nav a`) portent `text-decoration-thickness` et
   `text-underline-offset` au lieu d'une bordure simulée. Les autres traits du site restent en
