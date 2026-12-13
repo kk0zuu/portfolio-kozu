@@ -9,7 +9,7 @@
 <link rel="icon" type="image/svg+xml" href="images/favicons/etoile-jaune.svg?v=3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Bebas+Neue&family=Bungee&family=Cinzel:wght@900&family=Matemasie&family=Playfair+Display:ital,wght@1,900&family=Space+Grotesk:wght@500;700&family=Special+Elite&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Bebas+Neue&family=Bungee&family=Cinzel:wght@900&family=Playfair+Display:ital,wght@1,900&family=Space+Grotesk:wght@500;700&family=Special+Elite&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css?v=33">
 <style>
 body.pm-page{background:var(--color-bg-end);color:#0B0B0C;overflow:hidden;height:100vh;height:100dvh;}
@@ -23,11 +23,7 @@ html:not(.js) .pm-entete{opacity:1;}
    ne les touche plus. */
 .pm-entete{position:absolute;top:6.5rem;left:0;right:0;text-align:center;z-index:900;pointer-events:none;
   opacity:0;}
-/* le titre de la page prend Matemasie : une display ultra-grasse, ronde,
-   qui élargit vers le haut. Elle est plus large que l'ancien Archivo, le
-   corps descend d'un cran et l'interligne s'ouvre pour que les deux lignes
-   ne se touchent pas. */
-.pm-titre{font-family:'Matemasie',var(--font-display);font-size:clamp(1.2rem,2.4vw,1.9rem);text-transform:uppercase;letter-spacing:0;margin:.9rem 0 .75rem;line-height:1.18;}
+.pm-titre{font-family:var(--font-display);font-size:clamp(1.3rem,2.7vw,2.1rem);text-transform:uppercase;letter-spacing:-.01em;margin:.9rem 0 .45rem;line-height:1;}
 .pm-sous{max-width:52ch;margin:0 auto;font-size:.84rem;line-height:1.65;color:#0B0B0C;}
 body.pm-focus .pm-entete{opacity:0 !important;}
 
