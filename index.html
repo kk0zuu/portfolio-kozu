@@ -43,6 +43,27 @@
         will-change: clip-path;
     }
 
+    /* Première entrée : tant que le visiteur n'a pas fait défiler, la page
+       n'offre que son titre. app.js retire la classe au premier geste. */
+    /* visibilité, pas opacité : le fondu au défilement lit l'opacité de la
+       photo à son démarrage, il doit y trouver 0,55 et non 0 */
+    html.accueil-attente .fond-image { visibility: hidden; }
+    html.accueil-attente .hero-intro-line > * { opacity: 0; }
+
+    /* la flèche d'invite : la pointe de la flèche guide, en plus grand, sous
+       le titre. Elle respire deux fois, se repose, puis recommence. */
+    .fleche-invite {
+        position: fixed;
+        width: 48px;
+        height: 50px;
+        margin-left: -24px;
+        z-index: 5;
+        pointer-events: none;
+        opacity: 0;
+        will-change: transform, opacity;
+    }
+    .fleche-invite path { fill: #1232B4; }
+
     /* la flèche guide : un trait bleu (le bleu du fond de Contact) qui s'étire
        au fil du scroll, la pointe posée au bout. z-index négatif : elle passe
        derrière tout le contenu, comme la photo de fond de l'accueil. Le tracé

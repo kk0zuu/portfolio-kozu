@@ -407,12 +407,75 @@ if (cursor && !MOBILE_LEGER) {
                (`accueil:titre-pose`, lancé par l'intro du hero) : les deux
                animations restent ainsi dans l'ordre voulu, sans minuterie */
             document.addEventListener('accueil:titre-pose', entrer, { once: true });
-            /* filet de sécurité : la barre ne doit jamais rester dehors */
-            setTimeout(entrer, 4000);
+            /* filet de sécurité : la barre ne doit jamais rester dehors,
+               sauf en première entrée, où elle attend vraiment le geste
+               du visiteur (voir plus bas « la première entrée attend ») */
+            setTimeout(function () {
+                if (!window.__attendreScroll) entrer();
+            }, 4000);
         }
     } else {
         tl.play();
     }
+})();
+
+// --- 0. LA PREMIÈRE ENTRÉE ATTEND UN GESTE ---
+// Chargement direct de l'accueil : la page n'offre que son titre, puis une
+// flèche qui respire dessous. Le premier geste de défilement réveille tout le
+// reste — photo, ligne d'intro, barre, flèche guide — et la flèche d'invite
+// rentre dans le rang. Ce geste-là est consommé : la page ne part pas en même
+// temps que ses animations. Les retours (bulle, choix des domaines) ne sont
+// pas concernés : leur entrée a déjà son propre déroulé.
+(function () {
+    if (typeof gsap === 'undefined') return;
+    const page = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+    if (page !== 'index.html') return;
+    if (MOBILE_LEGER) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (window.__retourAccueil) return;
+
+    const racine = document.documentElement;
+    if (racine.classList.contains('sas-domaines-arrivee') ||
+        racine.classList.contains('retour-domaines-arrivee')) return;
+
+    /* si le navigateur a remis la page plus bas (rechargement), rien à
+       attendre : le visiteur n'est plus sur la première image */
+    if (window.scrollY > 8) return;
+
+    window.__attendreScroll = true;
+    racine.classList.add('accueil-attente');
+
+    let reveil = false;
+    const ecoutes = [];
+
+    function reveiller(e) {
+        if (reveil) return;
+        reveil = true;
+        /* le geste qui réveille est consommé : il ne fait pas défiler la page */
+        if (e && e.cancelable) e.preventDefault();
+        ecoutes.forEach(function (c) { window.removeEventListener(c[0], c[1], c[2]); });
+        ecoutes.length = 0;
+        racine.classList.remove('accueil-attente');
+        document.dispatchEvent(new Event('accueil:reveil'));
+    }
+
+    function ecouter(type, fn, options) {
+        window.addEventListener(type, fn, options);
+        ecoutes.push([type, fn, options]);
+    }
+
+    ecouter('wheel', reveiller, { passive: false });
+    ecouter('touchmove', reveiller, { passive: false });
+    ecouter('scroll', reveiller, { passive: true });
+    ecouter('keydown', function (e) {
+        /* au clavier, la tabulation compte aussi : sans elle, le focus
+           atteindrait une barre encore invisible */
+        if (e.key === 'Tab') { reveiller(null); return; }
+        /* sinon, seulement les touches qui font défiler */
+        const defile = ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' ', 'Spacebar', 'End', 'Home'];
+        if (defile.indexOf(e.key) < 0) return;
+        reveiller(e);
+    }, false);
 })();
 
 // --- PLOUF D'OUVERTURE : la photo du fond jaillit du centre vers les bords ---
@@ -475,10 +538,20 @@ if (cursor && !MOBILE_LEGER) {
         });
     }
 
-    /* on attend la photo : sans elle, le plouf n'étalerait que du vide */
+    /* on attend la photo : sans elle, le plouf n'étalerait que du vide. En
+       première entrée, on attend aussi le premier geste : le calque reste
+       blanc et la photo ne jaillit qu'à ce moment-là */
+    let chargee = false;
+    let reveille = !window.__attendreScroll;
+    function essayer() { if (chargee && reveille) lancer(); }
     const img = new Image();
-    img.onload = lancer;
-    img.onerror = lancer;
+    img.onload = img.onerror = function () { chargee = true; essayer(); };
+    if (window.__attendreScroll) {
+        document.addEventListener('accueil:reveil', function () {
+            reveille = true;
+            essayer();
+        }, { once: true });
+    }
     img.src = 'images/accueil/fond%20accueil.webp';
 })();
 
@@ -943,9 +1016,27 @@ if (introLine && heroSection && !MOBILE_LEGER) {
 
     /* elles n'entrent qu'une fois les cordes remontées, et la barre de
        navigation fait de même : elle écoute ce même événement */
-    if (manuscriptText) tlHero.add(arriverEtCogner(manuscriptText, -1), finChute);
-    if (portfolioBadge) tlHero.add(arriverEtCogner(portfolioBadge, 1), finChute);
-    tlHero.add(() => document.dispatchEvent(new Event('accueil:titre-pose')), finChute);
+    function poserLaLigne() {
+        const tl = gsap.timeline();
+        if (manuscriptText) tl.add(arriverEtCogner(manuscriptText, -1), 0);
+        if (portfolioBadge) tl.add(arriverEtCogner(portfolioBadge, 1), 0);
+        tl.add(() => document.dispatchEvent(new Event('accueil:titre-pose')), 0);
+        /* la barre met 1,4 s à s'ouvrir : on lui laisse ce temps, puis on
+           annonce que tout est en place (l'invite du « I » attend ce signal) */
+        tl.add(() => document.dispatchEvent(new Event('accueil:revele')), 2.4);
+        return tl;
+    }
+
+    if (window.__attendreScroll) {
+        /* première entrée : la ligne d'intro et la barre attendent, comme le
+           reste de la page, le premier geste de défilement */
+        document.addEventListener('accueil:reveil', function () {
+            gsap.set([manuscriptText, portfolioBadge].filter(Boolean), { opacity: 0 });
+            poserLaLigne();
+        }, { once: true });
+    } else {
+        tlHero.add(poserLaLigne(), finChute);
+    }
 }
 
 /* mobile : ni cordes ni chute de quinze lettres, une entrée CSS légère
@@ -2943,9 +3034,15 @@ if (!document.body.classList.contains('photo-fusion') && !MOBILE_LEGER) construi
         });
     });
 
-    document.addEventListener('hero:intro-done', function () {
-        programmer(PREMIERE);
-    });
+    if (window.__attendreScroll) {
+        /* première entrée : l'invite attend que tout le reste soit en place,
+           barre et ligne d'intro comprises */
+        document.addEventListener('accueil:revele', function () { programmer(PREMIERE); }, { once: true });
+    } else {
+        document.addEventListener('hero:intro-done', function () {
+            programmer(PREMIERE);
+        });
+    }
 
     /* filet : si l'intro du titre n'a pas lieu (animation coupée), l'invitation
        vient quand même, plus tard, une fois la page au repos. Programmer sur
@@ -2955,6 +3052,69 @@ if (!document.body.classList.contains('photo-fusion') && !MOBILE_LEGER) construi
             if (!heroSection.classList.contains('titre-invite')) programmer(REPOS);
         }, 4000);
     });
+})();
+
+// --- FLÈCHE D'INVITE : « descends », sous le titre ---
+// Première entrée seulement. La pointe de la flèche guide, trois fois plus
+// grande, arrive en fondu sous le titre dès que les lettres sont posées, puis
+// respire : deux coups, un temps, deux coups. Au premier geste, elle
+// rapetisse jusqu'à la taille de la vraie pointe et s'efface pendant que la
+// flèche guide prend le relais.
+(function () {
+    if (!window.__attendreScroll || typeof gsap === 'undefined') return;
+    const titre = document.querySelector('.ransom-title-wrapper');
+    const hero = document.querySelector('.hero-section');
+    if (!titre || !hero) return;
+
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('class', 'fleche-invite');
+    /* même dessin que la pointe de la flèche guide, cadré sur lui-même :
+       la pointe remplit toute la boîte, donc toute la taille demandée */
+    svg.setAttribute('viewBox', '-10 -19 20 21');
+    svg.setAttribute('aria-hidden', 'true');
+    const pointe = document.createElementNS(NS, 'path');
+    pointe.setAttribute('d', 'M0 0 L-7.5 -17 L0 -12.4 L7.5 -17 Z');
+    svg.appendChild(pointe);
+    document.body.appendChild(svg);
+
+    gsap.set(svg, { opacity: 0, transformOrigin: '50% 50%' });
+
+    /* posée en fixe : elle ne bouge pas, la page ne défile pas encore */
+    function placer() {
+        const r = titre.getBoundingClientRect();
+        svg.style.left = (r.left + r.width / 2) + 'px';
+        svg.style.top = (r.bottom + 22) + 'px';
+    }
+    placer();
+    window.addEventListener('resize', placer);
+
+    let respiration = null;
+
+    document.addEventListener('hero:intro-done', function () {
+        placer();
+        gsap.to(svg, { opacity: 1, duration: 0.7, ease: 'power2.out' });
+        respiration = gsap.timeline({ repeat: -1, delay: 0.55 })
+            .to(svg, { y: 16, duration: 0.62, ease: 'sine.inOut' })
+            .to(svg, { y: 0, duration: 0.72, ease: 'sine.inOut' })
+            .to(svg, { y: 16, duration: 0.62, ease: 'sine.inOut' })
+            .to(svg, { y: 0, duration: 0.72, ease: 'sine.inOut' })
+            /* le temps de repos entre deux séries */
+            .to(svg, { y: 0, duration: 1.15 });
+    }, { once: true });
+
+    document.addEventListener('accueil:reveil', function () {
+        window.removeEventListener('resize', placer);
+        if (respiration) respiration.kill();
+        gsap.to(svg, {
+            opacity: 0,
+            scale: 0.33,
+            y: 0,
+            duration: 0.5,
+            ease: 'power2.in',
+            onComplete: function () { if (svg.parentNode) svg.remove(); }
+        });
+    }, { once: true });
 })();
 
 // --- FOND PHOTOGRAPHIQUE DES PAGES PHOTO (PRO & EXPRESSIVE) ---
@@ -4531,8 +4691,14 @@ if (!document.body.classList.contains('photo-fusion') && !MOBILE_LEGER) construi
         parue = true;
         svg.classList.add('fleche-prete');
     }
-    document.addEventListener('hero:titre-parait', paraitre, { once: true });
-    setTimeout(paraitre, 900);
+    if (window.__attendreScroll) {
+        /* première entrée : elle ne prend son poste qu'au premier geste, quand
+           la flèche d'invite lui rend la place */
+        document.addEventListener('accueil:reveil', paraitre, { once: true });
+    } else {
+        document.addEventListener('hero:titre-parait', paraitre, { once: true });
+        setTimeout(paraitre, 900);
+    }
 
     /* les domaines sauf la photographie : au clic, la flèche fait demi-tour
        pendant que la transition se prépare */
