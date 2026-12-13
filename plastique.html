@@ -18,7 +18,10 @@ body.pm-page{background:var(--color-bg-end);color:#0B0B0C;overflow:hidden;height
 /* ---------- entête ---------- */
 /* caché au premier rendu : GSAP le fait apparaître, sinon il flashe avant de disparaître */
 html:not(.js) .pm-entete{opacity:1;}
-.pm-entete{position:absolute;top:6.5rem;left:0;right:0;text-align:center;z-index:4;pointer-events:none;
+/* le titre et son sous-titre passent au-dessus de la vignette (800), comme
+   le bouton de retour : le voile ne les assombrit plus et le flou des bords
+   ne les touche plus. */
+.pm-entete{position:absolute;top:6.5rem;left:0;right:0;text-align:center;z-index:900;pointer-events:none;
   opacity:0;}
 .pm-titre{font-family:var(--font-display);font-size:clamp(1.3rem,2.7vw,2.1rem);text-transform:uppercase;letter-spacing:-.01em;margin:.9rem 0 .45rem;line-height:1;}
 .pm-sous{max-width:52ch;margin:0 auto;font-size:.84rem;line-height:1.65;color:#0B0B0C;}
@@ -225,13 +228,13 @@ body.pm-cartes-ouvertes .pm-vignette::after{
   mix-blend-mode:screen;}
 
 /* ---------- commandes ---------- */
-.pm-commandes{position:absolute;left:0;right:0;bottom:1.5rem;display:flex;align-items:center;justify-content:center;gap:1rem;z-index:6;transition:opacity .3s ease;}
+.pm-commandes{position:absolute;left:0;right:0;bottom:1.5rem;display:flex;align-items:center;justify-content:center;gap:1rem;z-index:900;transition:opacity .3s ease;}
 body.pm-focus .pm-commandes,body.pm-focus .pm-aide{opacity:0;pointer-events:none;}
 .pm-fleche{width:44px;height:44px;display:grid;place-items:center;background:transparent;border:2px solid rgba(11,11,12,.3);
   color:#0B0B0C;font-size:1rem;cursor:none;transition:background .25s ease,color .25s ease,border-color .25s ease;}
 .pm-fleche:hover{background:var(--color-neon-pink);border-color:var(--color-neon-pink);color:#0B0B0C;}
 .pm-compteur{font-family:var(--font-bungee);font-size:.66rem;letter-spacing:.14em;color:rgba(11,11,12,.55);}
-.pm-aide{position:absolute;left:0;right:0;bottom:.6rem;text-align:center;font-size:.64rem;letter-spacing:.06em;color:rgba(11,11,12,.5);z-index:6;transition:opacity .3s ease;}
+.pm-aide{position:absolute;left:0;right:0;bottom:.6rem;text-align:center;font-size:.64rem;letter-spacing:.06em;color:rgba(11,11,12,.5);z-index:900;transition:opacity .3s ease;}
 
 /* retour au choix des domaines : la pastille des pages de domaine, posée en bas
    à gauche puisque le rail occupe tout l'écran */
