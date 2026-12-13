@@ -121,6 +121,13 @@ h1 em .mot-cache{font-palette:--num-titre;color:var(--blanc)}
   transition:transform .8s cubic-bezier(.76,0,.24,1),visibility .8s;
 }
 .rayon.on{transform:none;visibility:visible}
+/* sur PC, le rayon s'arrête sous la barre du haut : elle reste visible et
+   cliquable pendant qu'on parcourt une catégorie. Sur mobile, la barre est
+   remplacée par le dock, le rayon garde tout l'écran. */
+@media (min-width: 769px){
+  .rayon{top:4.5rem}
+  .rayon-head{padding-top:.6rem}
+}
 .rayon-head{display:flex;justify-content:flex-start;align-items:center;gap:1.2rem;flex-wrap:wrap;padding:1rem var(--pad);position:relative;z-index:2}
 .rayon-head .btn{order:-1}
 .rayon-id{display:flex;align-items:baseline;gap:.9rem;min-width:0}
@@ -2367,20 +2374,39 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
     regle.classList.remove('on');
     rayon.classList.remove('derriere');
 
-    /* mobile : l'image du projet revient se poser sur sa carte */
-    if (window.matchMedia('(max-width: 768px)').matches) {
-      sortirMobile(p);
+    /* si la fiche est déroulée, on remonte d'abord sur son image
+       d'ouverture : vite (0,3 s), mais sans saut. Le volet de fermeture
+       part ensuite de là, donc il repart toujours du bon endroit. */
+    var y = projet.scrollTop;
+    var calme = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (y > 8 && !calme) {
+      var pos = { y: y };
+      gsap.to(pos, {
+        y: 0, duration: 0.3, ease: 'power2.out',
+        onUpdate: function () { projet.scrollTop = pos.y; },
+        onComplete: sortirMaintenant
+      });
       return;
     }
+    if (y > 0) projet.scrollTop = 0;
+    sortirMaintenant();
 
-    projet.classList.add('fermeture');
-    projet.classList.remove('on');
-    projet.setAttribute('aria-hidden', 'true');
+    function sortirMaintenant() {
+      /* mobile : l'image du projet revient se poser sur sa carte */
+      if (window.matchMedia('(max-width: 768px)').matches) {
+        sortirMobile(p);
+        return;
+      }
 
-    var retourVers = rectVignette || { left: innerWidth / 2 - 60, top: innerHeight / 2 - 100, width: 120, height: 200 };
-    voletAnime(p, plein(), retourVers, function (w) {
-      if (w.parentNode) w.remove();
-    });
+      projet.classList.add('fermeture');
+      projet.classList.remove('on');
+      projet.setAttribute('aria-hidden', 'true');
+
+      var retourVers = rectVignette || { left: innerWidth / 2 - 60, top: innerHeight / 2 - 100, width: 120, height: 200 };
+      voletAnime(p, plein(), retourVers, function (w) {
+        if (w.parentNode) w.remove();
+      });
+    }
   }
 
   /* ------------------------------------------------------------------
