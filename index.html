@@ -22,15 +22,19 @@
        (z-index -1) et sous le contenu du hero (z-index 10). Il est créé par
        app.js, uniquement au premier chargement. */
     .plouf {
+        /* -40 px de marge : le flou du calque ronge ses bords, et la page
+           ne doit pas s'éclaircir d'un liseré au ras de l'écran */
         position: fixed;
-        inset: 0;
+        inset: -40px;
         z-index: 0;
         background: #fff;
         pointer-events: none;
+        overflow: hidden;
+        will-change: filter;
     }
     .plouf-photo {
         position: absolute;
-        inset: 0;
+        inset: 40px;
         background-image: url('images/accueil/fond accueil.webp');
         background-size: cover;
         background-position: center;

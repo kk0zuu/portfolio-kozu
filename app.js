@@ -435,10 +435,13 @@ if (cursor && !MOBILE_LEGER) {
     const demi = Math.hypot(innerWidth, innerHeight) * 0.5;
     const N = 150;
     /* r : rayon du front d'onde (0 → 1,06) ; a : amplitude des ondulations,
-       qui retombe à zéro quand l'onde a fini de couvrir l'écran */
-    const etat = { r: 0, a: 0.075 };
+       qui retombe à zéro quand l'onde a fini de couvrir l'écran ; b : flou
+       du calque, qui adoucit la coupure entre le blanc et la photo puis
+       s'efface pour que l'arrivée soit nette */
+    const etat = { r: 0, a: 0.075, b: 26 };
 
     function peindre() {
+        calque.style.filter = 'blur(' + etat.b.toFixed(2) + 'px)';
         const R = etat.r * demi * 1.02;
         const pts = [];
         for (let i = 0; i < N; i++) {
@@ -456,7 +459,9 @@ if (cursor && !MOBILE_LEGER) {
 
     function lancer() {
         gsap.to(etat, {
-            r: 1.06, a: 0, duration: 1.5, ease: 'power2.out', delay: 0.12,
+            /* le délai laisse la page blanche un instant, le temps que le
+               titre et la barre partent dans leurs animations */
+            r: 1.06, a: 0, b: 0, duration: 1.5, ease: 'power2.out', delay: 0.45,
             onUpdate: peindre,
             onComplete: function () { if (calque.parentNode) calque.remove(); }
         });
