@@ -93,7 +93,10 @@ body.pm-focus .pm-halo{opacity:.2;}
 
 /* ---------- scellé : poignée visible seulement à la mise au point ---------- */
 .pm-scelle{position:absolute;left:0;right:0;top:56px;height:0;border-top:2px dashed rgba(11,11,12,.45);z-index:7;}
-.pm-fente{position:absolute;left:0;top:55px;height:4px;width:0;z-index:6;pointer-events:none;
+/* la fente est dans .pm-scelle (déjà posé à 56 px) ; son top se compte
+   depuis ce repère, pas depuis le sachet. Les pointillés font 2 px :
+   -3 px centre la fente de 4 px dessus, au même niveau que la coupure */
+.pm-fente{position:absolute;left:0;top:-3px;height:4px;width:0;z-index:6;pointer-events:none;
   background:linear-gradient(90deg,rgba(255,0,255,.95),rgba(53,142,20,.95));
   box-shadow:0 0 12px rgba(255,0,255,.7);}
 .pm-poignee{position:absolute;left:4px;top:-17px;width:34px;height:34px;border-radius:50%;
