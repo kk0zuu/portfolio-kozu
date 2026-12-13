@@ -77,6 +77,22 @@ body.pm-focus .pm-halo{opacity:.2;}
   background:repeating-linear-gradient(115deg,rgba(156,29,189,.09) 0 14px,rgba(53,142,20,.09) 14px 28px);}
 .pm-booster.focus .pm-pack{--relief:var(--color-magenta);}
 
+/* lueur derrière le booster de face : très discrète, elle s'allume quand
+   la roue s'est arrêtée et s'éteint pendant qu'elle tourne */
+.pm-booster::before{content:'';position:absolute;left:50%;top:200px;width:150%;height:125%;
+  transform:translate(-50%,-50%);z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(255,255,255,.16) 0%,rgba(255,0,255,.09) 38%,rgba(255,0,255,0) 70%);
+  filter:blur(18px);opacity:0;transition:opacity .5s ease;}
+.pm-booster.devant::before{opacity:1;}
+
+/* vignettage fixe de la page : très léger, il ne bouge pas. Il s'efface
+   quand un booster passe devant, sinon il assombrit la fiche */
+.pm-vignette{position:fixed;inset:0;z-index:800;pointer-events:none;opacity:1;
+  background:radial-gradient(ellipse 74% 70% at 50% 50%,rgba(0,0,0,0) 52%,rgba(0,0,0,.09) 78%,rgba(0,0,0,.2) 100%);
+  transition:opacity .45s ease;}
+body.pm-focus .pm-vignette,
+body.pm-cartes-ouvertes .pm-vignette{opacity:0;}
+
 /* ombre portée au sol sous chaque booster */
 .pm-booster::after{content:'';position:absolute;left:50%;top:calc(100% + 170px);width:300px;height:32px;margin-left:-150px;
   border-radius:50%;pointer-events:none;z-index:-1;
@@ -424,6 +440,7 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
 </header>
 
 <main class="pm-rail" id="pmRail" tabindex="-1">
+    <div class="pm-vignette" aria-hidden="true"></div>
     <div class="pm-halo"></div>
     <div class="pm-piste" id="pmPiste"></div>
     <div class="pm-commandes">
@@ -659,6 +676,7 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
     var pileEls = [];
     var pileAnime = false;
     var minuteurVol = null;
+    var lueurAttente = null;
 
     function deux(n) { return (n < 10 ? '0' : '') + n; }
 
@@ -743,6 +761,7 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
                 b.style.pointerEvents = derriere ? 'none' : 'auto';
             });
             compteur.textContent = deux(etat.actif + 1) + ' / ' + deux(total);
+            poserLueur(vif ? 0 : 0.62);
             return;
         }
         // rayon borné pour que la roue tienne dans la fenêtre
@@ -778,6 +797,19 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
             b.style.pointerEvents = derriere ? 'none' : 'auto';
         });
         compteur.textContent = deux(etat.actif + 1) + ' / ' + deux(total);
+        poserLueur(0.68);
+    }
+
+    /* la lueur s'éteint dès que la roue bouge, puis se rallume sous le
+       booster qui vient de se poser au milieu */
+    function poserLueur(delai) {
+        if (lueurAttente) lueurAttente.kill();
+        boosters.forEach(function (b) { b.classList.remove('devant'); });
+        lueurAttente = gsap.delayedCall(Math.max(0, delai), function () {
+            boosters.forEach(function (b, i) {
+                b.classList.toggle('devant', i === etat.actif);
+            });
+        });
     }
 
     function aller(n) {
