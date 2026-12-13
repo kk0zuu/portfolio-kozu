@@ -229,7 +229,9 @@ elle s'allume en magenta plein et le ruban **s'arrête** une cinquantaine de pix
 défilement (l'aimant qui marque l'étape) ; sur une petite, elle reste magenta translucide et le
 ruban glisse. Une étape est calée sur le **milieu de son titre** : quand sa graduation est au
 milieu de la règle, le titre est sur la même ligne, au milieu de l'écran. Entre deux étapes, le
-ruban avance donc plus lentement que le défilement. La règle n'apparaît qu'une
+ruban avance donc plus lentement que le défilement. Autour de l'indicateur, les traits forment
+une **vague** : ils s'allongent vers la gauche à l'approche du milieu, puis reviennent à leur
+taille, en continu pendant le défilement. La règle n'apparaît qu'une
 fois l'image d'ouverture dépassée, et
 s'efface si l'on remonte dessus. Un clic sur un repère défile doucement jusqu'à l'étape ; son nom
 s'affiche au survol et au focus clavier. La règle est masquée sous 768 px.

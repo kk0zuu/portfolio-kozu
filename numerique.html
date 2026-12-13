@@ -269,7 +269,10 @@ h1 em .mot-cache{font-palette:--num-titre;color:var(--blanc)}
   .regle-ruban{position:absolute;top:0;right:0;width:64px;height:0;will-change:transform}
   .regle-trace{position:absolute;inset:0;pointer-events:none}
   .regle-fil{position:absolute;top:0;bottom:0;right:0;width:1px;background:rgba(255,255,255,.13)}
-  .regle-petit{position:absolute;right:0;width:6px;height:1px;background:var(--regle-trait)}
+  /* les traits s'allongent vers la gauche près du milieu : la vague
+     se dessine par transform (pas de mise en page à chaque image) */
+  .regle-petit{position:absolute;right:0;width:6px;height:1px;background:var(--regle-trait);
+    transform-origin:right center;transform:scaleX(var(--vague,1));}
   .regle-reperes{position:absolute;inset:0}
   .regle-repere{
     position:absolute;right:0;width:28px;height:18px;margin:0;padding:0;
@@ -279,6 +282,7 @@ h1 em .mot-cache{font-palette:--num-titre;color:var(--blanc)}
   }
   .regle-repere::before{
     content:"";display:block;width:16px;height:1px;background:var(--regle-trait);
+    transform-origin:right center;transform:scaleX(var(--vague,1));
     transition:width .25s ease,height .25s ease,background .25s ease;
   }
   .regle-repere:hover::before,.regle-repere:focus-visible::before{width:22px;background:rgba(255,255,255,.72)}
@@ -286,11 +290,11 @@ h1 em .mot-cache{font-palette:--num-titre;color:var(--blanc)}
      devient magenta, qu'elle soit une grande ou une petite graduation */
   /* sur une petite graduation, l'indicateur reste discret : magenta
      translucide, comme un repère en veille */
-  .regle-petit.centre{width:8px;height:2px;background:rgba(255,0,255,.48)}
+  .regle-petit.centre{height:2px;background:rgba(255,0,255,.48)}
   /* sur une grande graduation, il s'allume franchement : c'est le point
      important de la règle */
   .regle-repere.centre::before{
-    width:28px;height:2px;background:var(--neon);
+    height:2px;background:var(--neon);
     box-shadow:0 0 8px rgba(255,0,255,.45);
   }
   .regle-repere:focus-visible{outline:1px solid var(--neon);outline-offset:2px}
@@ -311,7 +315,6 @@ h1 em .mot-cache{font-palette:--num-titre;color:var(--blanc)}
     .regle{height:min(44vh,380px);width:44px}
     .regle-nom{display:none}
     .regle-repere::before{width:12px}
-    .regle-repere.centre::before{width:18px}
   }
   @media (prefers-reduced-motion:reduce){
     .regle,.regle-nom,.regle-repere::before{transition:none}
@@ -2592,7 +2595,7 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
         petit.className = 'regle-petit';
         petit.style.top = y + 'px';
         regleTrace.appendChild(petit);
-        regleTraits.push({ el: petit, y: y });
+        regleTraits.push({ el: petit, y: y, w: 6, petit: true });
       }
     }
 
@@ -2611,7 +2614,9 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
       b.addEventListener('focus', function () { regleAller(e); });
       regleReperes.appendChild(b);
       e.bouton = b;
-      regleTraits.push({ el: b, y: e.y });
+      /* largeur de base du trait, avant la vague */
+      var base = window.matchMedia && window.matchMedia('(max-width: 1024px)').matches ? 12 : 16;
+      regleTraits.push({ el: b, y: e.y, w: base, petit: false });
     });
 
     regleEtapes = etapes;
@@ -2673,6 +2678,28 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
       if (regleCentre) regleCentre.classList.remove('centre');
       regleCentre = proche;
       if (regleCentre) regleCentre.classList.add('centre');
+    }
+
+    /* LA VAGUE : chaque trait s'allonge vers la gauche selon sa distance
+       au milieu, sur une gaussienne. La hauteur de la colline suit la
+       largeur utile de la règle, donc elle ne déborde jamais sur la fiche.
+       On n'écrit que si la valeur change : le coût reste faible. */
+    var sigma = Math.max(55, h * 0.15);
+    var portee = sigma * 3;
+    /* la largeur utile est celle du ruban (64 px), pas celle de la boîte
+       de la règle (320 px) : au-delà, la vague mordrait sur la fiche. En
+       version courte la règle est plus étroite, la vague suit. */
+    var utile = Math.min(regleRuban.clientWidth, regle.clientWidth);
+    var maxTrait = Math.max(28, utile - 8);
+    for (var w = 0; w < regleTraits.length; w++) {
+      var tr = regleTraits[w];
+      var dw = Math.abs(tr.y - cible);
+      var g = dw > portee ? 0 : Math.exp(-(dw * dw) / (2 * sigma * sigma));
+      var k = 1 + (maxTrait / tr.w - 1) * g;
+      if (Math.abs(k - (tr.k === undefined ? 1 : tr.k)) < 0.008) continue;
+      tr.k = k;
+      if (tr.petit) tr.el.style.transform = 'scaleX(' + k.toFixed(3) + ')';
+      else tr.el.style.setProperty('--vague', k.toFixed(3));
     }
 
     /* l'étape dont la graduation est la plus proche du milieu */

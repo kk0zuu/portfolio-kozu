@@ -555,7 +555,12 @@ Puis :
   la graduation est au milieu de la règle, le titre est au milieu de l'écran, sur la même
   ligne. La position du ruban se lit donc dans `regleCarte` (points défilement → hauteur,
   avec un palier par étape), pas dans une fraction linéaire : entre deux étapes le ruban
-  avance plus lentement que le défilement. Elle se construit toute seule : une graduation par `section.sec`,
+  avance plus lentement que le défilement. Les traits forment une **vague** autour de
+  l'indicateur : chacun s'allonge vers la gauche selon sa distance au milieu (gaussienne,
+  σ = 15 % de la hauteur de la règle), par `scaleX` mis à jour une fois par image. Le
+  maximum vaut la largeur utile du ruban (64 px moins 8), jamais plus, pour ne pas mordre
+  sur la fiche. Les grandes graduations suivent la même vague via la variable `--vague`
+  posée sur le bouton. Elle se construit toute seule : une graduation par `section.sec`,
   `section.cs-bloc`, `section.ms`, `.galerie` ou `section.lt`, lue dans `REGLE_SOURCES` (le
   script de la page). Une nouvelle mise en page qui découpe la fiche en chapitres doit y être
   ajoutée, sinon elle n'aura qu'une graduation. Elle n'apparaît qu'une fois l'image d'ouverture
