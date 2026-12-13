@@ -240,13 +240,14 @@ h1 em .mot-cache{font-palette:--num-titre;color:var(--blanc)}
 .projet-foot{max-width:1500px;margin:0 auto}
 
 /* ---------- règle de progression (étapes de la fiche) ----------
-   Fixée au bord droit, la règle suit le défilement de la fiche ouverte.
+   Fixée au bord droit, la règle se montre quand l'image d'ouverture est
+   passée. C'est un ruban gradué qui défile : le repère magenta reste au
+   milieu de la fenêtre, ce sont les graduations qui passent devant lui.
    Une grande graduation par section nommée, de petites graduations
-   régulières entre elles, proportionnelles à la longueur réelle : c'est
-   une mini-carte de la fiche. Seul le repère de l'étape courante
-   s'allume en magenta ; son nom s'affiche au survol ou au focus.
-   Le balisage est construit par le script de la page (REGLE_SOURCES).
-   Masquée sous 768 px : la place latérale manque au pouce. */
+   régulières entre elles, espacées selon la longueur réelle de la fiche.
+   Le nom s'affiche au survol ou au focus ; un clic défile doucement
+   jusqu'à l'étape. Le balisage est construit par le script de la page
+   (REGLE_SOURCES). Masquée sous 768 px : la place latérale manque au pouce. */
 .regle{display:none}
 @media (min-width:768px){
   .regle{
@@ -254,15 +255,26 @@ h1 em .mot-cache{font-palette:--num-titre;color:var(--blanc)}
     --regle-sb:0px; /* largeur de la barre de défilement, posée par le script */
     position:fixed;right:calc(4px + var(--regle-sb));top:50%;
     transform:translateY(-50%);z-index:1205;
-    display:block;width:64px;height:min(62vh,620px);
-    opacity:0;visibility:hidden;pointer-events:none;
-    transition:opacity .55s ease,visibility 0s .55s;
+    display:block;width:min(320px,42vw);height:min(62vh,620px);
+    overflow:hidden;pointer-events:none;
+    opacity:0;visibility:hidden;
+    transition:opacity .45s ease,visibility 0s .45s;
+    -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 10%,#000 90%,transparent 100%);
+            mask-image:linear-gradient(to bottom,transparent 0,#000 10%,#000 90%,transparent 100%);
   }
-  .regle.on{opacity:1;visibility:visible;transition:opacity .55s ease .1s,visibility 0s}
+  .regle.on{opacity:1;visibility:visible;transition:opacity .45s ease,visibility 0s}
+  .regle-ruban{position:absolute;top:0;right:0;width:64px;height:0;will-change:transform}
   .regle-trace{position:absolute;inset:0;pointer-events:none}
   .regle-fil{position:absolute;top:0;bottom:0;right:0;width:1px;background:rgba(255,255,255,.13)}
   .regle-petit{position:absolute;right:0;width:5px;height:1px;background:var(--regle-trait)}
   .regle-reperes{position:absolute;inset:0}
+  /* le repère fixe, au milieu de la fenêtre : les graduations défilent
+     derrière lui, il ne bouge jamais */
+  .regle-curseur{
+    position:absolute;right:0;top:50%;width:30px;height:2px;
+    transform:translateY(-50%);background:var(--neon);
+    box-shadow:0 0 10px rgba(255,0,255,.5);pointer-events:none;
+  }
   .regle-repere{
     position:absolute;right:0;width:28px;height:18px;margin:0;padding:0;
     display:flex;align-items:center;justify-content:flex-end;
@@ -274,7 +286,7 @@ h1 em .mot-cache{font-palette:--num-titre;color:var(--blanc)}
     transition:width .25s ease,height .25s ease,background .25s ease;
   }
   .regle-repere:hover::before,.regle-repere:focus-visible::before{width:22px;background:rgba(255,255,255,.72)}
-  .regle-repere.actif::before{width:24px;height:2px;background:var(--neon)}
+  .regle-repere.actif::before{width:24px;height:2px;background:rgba(255,255,255,.85)}
   .regle-repere:focus-visible{outline:1px solid var(--neon);outline-offset:2px}
   .regle-nom{
     position:absolute;right:28px;top:50%;
@@ -1079,8 +1091,11 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
         </div>
       </footer>
       <nav class="regle" id="regleProjet" aria-label="Étapes du projet">
-        <div class="regle-trace" aria-hidden="true"></div>
-        <div class="regle-reperes"></div>
+        <div class="regle-ruban" id="regleRuban">
+          <div class="regle-trace" aria-hidden="true"></div>
+          <div class="regle-reperes"></div>
+        </div>
+        <span class="regle-curseur" aria-hidden="true"></span>
       </nav>
       <button class="descendre cache" type="button" id="descendre" aria-label="Faire défiler vers le bas">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15"/><path d="M5.5 12.5 12 19l6.5-6.5"/></svg>
@@ -2332,7 +2347,6 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
     projet.setAttribute('aria-hidden', 'false');
     regle.classList.remove('on');
     reglePlanifier();
-    setTimeout(function () { regle.classList.add('on'); }, 60);
     empilerEcran('projet');
   }
 
@@ -2440,10 +2454,13 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
      ajouter une section nommée suffit (AJOUTER-UN-PROJET.md §2.11).
   ------------------------------------------------------------------ */
   var regle = document.getElementById('regleProjet');
+  var regleRuban = document.getElementById('regleRuban');
   var regleTrace = regle.querySelector('.regle-trace');
   var regleReperes = regle.querySelector('.regle-reperes');
   var regleEtapes = [];
   var regleAttente = 0;
+  var regleH = 0;        /* hauteur de la fenêtre */
+  var regleLongueur = 0; /* longueur du ruban gradué */
 
   /* Sources d'étapes, dans l'ordre de lecture : la première qui trouve
      des blocs fournit les graduations. `titre` donne l'étiquette. */
@@ -2501,6 +2518,12 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
 
     var h = regle.clientHeight;
     if (!h) return;
+    /* le ruban est trois fois plus long que la fenêtre : il défile sous le
+       repère fixe et la règle garde une densité lisible */
+    var ruban = Math.round(h * 3);
+    regleRuban.style.height = ruban + 'px';
+    regleH = h;
+    regleLongueur = ruban;
 
     /* la barre de défilement de la fiche occupe le bord droit : la règle
        se décale d'autant, pour ne pas la recouvrir (4 px + la barre) */
@@ -2510,12 +2533,14 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
     if (!etapes.length) return;
 
     var haut = projet.getBoundingClientRect().top;
-    var total = Math.max(1, projet.scrollHeight);
-    var marge = 6;
-    var utile = Math.max(1, h - marge * 2);
+    var range = Math.max(1, projet.scrollHeight - projet.clientHeight);
+    /* une étape passe au milieu du ruban quand son titre arrive à la ligne
+       de lecture (38 % de l'écran) : c'est la même ancre que l'état actif */
+    var ancre = Math.min(projet.clientHeight * 0.38, 320);
     etapes.forEach(function (e) {
       e.doc = e.el.getBoundingClientRect().top - haut + projet.scrollTop;
-      e.y = marge + Math.min(1, Math.max(0, e.doc / total)) * utile;
+      e.f = Math.min(1, Math.max(0, (e.doc - ancre) / range));
+      e.y = e.f * ruban;
     });
 
     var fil = document.createElement('span');
@@ -2523,12 +2548,12 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
     regleTrace.appendChild(fil);
 
     /* petites graduations : un rythme régulier dans chaque intervalle,
-       du haut de la règle au bas du dernier intervalle */
+       du haut du ruban au bas du dernier intervalle */
     for (var i = 0; i <= etapes.length; i++) {
-      var de = i === 0 ? marge : etapes[i - 1].y;
-      var a = i === etapes.length ? h - marge : etapes[i].y;
+      var de = i === 0 ? 0 : etapes[i - 1].y;
+      var a = i === etapes.length ? ruban : etapes[i].y;
       var ecart = a - de;
-      var n = Math.max(0, Math.round(ecart / 9) - 1);
+      var n = Math.max(0, Math.round(ecart / 10) - 1);
       for (var k = 1; k <= n; k++) {
         var petit = document.createElement('i');
         petit.className = 'regle-petit';
@@ -2548,12 +2573,14 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
       nom.textContent = e.nom;
       b.appendChild(nom);
       b.addEventListener('click', function () { regleAller(e); });
+      /* au clavier, un repère hors fenêtre amène sa section à l'écran */
+      b.addEventListener('focus', function () { regleAller(e); });
       regleReperes.appendChild(b);
       e.bouton = b;
     });
 
     regleEtapes = etapes;
-    regleActiver();
+    regleRouler();
   }
 
   function regleAller(e) {
@@ -2562,12 +2589,28 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
     projet.scrollTo({ top: Math.max(0, y), behavior: doux ? 'smooth' : 'auto' });
   }
 
-  function regleActiver() {
-    if (!regleEtapes.length) return;
-    var ancre = projet.scrollTop + Math.min(projet.clientHeight * 0.38, 320);
+  function regleRouler() {
+    if (!projetCourant || !regleEtapes.length || !regleRuban) return;
+    var h = regleH;
+    var ruban = regleLongueur;
+    if (!h || !ruban) return;
+
+    var range = Math.max(1, projet.scrollHeight - projet.clientHeight);
+    var p = Math.min(1, Math.max(0, projet.scrollTop / range));
+    /* le point p du ruban vient au milieu : les graduations montent,
+       le repère magenta ne bouge pas */
+    regleRuban.style.transform = 'translate3d(0,' + (h / 2 - p * ruban).toFixed(2) + 'px,0)';
+
+    /* on ne la montre qu'une fois l'image d'ouverture dépassée */
+    var visible = projet.scrollTop > Math.max(180, projet.clientHeight * 0.5);
+    if (visible !== regle.classList.contains('on')) regle.classList.toggle('on', visible);
+
+    /* l'étape dont la graduation est la plus proche du repère fixe */
     var actif = 0;
+    var ecartMin = Infinity;
     for (var i = 0; i < regleEtapes.length; i++) {
-      if (regleEtapes[i].doc <= ancre) actif = i;
+      var d = Math.abs(regleEtapes[i].f - p);
+      if (d < ecartMin) { ecartMin = d; actif = i; }
     }
     for (var j = 0; j < regleEtapes.length; j++) {
       var b = regleEtapes[j].bouton;
@@ -2593,7 +2636,7 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
     if (!regleEtapes.length || regleAttente) return;
     regleAttente = requestAnimationFrame(function () {
       regleAttente = 0;
-      regleActiver();
+      regleRouler();
     });
   }, { passive: true });
 

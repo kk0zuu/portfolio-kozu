@@ -221,10 +221,12 @@ barre, puis Lecture ; le compteur doit suivre et s'arrêter à la dernière éta
 
 ### 2.11 La règle d'étapes, à droite d'une fiche
 
-Chaque fiche projet porte, au bord droit, une **règle de progression** : une grande graduation par
-section nommée, de petites graduations entre elles, et le repère de l'étape courante en magenta.
-L'espacement suit la longueur réelle de la fiche. Un clic sur un repère défile doucement jusqu'à
-l'étape ; son nom s'affiche au survol et au focus clavier. La règle est masquée sous 768 px.
+Chaque fiche projet porte, au bord droit, une **règle de progression en ruban** : une grande
+graduation par section nommée, de petites graduations entre elles, espacées selon la longueur
+réelle de la fiche. Le repère magenta reste fixe au milieu de la règle ; ce sont les graduations
+qui défilent derrière lui. La règle n'apparaît qu'une fois l'image d'ouverture dépassée, et
+s'efface si l'on remonte dessus. Un clic sur un repère défile doucement jusqu'à l'étape ; son nom
+s'affiche au survol et au focus clavier. La règle est masquée sous 768 px.
 
 Elle se construit **toute seule** à partir du HTML rendu : rien à déclarer dans `CATS`. Les titres
 lus sont, dans l'ordre :
