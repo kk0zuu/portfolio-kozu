@@ -297,6 +297,15 @@ if (cursor && !MOBILE_LEGER) {
     const racine = document.documentElement;
     const enAttente = racine.classList.contains('barre-attente');
 
+    /* on arrive d'une autre page : la barre y était déjà réduite en bulle, on
+       la reprend sous cette forme et on ne fait que l'étendre. Un chargement
+       direct ou une actualisation garde l'apparition complète. */
+    let depuisBulle = false;
+    try {
+        depuisBulle = sessionStorage.getItem('sas-bulle') === '1';
+        if (depuisBulle) sessionStorage.removeItem('sas-bulle');
+    } catch (err) {}
+
     const pastille = bar.querySelector('.nav-bubble');
     // éléments animés : le bloc du logo (flex item, donc transformable) et les liens
     const cibles = [bar.querySelector('.logo')]
@@ -313,24 +322,30 @@ if (cursor && !MOBILE_LEGER) {
     const finT = r0.top;
     const finW = r0.width;
 
-    // état de départ : petite bulle ronde au-dessus de la page, textes encore effacés
+    // état de départ : petite bulle ronde sur la page, textes encore effacés.
+    // En arrivant d'une autre page, la bulle est déjà là : elle ne tombe pas,
+    // elle s'ouvre simplement sur place.
     bar.classList.add('barre-intro');
-    bar.style.top = (finT - 96) + 'px';
-    bar.style.opacity = '0';
+    bar.style.top = depuisBulle ? finT + 'px' : (finT - 96) + 'px';
+    bar.style.opacity = depuisBulle ? '1' : '0';
     bar.style.setProperty('--fb-w', '52px');
     bar.style.setProperty('--fb-r', '26px');
     if (pastille) pastille.classList.remove('vue');
     gsap.set(cibles, { opacity: 0 });
 
-    // la barre tombe, puis sa forme s'ouvre pendant que les textes apparaissent par-dessus
-    const tl = gsap.timeline({ delay: 0.05, paused: true });
-    tl.to(bar, { top: finT, opacity: 1, duration: 0.45, ease: 'power3.out' }, 0)
-      .to(bar, {
+    // la barre tombe (sauf si elle est déjà là), puis sa forme s'ouvre pendant
+    // que les textes apparaissent par-dessus
+    const tl = gsap.timeline({ delay: depuisBulle ? 0.1 : 0.05, paused: true });
+    if (!depuisBulle) {
+        tl.to(bar, { top: finT, opacity: 1, duration: 0.45, ease: 'power3.out' }, 0);
+    }
+    const ouvrir = depuisBulle ? 0 : 0.5;
+    tl.to(bar, {
           '--fb-w': finW + 'px',
           '--fb-r': '16px',
           duration: 0.7,
           ease: 'power3.inOut'
-      }, 0.5)
+      }, ouvrir)
       .add(() => {
           // la pastille de navigation naît en même temps que le texte
           window.__introBarre = false;
@@ -347,13 +362,13 @@ if (cursor && !MOBILE_LEGER) {
               ease: 'power2.out',
               onComplete: () => gsap.set(cibles, { clearProps: 'opacity' })
           });
-      }, 0.62)
+      }, depuisBulle ? 0.12 : 0.62)
       .add(() => {
           bar.classList.remove('barre-intro');
           gsap.set(bar, { clearProps: 'top,opacity' });
           bar.style.removeProperty('--fb-w');
           bar.style.removeProperty('--fb-r');
-      }, 1.2);
+      }, depuisBulle ? 0.72 : 1.2);
 
     let parti = false;
     function entrer() {
@@ -363,7 +378,13 @@ if (cursor && !MOBILE_LEGER) {
         tl.play();
     }
 
-    if (enAttente) {
+    if (depuisBulle && !racine.classList.contains('sas-domaines-arrivee')) {
+        /* la bulle est déjà à sa place : elle s'ouvre tout de suite. Le retour
+           au choix des domaines garde son ordre : la barre attend que le
+           voile vert se lève, sinon l'ouverture se ferait dessous. */
+        racine.classList.remove('barre-attente');
+        tl.play();
+    } else if (enAttente) {
         if (racine.classList.contains('sas-domaines-arrivee')) {
             /* retour au choix des domaines : le vert tient l'écran ; la barre
                n'entre qu'une fois le voile levé, pour reprendre exactement là
@@ -1388,9 +1409,10 @@ mm.add({
         enCours = true;
         e.preventDefault();
 
-        /* même chronologie que sur l'accueil, jouée dans l'autre sens */
+        /* même chronologie que sur l'accueil, jouée dans l'autre sens, mais
+           elle s'arrête sur la bulle : celle-ci ne sort pas de l'écran, elle
+           reste en place et l'accueil la reprend dans cet état */
         const r0 = bar.getBoundingClientRect();
-        const haut = r0.top;
         bar.classList.add('barre-intro');
         bar.style.setProperty('--fb-w', r0.width + 'px');
         bar.style.setProperty('--fb-r', '16px');
@@ -1400,13 +1422,16 @@ mm.add({
                 if (versChoix) {
                     try { sessionStorage.setItem('sas-domaines', '1'); } catch (err) {}
                 }
+                try { sessionStorage.setItem('sas-bulle', '1'); } catch (err) {}
                 window.location.href = href;
             }
         });
         tl.to(cibles, { opacity: 0, duration: 0.26, ease: 'power2.in' }, 0.04)
           .to(pastille, { opacity: 0, duration: 0.2, ease: 'power2.in' }, 0.04)
           .to(bar, { '--fb-w': '52px', '--fb-r': '26px', duration: 0.46, ease: 'power3.inOut' }, 0.16)
-          .to(bar, { top: (haut - 96) + 'px', opacity: 0, duration: 0.4, ease: 'power3.in' }, 0.44);
+          /* la bulle reste sur place un court instant, le temps d'être vue,
+             puis la page d'accueil s'ouvre et reprend la même bulle */
+          .to({}, { duration: 0.16 });
     }, true);
 
     window.addEventListener('pageshow', (e) => {
