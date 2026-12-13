@@ -219,6 +219,34 @@ Survol de la catégorie (aperçu + annonce `#apercuLive`), clic → rayon, vigne
 bouton « ← Rayon », `Échap`, retour au rayon. Pour un time-lapse : glisser sur l'image, sur la
 barre, puis Lecture ; le compteur doit suivre et s'arrêter à la dernière étape.
 
+### 2.11 La règle d'étapes, à droite d'une fiche
+
+Chaque fiche projet porte, au bord droit, une **règle de progression** : une grande graduation par
+section nommée, de petites graduations entre elles, et le repère de l'étape courante en magenta.
+L'espacement suit la longueur réelle de la fiche. Un clic sur un repère défile doucement jusqu'à
+l'étape ; son nom s'affiche au survol et au focus clavier. La règle est masquée sous 768 px.
+
+Elle se construit **toute seule** à partir du HTML rendu : rien à déclarer dans `CATS`. Les titres
+lus sont, dans l'ordre :
+
+| Mise en page | Bloc | Étiquette |
+|---|---|---|
+| `sections`, `retouches` | `section.sec` | `.sec-titre` |
+| `chris` | `section.cs-bloc` | `.cs-kick`, sans son numéro |
+| `galerie` | `section.ms`, `.galerie`, `section.lt` | `.ms-titre`, `.galerie-titre`, `.lt-tag` |
+| autre (simple, jeu, à venir) | — | une seule graduation, nommée par le projet |
+
+Donc **ajouter une section à une fiche existante ajoute sa graduation**, sans autre geste. Deux
+règles gardent la règle juste :
+
+1. une étape doit avoir **son titre** (`.sec-titre`, `.cs-kick`…) ; un bloc sans titre n'apparaît
+   pas sur la règle ;
+2. une nouvelle mise en page qui découpe la fiche en chapitres doit exposer un bloc et un titre,
+   puis être ajoutée à `REGLE_SOURCES` dans le `<script>` de `numerique.html`.
+
+Les images différées et le redimensionnement remesurent la règle (`ResizeObserver`) : un visuel qui
+arrive ne décale pas les repères.
+
 ---
 
 ## 3. Photographie — `photographie.html`
@@ -625,3 +653,4 @@ Dettes connues qui peuvent changer les recettes : `srcset` absent (pas de varian
 |---|---|
 | 2026-12-05 | Création : recettes Numérique, Photographie, Plastique, Accueil, contrôles et livraison. Mises en page signalées comme non figées. |
 | 2026-12-05 | Filigrane : §6.1 explique comment le poser sur un nouveau média (`outils/filigrane.mjs`), et le passage en revue des images avant livraison. |
+| 2026-12-13 | §2.11 : la règle d'étapes du bord droit des fiches Numérique, construite d'après les titres des sections. |

@@ -238,6 +238,67 @@ h1 em .mot-cache{font-palette:--num-titre;color:var(--blanc)}
 .projet-corps{padding:clamp(2rem,5vw,4.6rem) var(--pad) 5rem;max-width:1500px;margin:0 auto}
 /* le colophon du projet suit la largeur de l'article */
 .projet-foot{max-width:1500px;margin:0 auto}
+
+/* ---------- règle de progression (étapes de la fiche) ----------
+   Fixée au bord droit, la règle suit le défilement de la fiche ouverte.
+   Une grande graduation par section nommée, de petites graduations
+   régulières entre elles, proportionnelles à la longueur réelle : c'est
+   une mini-carte de la fiche. Seul le repère de l'étape courante
+   s'allume en magenta ; son nom s'affiche au survol ou au focus.
+   Le balisage est construit par le script de la page (REGLE_SOURCES).
+   Masquée sous 768 px : la place latérale manque au pouce. */
+.regle{display:none}
+@media (min-width:768px){
+  .regle{
+    --regle-trait:rgba(255,255,255,.26);
+    --regle-sb:0px; /* largeur de la barre de défilement, posée par le script */
+    position:fixed;right:calc(4px + var(--regle-sb));top:50%;
+    transform:translateY(-50%);z-index:1205;
+    display:block;width:64px;height:min(62vh,620px);
+    opacity:0;visibility:hidden;pointer-events:none;
+    transition:opacity .55s ease,visibility 0s .55s;
+  }
+  .regle.on{opacity:1;visibility:visible;transition:opacity .55s ease .1s,visibility 0s}
+  .regle-trace{position:absolute;inset:0;pointer-events:none}
+  .regle-fil{position:absolute;top:0;bottom:0;right:0;width:1px;background:rgba(255,255,255,.13)}
+  .regle-petit{position:absolute;right:0;width:5px;height:1px;background:var(--regle-trait)}
+  .regle-reperes{position:absolute;inset:0}
+  .regle-repere{
+    position:absolute;right:0;width:28px;height:18px;margin:0;padding:0;
+    display:flex;align-items:center;justify-content:flex-end;
+    background:none;border:0;color:inherit;font:inherit;cursor:none;
+    pointer-events:auto;transform:translateY(-50%);
+  }
+  .regle-repere::before{
+    content:"";display:block;width:16px;height:1px;background:var(--regle-trait);
+    transition:width .25s ease,height .25s ease,background .25s ease;
+  }
+  .regle-repere:hover::before,.regle-repere:focus-visible::before{width:22px;background:rgba(255,255,255,.72)}
+  .regle-repere.actif::before{width:24px;height:2px;background:var(--neon)}
+  .regle-repere:focus-visible{outline:1px solid var(--neon);outline-offset:2px}
+  .regle-nom{
+    position:absolute;right:28px;top:50%;
+    transform:translate(6px,-50%);
+    padding:.34rem .55rem;line-height:1;white-space:nowrap;
+    background:rgba(13,13,15,.94);border:1px solid rgba(255,255,255,.14);
+    border-radius:var(--radius-sm);color:#e4e4e4;
+    font-size:.56rem;letter-spacing:.14em;text-transform:uppercase;
+    max-width:min(30ch,38vw);overflow:hidden;text-overflow:ellipsis;
+    opacity:0;pointer-events:none;
+    transition:opacity .18s ease,transform .18s ease;
+  }
+  .regle-repere:hover .regle-nom,.regle-repere:focus-visible .regle-nom{opacity:1;transform:translate(0,-50%)}
+  /* entre 768 et 1024 px : version courte, sans petites graduations ni noms */
+  @media (max-width:1024px){
+    .regle{height:min(44vh,380px);width:44px}
+    .regle-petit,.regle-nom{display:none}
+    .regle-repere::before{width:12px}
+    .regle-repere.actif::before{width:18px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .regle,.regle-nom,.regle-repere::before{transition:none}
+  }
+}
 .projet-cat{font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--neon);margin-bottom:.9rem}
 .lead{max-width:62ch;color:#bdbdbd;line-height:1.75;margin-top:.6rem;font-size:.95rem}
 .lead.attente{color:#6b6b6b;font-style:italic}
@@ -1017,6 +1078,10 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
           </div>
         </div>
       </footer>
+      <nav class="regle" id="regleProjet" aria-label="Étapes du projet">
+        <div class="regle-trace" aria-hidden="true"></div>
+        <div class="regle-reperes"></div>
+      </nav>
       <button class="descendre cache" type="button" id="descendre" aria-label="Faire défiler vers le bas">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15"/><path d="M5.5 12.5 12 19l6.5-6.5"/></svg>
       </button>
@@ -2265,6 +2330,9 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
     descendre.classList.remove('cache');
     projet.classList.add('on');
     projet.setAttribute('aria-hidden', 'false');
+    regle.classList.remove('on');
+    reglePlanifier();
+    setTimeout(function () { regle.classList.add('on'); }, 60);
     empilerEcran('projet');
   }
 
@@ -2272,6 +2340,7 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
     if (!projetCourant) return;
     var p = projetCourant;
     projetCourant = null;
+    regle.classList.remove('on');
     rayon.classList.remove('derriere');
 
     /* mobile : l'image du projet revient se poser sur sa carte */
@@ -2359,6 +2428,180 @@ body.sas-actif .wrap,body.sas-actif .portes-zone,body.sas-actif .num-foot{opacit
 
     if (anim) anim.onfinish = fin;
     setTimeout(fin, anim ? 640 : 300);
+  }
+
+  /* ------------------------------------------------------------------
+     RÈGLE DE PROGRESSION (bord droit de la fiche)
+     Une grande graduation par section nommée, de petites graduations
+     régulières entre elles. L'espacement suit la longueur réelle de la
+     fiche : la règle est une mini-carte du projet. Le repère de l'étape
+     courante s'allume en magenta, un clic défile doucement jusqu'à elle.
+     Les étapes sont lues dans le HTML de la fiche, jamais déclarées :
+     ajouter une section nommée suffit (AJOUTER-UN-PROJET.md §2.11).
+  ------------------------------------------------------------------ */
+  var regle = document.getElementById('regleProjet');
+  var regleTrace = regle.querySelector('.regle-trace');
+  var regleReperes = regle.querySelector('.regle-reperes');
+  var regleEtapes = [];
+  var regleAttente = 0;
+
+  /* Sources d'étapes, dans l'ordre de lecture : la première qui trouve
+     des blocs fournit les graduations. `titre` donne l'étiquette. */
+  var REGLE_SOURCES = [
+    { bloc: '.cs-bloc', titre: '.cs-kick' },   /* fiche documentaire */
+    { bloc: '.sec', titre: '.sec-titre' },     /* mini-projets d'une page */
+    { bloc: '.ms', titre: '.ms-titre' },       /* model sheets O.K.O. */
+    { bloc: '.galerie', titre: '.galerie-titre' },
+    { bloc: '.lt', titre: '.lt-tag' }          /* line-tests */
+  ];
+
+  function regleDemandeVue() {
+    return window.matchMedia && window.matchMedia('(min-width: 768px)').matches;
+  }
+
+  function regleLireEtapes() {
+    var trouvees = [];
+    REGLE_SOURCES.forEach(function (source) {
+      Array.prototype.forEach.call(projetCorps.querySelectorAll(source.bloc), function (bloc) {
+        var titre = null;
+        Array.prototype.forEach.call(bloc.querySelectorAll(source.titre), function (t) {
+          /* un .cs-bloc en contient un autre (cs-bloc--duo) : on prend le
+             titre dont le bloc le plus proche est bien celui-ci */
+          if (!titre && (source.bloc !== '.cs-bloc' || t.closest('.cs-bloc') === bloc)) titre = t;
+        });
+        if (!titre) return;
+        /* innerText garde une espace aux <br>, textContent les colle */
+        var nom = (titre.innerText || titre.textContent || '')
+          .replace(/^\s*\d+\s*/, '').replace(/\s+/g, ' ').trim();
+        if (nom) trouvees.push({ el: bloc, nom: nom });
+      });
+    });
+    if (trouvees.length) {
+      /* un même élément peut être vu deux fois (bloc imbriqué) : on garde
+         l'ordre de lecture du document */
+      trouvees = trouvees.filter(function (e, i) {
+        return trouvees.findIndex(function (o) { return o.el === e.el; }) === i;
+      });
+      trouvees.sort(function (a, b) {
+        return a.el.getBoundingClientRect().top - b.el.getBoundingClientRect().top;
+      });
+      return trouvees;
+    }
+    /* fiche sans section (projet simple, jeu, page « à venir ») :
+       une seule graduation, nommée par le projet */
+    return projetCourant ? [{ el: projetCorps, nom: projetCourant.nom }] : [];
+  }
+
+  function regleConstruire() {
+    if (!regleTrace) return;
+    regleTrace.replaceChildren();
+    regleReperes.replaceChildren();
+    regleEtapes = [];
+    if (!projetCourant || !regleDemandeVue()) return;
+
+    var h = regle.clientHeight;
+    if (!h) return;
+
+    /* la barre de défilement de la fiche occupe le bord droit : la règle
+       se décale d'autant, pour ne pas la recouvrir (4 px + la barre) */
+    regle.style.setProperty('--regle-sb', Math.max(0, projet.offsetWidth - projet.clientWidth) + 'px');
+
+    var etapes = regleLireEtapes();
+    if (!etapes.length) return;
+
+    var haut = projet.getBoundingClientRect().top;
+    var total = Math.max(1, projet.scrollHeight);
+    var marge = 6;
+    var utile = Math.max(1, h - marge * 2);
+    etapes.forEach(function (e) {
+      e.doc = e.el.getBoundingClientRect().top - haut + projet.scrollTop;
+      e.y = marge + Math.min(1, Math.max(0, e.doc / total)) * utile;
+    });
+
+    var fil = document.createElement('span');
+    fil.className = 'regle-fil';
+    regleTrace.appendChild(fil);
+
+    /* petites graduations : un rythme régulier dans chaque intervalle,
+       du haut de la règle au bas du dernier intervalle */
+    for (var i = 0; i <= etapes.length; i++) {
+      var de = i === 0 ? marge : etapes[i - 1].y;
+      var a = i === etapes.length ? h - marge : etapes[i].y;
+      var ecart = a - de;
+      var n = Math.max(0, Math.round(ecart / 9) - 1);
+      for (var k = 1; k <= n; k++) {
+        var petit = document.createElement('i');
+        petit.className = 'regle-petit';
+        petit.style.top = (de + ecart * k / (n + 1)) + 'px';
+        regleTrace.appendChild(petit);
+      }
+    }
+
+    etapes.forEach(function (e, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'regle-repere';
+      b.style.top = e.y + 'px';
+      b.setAttribute('aria-label', 'Étape ' + (i + 1) + ' sur ' + etapes.length + ' : ' + e.nom);
+      var nom = document.createElement('span');
+      nom.className = 'regle-nom';
+      nom.textContent = e.nom;
+      b.appendChild(nom);
+      b.addEventListener('click', function () { regleAller(e); });
+      regleReperes.appendChild(b);
+      e.bouton = b;
+    });
+
+    regleEtapes = etapes;
+    regleActiver();
+  }
+
+  function regleAller(e) {
+    var doux = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    var y = e.el.getBoundingClientRect().top - projet.getBoundingClientRect().top + projet.scrollTop - 10;
+    projet.scrollTo({ top: Math.max(0, y), behavior: doux ? 'smooth' : 'auto' });
+  }
+
+  function regleActiver() {
+    if (!regleEtapes.length) return;
+    var ancre = projet.scrollTop + Math.min(projet.clientHeight * 0.38, 320);
+    var actif = 0;
+    for (var i = 0; i < regleEtapes.length; i++) {
+      if (regleEtapes[i].doc <= ancre) actif = i;
+    }
+    for (var j = 0; j < regleEtapes.length; j++) {
+      var b = regleEtapes[j].bouton;
+      var on = j === actif;
+      if (on === b.classList.contains('actif')) continue;
+      b.classList.toggle('actif', on);
+      if (on) b.setAttribute('aria-current', 'location');
+      else b.removeAttribute('aria-current');
+    }
+  }
+
+  function reglePlanifier() {
+    if (regleAttente) return;
+    regleAttente = requestAnimationFrame(function () {
+      regleAttente = 0;
+      regleConstruire();
+    });
+  }
+
+  /* le défilement est lu une fois par image, jamais dans l'écouteur
+     lui-même : la règle ne coûte rien au reste des animations */
+  projet.addEventListener('scroll', function () {
+    if (!regleEtapes.length || regleAttente) return;
+    regleAttente = requestAnimationFrame(function () {
+      regleAttente = 0;
+      regleActiver();
+    });
+  }, { passive: true });
+
+  window.addEventListener('resize', reglePlanifier);
+
+  /* les images différées changent la hauteur de la fiche : on remesure */
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(function () { reglePlanifier(); }).observe(projetCorps);
   }
 
   /* le bouton « haut de la page » vit en bas de la fiche Chris & Soleil :
