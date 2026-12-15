@@ -190,11 +190,14 @@ body.pm-cartes-ouvertes .pm-vignette::after{
 .pm-pack.ouverte .pm-serie,
 .pm-pack.ouverte .pm-num{display:none;}
 
-/* tranche noire derrière un booster ouvert : le clip-path du pack masque son ombre */
+/* tranche noire derrière un booster : le clip-path du pack masque son ombre.
+   Elle ne se montre que sur le booster mis au premier plan (focus) et
+   s'efface quand on revient au choix des boosters. */
 .pm-slab{position:absolute;left:0;top:0;width:300px;height:400px;background:#0B0B0C;z-index:1;
-  pointer-events:none;opacity:0;transition:opacity .25s ease;}
-.pm-booster.ouverte .pm-slab{opacity:1;
+  pointer-events:none;opacity:0;transition:opacity .35s ease;}
+.pm-booster.ouverte .pm-slab{
   clip-path:polygon(0 24.6%,7% 23.9%,14% 25%,21% 24%,28% 24.9%,35% 23.9%,42% 25%,50% 24%,57% 24.9%,64% 23.9%,71% 25%,78% 24%,85% 24.9%,92% 23.9%,100% 24.8%,100% 100%,0 100%);}
+.pm-booster.focus .pm-slab{opacity:1;}
 
 .pm-pile{position:absolute;left:50%;bottom:300px;margin-left:-162px;width:324px;height:82px;z-index:1;
   overflow:hidden;opacity:0;pointer-events:none;}
