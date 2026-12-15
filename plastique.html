@@ -1012,11 +1012,15 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
         function majRelief() {
             var ry = inclinaison.ry * Math.PI / 180;
             var rx = inclinaison.rx * Math.PI / 180;
-            var sx = repos.sx - Math.sin(ry) * 62;
-            var sy = repos.sy + Math.sin(rx) * 62;
+            var px = -Math.sin(ry) * 62;
+            var py = Math.sin(rx) * 62;
+            var sx = repos.sx + px;
+            var sy = repos.sy + py;
             pack.style.setProperty('--sx', sx.toFixed(2) + 'px');
             pack.style.setProperty('--sy', sy.toFixed(2) + 'px');
-            gsap.set(slab, { x: sx + 8, y: sy + 8 });
+            /* la tranche du paquet ouvert garde ses 8 px réguliers : le relief
+               propre à la roue ne s'y ajoute pas */
+            gsap.set(slab, { x: px + 8, y: py + 8 });
         }
         function poserRepos(d, vif) {
             var penche = d === 0 ? 6 : 0;
