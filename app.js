@@ -518,6 +518,8 @@ if (cursor && !MOBILE_LEGER) {
     ecouter('wheel', reveiller, { passive: false });
     ecouter('touchmove', reveiller, { passive: false });
     ecouter('scroll', reveiller, { passive: true });
+    /* un clic sur la flèche d'invite réveille le site, comme un défilement */
+    document.addEventListener('accueil:clic', function () { reveiller(null); });
     ecouter('keydown', function (e) {
         /* au clavier, la tabulation compte aussi : sans elle, le focus
            atteindrait une barre encore invisible */
@@ -3130,7 +3132,9 @@ if (!document.body.classList.contains('photo-fusion') && !MOBILE_LEGER) construi
     svg.setAttribute('class', 'fleche-invite');
     /* même dessin que la pointe de la flèche guide, cadré sur lui-même :
        la pointe remplit toute la boîte, donc toute la taille demandée */
-    svg.setAttribute('viewBox', '-10 -19 20 21');
+    /* même cadrage centré sur le dessin, mais dans une boîte 1,5 fois plus
+       grande : la flèche garde sa taille, sa zone de clic s'agrandit */
+    svg.setAttribute('viewBox', '-15 -24.25 30 31.5');
     svg.setAttribute('aria-hidden', 'true');
     const pointe = document.createElementNS(NS, 'path');
     pointe.setAttribute('d', 'M0 0 L-7.5 -17 L0 -12.4 L7.5 -17 Z');
@@ -3147,17 +3151,21 @@ if (!document.body.classList.contains('photo-fusion') && !MOBILE_LEGER) construi
         if (pointe) {
             const rp = pointe.getBoundingClientRect();
             if (rp.width > 2) {
-                svg.style.left = (rp.left + rp.width / 2) + 'px';
-                svg.style.top = (rp.top + rp.height / 2 - 25) + 'px';
+                svg.style.left = (rp.left + rp.width / 2 - 36) + 'px';
+                svg.style.top = (rp.top + rp.height / 2 - 37.5) + 'px';
                 return;
             }
         }
         const r = titre.getBoundingClientRect();
-        svg.style.left = (r.left + r.width / 2) + 'px';
-        svg.style.top = (r.bottom + 22) + 'px';
+        svg.style.left = (r.left + r.width / 2 - 36) + 'px';
+        svg.style.top = (r.bottom + 9.5) + 'px';
     }
     placer();
     window.addEventListener('resize', placer);
+
+    svg.addEventListener('click', function () {
+        document.dispatchEvent(new Event('accueil:clic'));
+    });
 
     let respiration = null;
 

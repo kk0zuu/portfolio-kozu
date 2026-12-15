@@ -54,11 +54,14 @@
        le titre. Elle respire deux fois, se repose, puis recommence. */
     .fleche-invite {
         position: fixed;
-        width: 48px;
-        height: 50px;
-        margin-left: -24px;
+        /* boîte plus grande que le dessin (36 × 40 px) : la zone de clic
+           déborde de 18 px à gauche/droite et 17 px en haut/bas */
+        width: 72px;
+        height: 75px;
+        margin-left: -36px;
         z-index: 5;
-        pointer-events: none;
+        pointer-events: auto;
+        cursor: pointer;
         opacity: 0;
         will-change: transform, opacity;
     }
