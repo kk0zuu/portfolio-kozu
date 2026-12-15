@@ -3151,17 +3151,21 @@ if (!document.body.classList.contains('photo-fusion') && !MOBILE_LEGER) construi
         if (pointe) {
             const rp = pointe.getBoundingClientRect();
             if (rp.width > 2) {
-                svg.style.left = (rp.left + rp.width / 2 - 36) + 'px';
+                /* left est le centre : le CSS (margin-left: -36px) centre la boîte */
+                svg.style.left = (rp.left + rp.width / 2) + 'px';
                 svg.style.top = (rp.top + rp.height / 2 - 37.5) + 'px';
                 return;
             }
         }
         const r = titre.getBoundingClientRect();
-        svg.style.left = (r.left + r.width / 2 - 36) + 'px';
+        svg.style.left = (r.left + r.width / 2) + 'px';
         svg.style.top = (r.bottom + 9.5) + 'px';
     }
+    /* après la remise à jour du guide (même événement resize, inscrit plus
+       bas dans app.js) : une image d'attente pour lire ses vraies mesures */
+    function placerDiffere() { requestAnimationFrame(placer); }
     placer();
-    window.addEventListener('resize', placer);
+    window.addEventListener('resize', placerDiffere);
 
     svg.addEventListener('click', function () {
         document.dispatchEvent(new Event('accueil:clic'));
@@ -3182,13 +3186,16 @@ if (!document.body.classList.contains('photo-fusion') && !MOBILE_LEGER) construi
     }, { once: true });
 
     document.addEventListener('accueil:reveil', function () {
-        window.removeEventListener('resize', placer);
+        window.removeEventListener('resize', placerDiffere);
+        /* le survol est coupé dès le déclenchement : la flèche revient à sa
+           taille de repos avant de rapetisser sur la pointe du guide */
+        svg.style.pointerEvents = 'none';
         /* on laisse la vague de la photo passer sous l'invite avant de
            l'échanger contre la flèche guide : sinon elle s'efface sous le
            calque blanc et la guide semble surgir de nulle part */
         setTimeout(function () {
-            placer();
             if (respiration) respiration.kill();
+            placer();
             /* L'invite ne s'efface pas : elle rétrécit **sur** la pointe de la
                flèche guide, qui s'allume dessous pendant ce temps. À la fin,
                les deux font exactement 15 × 17 px au même endroit : on retire

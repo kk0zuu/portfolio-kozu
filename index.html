@@ -65,7 +65,18 @@
         opacity: 0;
         will-change: transform, opacity;
     }
-    .fleche-invite path { fill: #1232B4; }
+    .fleche-invite path {
+        fill: #1232B4;
+        /* le survol ne touche que le dessin (et non le SVG animé par GSAP) */
+        transform-box: fill-box;
+        transform-origin: 50% 50%;
+        transition: transform 0.25s ease, fill 0.25s ease;
+    }
+    .fleche-invite:hover path { transform: scale(1.12); fill: #1C44D6; }
+    @media (prefers-reduced-motion: reduce) {
+        .fleche-invite path { transition: none; }
+        .fleche-invite:hover path { transform: none; }
+    }
 
     /* première entrée : la flèche guide n'a pas de montée. Elle prend la
        place exacte de la flèche d'invite, qui rapetisse dessus : les deux se
