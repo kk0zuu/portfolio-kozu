@@ -959,12 +959,24 @@ body.hovering .cursor-spiral {
 }
 
 /* Affinity est livré sur un canevas 16:9 : on recadre sur le carré du logo
-   pour qu'il ait la même assise que les autres. */
+   pour qu'il ait la même assise que les autres. Le symbole reste au centre du
+   carré avec ~22,4 % de marge transparente de chaque côté : des marges
+   négatives rendent à la boîte la largeur du seul dessin visible. */
 .logiciel img[alt="Affinity"] {
     width: clamp(38px, 4.2vw, 58px);
     height: clamp(38px, 4.2vw, 58px);
     object-fit: cover;
     object-position: center;
+    margin-left: calc(clamp(38px, 4.2vw, 58px) * -0.224);
+    margin-right: calc(clamp(38px, 4.2vw, 58px) * -0.224);
+}
+
+/* Tous les logos ont le même écart visible entre eux : les marges
+   transparentes des fichiers et la largeur du nom (masqué au repos) sont
+   neutralisées, seule la boîte du dessin visible compte. */
+.logiciel img[alt="Krita"] {
+    margin-left: calc(clamp(38px, 4.2vw, 58px) * -0.029);
+    margin-right: calc(clamp(38px, 4.2vw, 58px) * -0.105);
 }
 
 /* DaVinci Resolve est livré avec une marge transparente autour du logo :
@@ -974,6 +986,8 @@ body.hovering .cursor-spiral {
 .logiciel img[alt="DaVinci Resolve"] {
     height: clamp(46px, 5.12vw, 71px);
     margin-top: calc(clamp(46px, 5.12vw, 71px) * -0.09);
+    margin-left: calc(clamp(46px, 5.12vw, 71px) * -0.09);
+    margin-right: calc(clamp(46px, 5.12vw, 71px) * -0.09);
 }
 
 .logiciel:hover img {
@@ -988,6 +1002,12 @@ body.hovering .cursor-spiral {
     color: var(--color-black);
     white-space: nowrap;
     line-height: 1;
+    /* le nom ne doit pas élargir la pastille : centré sur zéro largeur, il
+       déborde à parts égales de chaque côté sous le logo */
+    display: flex;
+    justify-content: center;
+    width: 0;
+    overflow: visible;
     opacity: 0;
     transform: translateY(-4px);
     transition: opacity 0.3s ease, transform 0.3s ease;
