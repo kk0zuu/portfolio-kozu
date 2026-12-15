@@ -967,6 +967,15 @@ body.hovering .cursor-spiral {
     object-position: center;
 }
 
+/* DaVinci Resolve est livré avec une marge transparente autour du logo :
+   on agrandit la boîte pour que le dessin visible ait la taille des autres
+   (≈ 58 px comme les logos Adobe), et on la remonte d'autant pour que le
+   dessin reste centré sur la même ligne. */
+.logiciel img[alt="DaVinci Resolve"] {
+    height: clamp(46px, 5.12vw, 71px);
+    margin-top: calc(clamp(46px, 5.12vw, 71px) * -0.09);
+}
+
 .logiciel:hover img {
     transform: scale(1.14);
 }

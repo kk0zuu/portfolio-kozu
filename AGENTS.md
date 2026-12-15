@@ -945,8 +945,10 @@ Autres points de vigilance de l'accueil :
 - **Bandeau des logiciels** (`.logiciels`, sur `index.html` *et* `contact.html`) : chaque pastille
   est un `<div class="logiciel" draggable="false">` — logo + nom, **sans lien** (Ian a demandé le
   5/12 de retirer les renvois vers Wikipédia ; elles étaient des `<a>` avant). Rien n'est
-  cliquable ni focalisable ; seul le survol anime le logo et révèle le nom (CSS). 16 pastilles
-  dans le motif de base. Un piège tenu par `app.js` :
+  cliquable ni focalisable ; seul le survol anime le logo et révèle le nom (CSS). 12 pastilles
+  dans le motif de base, de Blender à VS Code (SolidWorks, Filmora, Darktable et Canva
+  retirés le 15/12 ; Affinity à gauche de Photoshop, Lightroom à sa droite, DaVinci Resolve
+  à droite de Premiere Pro). Un piège tenu par `app.js` :
   - le bandeau se **duplique** (remplissage de la largeur + deux clones `aria-hidden`) ; comme
     les pastilles ne sont plus des liens, `app.js` ne pose plus aucun `tabindex` dessus.
   La **capture du pointeur** n'est posée qu'au premier vrai mouvement (`bouge > 4`) : dès
