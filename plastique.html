@@ -792,6 +792,7 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
         if (aideCartes) aideCartes.textContent = 'Balaye la carte de devant : elle passe derrière la pile · touche-la pour la retourner';
     }
 
+    var premierPlacement = true;
     function placer(vif) {
         var total = CATS.length;
         var demi = Math.floor(total / 2);
@@ -871,7 +872,9 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
                 overwrite: 'auto'
             });
             b.style.pointerEvents = derriere ? 'none' : 'auto';
+            if (b.__poserRepos) b.__poserRepos(d, vif || premierPlacement);
         });
+        premierPlacement = false;
         compteur.textContent = deux(etat.actif + 1) + ' / ' + deux(total);
         poserLueur(0.68);
     }
@@ -943,6 +946,7 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
             b.classList.toggle('actif', c);
             b.classList.toggle('focus', c);
             b.style.pointerEvents = c ? 'auto' : 'none';
+            if (b.__reposZero) b.__reposZero();
             gsap.set(b.querySelector('.pm-poignee'), { opacity: c ? 1 : 0, pointerEvents: c ? 'auto' : 'none' });
             gsap.to(b.querySelectorAll('.pm-pack, .pm-pile, .pm-slab'), { rotationX: 0, rotationY: 0, duration: 0.45, ease: 'power2.out', overwrite: true });
             gsap.to(b, {
@@ -1002,17 +1006,44 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
 
         // l'épaisseur noire suit l'inclinaison : elle part toujours du côté opposé
         var inclinaison = { rx: 0, ry: 0 };
+        /* relief propre à la place dans la roue : les sachets de côté et du
+           fond suivent leur rotation, celui du milieu est légèrement penché
+           vers le haut pour montrer son épaisseur en bas */
+        var repos = { rx: 0, sx: 0, sy: 0 };
+        var survole = false;
         function majRelief() {
             var ry = inclinaison.ry * Math.PI / 180;
             var rx = inclinaison.rx * Math.PI / 180;
-            var sx = -Math.sin(ry) * 62;
-            var sy = Math.sin(rx) * 62;
+            var sx = repos.sx - Math.sin(ry) * 62;
+            var sy = repos.sy + Math.sin(rx) * 62;
             pack.style.setProperty('--sx', sx.toFixed(2) + 'px');
             pack.style.setProperty('--sy', sy.toFixed(2) + 'px');
-            /* au repos la tranche noire reste cachée derrière le paquet ;
-               à l'ouverture, elle dépasse de 8 px comme avant */
             gsap.set(slab, { x: sx + 8, y: sy + 8 });
         }
+        function poserRepos(d, vif) {
+            var penche = d === 0 ? 6 : 0;
+            var sx = d === 0 ? 0 : Math.sin(d * 34 * Math.PI / 180) * 32;
+            var sy = d === 0 ? Math.sin(6 * Math.PI / 180) * 62 : 0;
+            var duree = vif ? 0 : 0.68;
+            gsap.to(repos, {
+                rx: penche, sx: sx, sy: sy,
+                duration: duree, ease: 'power2.out', overwrite: 'auto',
+                onUpdate: majRelief
+            });
+            if (!survole && etat.focus < 0) {
+                gsap.to(pack, { rotationX: penche, duration: duree, ease: 'power2.out', overwrite: 'auto' });
+            }
+        }
+        b.__poserRepos = poserRepos;
+        b.__reposZero = function () {
+            survole = false;
+            gsap.killTweensOf(repos);
+            gsap.killTweensOf(inclinaison);
+            repos.rx = 0; repos.sx = 0; repos.sy = 0;
+            inclinaison.rx = 0; inclinaison.ry = 0;
+            gsap.set(pack, { rotationX: 0, rotationY: 0 });
+            majRelief();
+        };
 
         // tout ce qui compose le pack tourne ensemble quand il est ouvert
         function bloc() {
@@ -1030,9 +1061,10 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
         function incliner(px, py) {
             var cy = Math.max(-0.5, Math.min(0.5, px)) * 46;
             var cx = Math.max(-0.5, Math.min(0.5, py)) * -46;
+            survole = true;
             gsap.to(bloc(), {
                 rotationY: cy,
-                rotationX: cx,
+                rotationX: repos.rx + cx,
                 transformPerspective: 780,
                 duration: 0.3,
                 ease: 'power2.out',
@@ -1049,7 +1081,8 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
         }
 
         function redresser() {
-            gsap.to(bloc(), { rotationY: 0, rotationX: 0, duration: 0.45, ease: 'power2.out', overwrite: 'auto' });
+            survole = false;
+            gsap.to(bloc(), { rotationY: 0, rotationX: repos.rx, duration: 0.45, ease: 'power2.out', overwrite: 'auto' });
             gsap.to(inclinaison, { ry: 0, rx: 0, duration: 0.45, ease: 'power2.out', overwrite: 'auto', onUpdate: majRelief });
         }
 
