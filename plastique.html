@@ -1020,8 +1020,9 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
         }
         function poserRepos(d, vif) {
             var penche = d === 0 ? 6 : 0;
-            var sx = d === 0 ? 0 : Math.sin(d * 34 * Math.PI / 180) * 32;
-            var sy = d === 0 ? Math.sin(6 * Math.PI / 180) * 62 : 0;
+            var cote = Math.abs(d) === 1;
+            var sx = d === 0 ? 0 : Math.sin(d * 34 * Math.PI / 180) * (cote ? 24 : 32);
+            var sy = (d === 0 || cote) ? Math.sin(6 * Math.PI / 180) * 62 : 0;
             var duree = vif ? 0 : 0.68;
             gsap.to(repos, {
                 rx: penche, sx: sx, sy: sy,
