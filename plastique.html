@@ -290,14 +290,12 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
    vite mais sans à-coup (0,26 s, sortie adoucie). Elle s'éteint dès que la
    carte est retournée — c'est le dos qu'on lit, plus la face. */
 .pm-face:first-child{transition:box-shadow .3s cubic-bezier(.22,.9,.28,1);}
-.pm-face:first-child::after{content:'';position:absolute;inset:0;pointer-events:none;opacity:0;
-  background:radial-gradient(118% 88% at 50% 14%,rgba(255,242,102,.3),rgba(255,242,102,.11) 58%,rgba(255,242,102,0) 100%);
-  transition:opacity .26s cubic-bezier(.22,.9,.28,1);}
+/* la clarté jaune reste derrière la carte : une ombre lumineuse qui déborde
+   tout autour, sans voile posé sur l'image */
 .pm-item:hover .pm-carte:not(.retournee) > .pm-face:first-child{
-  box-shadow:10px 10px 0 rgba(0,0,0,.9),0 0 28px 3px rgba(255,240,90,.24);}
-.pm-item:hover .pm-carte:not(.retournee) > .pm-face:first-child::after{opacity:1;}
+  box-shadow:10px 10px 0 rgba(0,0,0,.9),0 0 34px 7px rgba(255,240,90,.34);}
 @media (prefers-reduced-motion: reduce){
-  .pm-face:first-child,.pm-face:first-child::after{transition:none;}
+  .pm-face:first-child{transition:none;}
 }
 .pm-badge{position:absolute;top:.75rem;left:.75rem;font-family:var(--font-bungee);font-size:.55rem;letter-spacing:.08em;
   text-transform:uppercase;background:#0B0B0C;color:#fff;padding:.24rem .55rem;}
