@@ -1535,6 +1535,39 @@
         });
     })();
     </script>
+
+    <script>
+    /* --- La pastille « OU » suit la ligne de partage des deux axes ----------
+       Le côté survolé s'élargit (flex 1.45 contre 1) : la ligne de division
+       quitte le milieu de l'écran et se décale vers l'autre côté. La pastille
+       garde donc son centre sur l'arête droite du côté Studio & Pro.
+       ResizeObserver suit aussi la transition de flex, image par image.
+       Positions en layout (offsetLeft/offsetWidth) : insensibles aux
+       transformations de l'animation d'entrée. Sous 901 px, les deux côtés
+       sont empilés : la pastille reste celle du CSS. */
+    (function () {
+        var ecran = document.querySelector('.photo-split-screen');
+        var pastille = document.querySelector('.split-center-versus');
+        var gauche = document.querySelector('.photo-split-side.side-pro');
+        if (!ecran || !pastille || !gauche) return;
+
+        var cote = window.matchMedia ? window.matchMedia('(min-width: 901px)') : null;
+
+        function placer() {
+            if (cote && !cote.matches) { pastille.style.left = ''; return; }
+            /* écran masqué (un axe est ouvert) : on garde la dernière place */
+            if (!gauche.offsetWidth) return;
+            pastille.style.left = (gauche.offsetLeft + gauche.offsetWidth) + 'px';
+        }
+
+        placer();
+        if (typeof ResizeObserver !== 'undefined') {
+            new ResizeObserver(placer).observe(gauche);
+        }
+        window.addEventListener('resize', placer);
+        if (cote && cote.addEventListener) cote.addEventListener('change', placer);
+    })();
+    </script>
 </body>
 
 </html>
