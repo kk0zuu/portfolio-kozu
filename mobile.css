@@ -2278,13 +2278,14 @@
     .pm-face--vide::after {
         right: auto;
         bottom: auto;
-        height: auto;
         z-index: auto;
+        mix-blend-mode: normal;
+        opacity: 1;
     }
 
     .pm-tete {
-        padding: 0.5rem 0.45rem 2rem;
-        gap: 0.42rem;
+        padding: 0.72rem 0.72rem 2.1rem;
+        gap: 0.45rem;
     }
 
     .pm-num {
@@ -2302,24 +2303,9 @@
         line-height: 1.04;
     }
 
-    .pm-pied {
-        left: 0.45rem;
-        right: 0.45rem;
-        bottom: 0.45rem;
-        min-height: 2rem;
-        padding: 0.32rem 0.45rem;
-        gap: 0.38rem;
-        border-radius: var(--radius-sm);
-    }
-
-    .pm-meta {
-        font-size: 0.6rem;
-        line-height: 1.22;
-    }
-
     .pm-etincelles {
-        right: 0.45rem;
-        bottom: 3rem;
+        right: 0.7rem;
+        bottom: 0.65rem;
     }
 
     .pm-face--dos {
