@@ -2151,6 +2151,7 @@ body.pm-projet-split .pm-cartes{overflow:hidden;}
         carteEl.classList.remove('retournee');
         if (SOBRE) return;
         carteEl.classList.add('tourne-projet');
+        carteEl.__tourneProjet = true;
         var fini = false;
         function fin() {
             if (fini) return;
@@ -2224,6 +2225,23 @@ body.pm-projet-split .pm-cartes{overflow:hidden;}
             scaleX: A.width / B.width, scaleY: A.height / B.height,
             rotation: -1.2, transformOrigin: '0 0'
         });
+        /* la carte refait son tour complet (celui de l'ouverture) à l'envers
+           pendant qu'elle regagne sa place */
+        var carteEl = item.querySelector('.pm-carte');
+        if (carteEl && carteEl.__tourneProjet) {
+            carteEl.__tourneProjet = false;
+            carteEl.classList.remove('tourne-projet');
+            carteEl.style.transition = 'none';
+            gsap.fromTo(carteEl,
+                { rotationY: 0 },
+                {
+                    rotationY: -360, duration: 0.72, ease: 'power3.inOut', overwrite: 'auto',
+                    onComplete: function () {
+                        gsap.set(carteEl, { clearProps: 'transform' });
+                        carteEl.style.transition = '';
+                    }
+                });
+        }
         gsap.to(item, {
             x: 0, y: 0, scaleX: 1, scaleY: 1, rotation: 0,
             duration: 0.72, ease: 'power3.inOut', overwrite: 'auto',
