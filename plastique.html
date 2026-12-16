@@ -298,6 +298,10 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
 .pm-carte{position:relative;width:100%;aspect-ratio:3/4;transform-style:preserve-3d;
   transition:transform .72s cubic-bezier(.22,.61,.36,1);cursor:none;}
 .pm-carte.retournee{transform:rotateY(180deg);}
+/* entrée dans un projet depuis le dos : la carte continue sa rotation dans
+   le même sens que le premier retournement (180° → 360°) */
+@keyframes pm-tourne-projet{from{transform:rotateY(180deg);}to{transform:rotateY(360deg);}}
+.pm-carte.tourne-projet{animation:pm-tourne-projet .78s cubic-bezier(.22,.61,.36,1) both;}
 /* angles de carte à jouer : un arrondi court, pris dans le cadre noir ;
    les boosters (sachets) gardent leurs angles droits. */
 /* carte de collection : image plein cadre, cadre de la famille (--fam),
@@ -426,9 +430,15 @@ body.pm-projet-split .pm-cartes-aide{opacity:0;pointer-events:none;transition:op
   border-radius:var(--radius-grand);background:rgba(11,11,12,.42);
   -webkit-backdrop-filter:blur(1.5px);backdrop-filter:blur(1.5px);
   color:#fff;font-family:var(--font-bungee);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;
-  text-shadow:0 1px 10px rgba(0,0,0,.6);pointer-events:none;}
+  text-shadow:0 1px 10px rgba(0,0,0,.6);pointer-events:none;
+  opacity:0;transition:opacity .25s ease;}
+.pm-item:hover .pm-carte-retour{opacity:1;}
 .pm-carte-retour span{display:inline-flex;align-items:center;gap:.45rem;padding:.55rem .9rem;
   border:1px solid rgba(255,255,255,.55);border-radius:var(--radius-petit);background:rgba(11,11,12,.45);}
+@media (prefers-reduced-motion: reduce){
+  .pm-carte-retour{transition:none;}
+  .pm-carte.tourne-projet{animation:none;}
+}
 .pm-retour{position:fixed;top:1rem;left:clamp(1rem,3vw,2.4rem);z-index:1610;
   background:rgba(11,11,12,.85);border:1px solid rgba(255,255,255,.34);color:#fff;
   font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;padding:.62rem 1rem;cursor:none;
@@ -1413,7 +1423,6 @@ body.pm-projet-split .pm-cartes-aide{opacity:0;pointer-events:none;transition:op
                 if (projetCarte === item || item.__retourProjet) return;
                 if (e.target.closest('.pm-voir')) return;
                 if (timer) { clearTimeout(timer); timer = null; }
-                carte.classList.remove('retournee');
                 ouvrirProjet(cat, projet, item);
             });
 
@@ -2077,7 +2086,7 @@ body.pm-projet-split .pm-cartes-aide{opacity:0;pointer-events:none;transition:op
         var dispoW = W - marge * 2 - gap;
         /* la carte prend toute la hauteur possible, sans jamais dépasser
            ~46 % de la largeur pour que le panneau projet reste plus large */
-        var largeur = Math.min(dispoH * 0.75, dispoW / 2.7);
+        var largeur = Math.min(dispoH * 0.75, dispoW / 3.2);
         var hauteur = largeur * 4 / 3;
         return {
             largeur: largeur,
@@ -2100,25 +2109,54 @@ body.pm-projet-split .pm-cartes-aide{opacity:0;pointer-events:none;transition:op
         projetAutres = Array.prototype.slice.call(grille.querySelectorAll('.pm-item')).filter(function (el) {
             return el !== item;
         });
-        gsap.set(projetAutres, { opacity: 0 });
+        /* les autres cartes s'effacent en reculant doucement */
+        gsap.killTweensOf(projetAutres);
+        gsap.to(projetAutres, {
+            opacity: 0, y: 26, scale: 0.93,
+            duration: 0.45, ease: 'power2.in', stagger: 0.045, overwrite: 'auto'
+        });
+        projetAutres.forEach(function (el) { el.style.pointerEvents = 'none'; });
         gsap.to(item.querySelector('.pm-tilt'), { rotationX: 0, rotationY: 0, duration: 0.5, ease: 'power2.out', overwrite: 'auto' });
         var voileRetour = document.createElement('div');
         voileRetour.className = 'pm-carte-retour';
         voileRetour.setAttribute('aria-hidden', 'true');
         voileRetour.innerHTML = '<span>← Retour</span>';
         item.appendChild(voileRetour);
+        /* la carte se pose à sa taille finale puis grossit depuis sa place
+           dans la grille (transform seulement, plus fluide) */
         var r = item.getBoundingClientRect();
         item.style.position = 'fixed';
-        item.style.left = r.left + 'px';
-        item.style.top = r.top + 'px';
-        item.style.width = r.width + 'px';
-        item.style.height = r.height + 'px';
+        item.style.left = g.left + 'px';
+        item.style.top = g.top + 'px';
+        item.style.width = g.largeur + 'px';
+        item.style.height = g.hauteur + 'px';
         item.style.margin = '0';
         item.style.zIndex = '5';
-        gsap.to(item, {
-            left: g.left, top: g.top, width: g.largeur, height: g.hauteur,
-            duration: 0.8, ease: 'power3.inOut', overwrite: 'auto'
+        gsap.set(item, {
+            x: r.left - g.left, y: r.top - g.top,
+            scaleX: r.width / g.largeur, scaleY: r.height / g.hauteur,
+            transformOrigin: '0 0'
         });
+        gsap.to(item, {
+            x: 0, y: 0, scaleX: 1, scaleY: 1,
+            duration: 0.85, ease: 'power3.inOut', overwrite: 'auto'
+        });
+    }
+
+    function retournerFaceProjet(carteEl) {
+        if (!carteEl || !carteEl.classList.contains('retournee')) return;
+        carteEl.classList.remove('retournee');
+        if (SOBRE) return;
+        carteEl.classList.add('tourne-projet');
+        var fini = false;
+        function fin() {
+            if (fini) return;
+            fini = true;
+            carteEl.classList.remove('tourne-projet');
+            carteEl.removeEventListener('animationend', fin);
+        }
+        carteEl.addEventListener('animationend', fin);
+        setTimeout(fin, 900);
     }
 
     function ouvrirProjet(cat, p, item) {
@@ -2126,8 +2164,8 @@ body.pm-projet-split .pm-cartes-aide{opacity:0;pointer-events:none;transition:op
         corps.innerHTML = p.mise === 'serie' ? rendreSerie(cat, p) : rendrePlanche(cat, p);
         var split = !MOBILE && item && cartesEl.classList.contains('on') && item.querySelector('.pm-carte');
         if (split) {
-            /* la carte revient de face pendant qu'elle rejoint la gauche */
-            item.querySelector('.pm-carte').classList.remove('retournee');
+            /* la carte revient de face dans le même sens que son retournement */
+            retournerFaceProjet(item.querySelector('.pm-carte'));
             preparerSplit(item);
         }
         fenetre.classList.add('on');
@@ -2150,6 +2188,8 @@ body.pm-projet-split .pm-cartes-aide{opacity:0;pointer-events:none;transition:op
         var voileRetour = item.querySelector('.pm-carte-retour');
         if (voileRetour) voileRetour.remove();
         var A = item.getBoundingClientRect();
+        gsap.killTweensOf(item);
+        gsap.set(item, { clearProps: 'transform' });
         /* on remet la carte dans la grille le temps de mesurer sa place */
         item.style.position = '';
         item.style.left = '';
@@ -2168,27 +2208,48 @@ body.pm-projet-split .pm-cartes-aide{opacity:0;pointer-events:none;transition:op
         item.style.zIndex = '5';
         var autres = projetAutres;
         projetAutres = [];
-        gsap.fromTo(item,
-            { left: A.left, top: A.top, width: A.width, height: A.height },
-            {
-                left: B.left, top: B.top, width: B.width, height: B.height,
-                duration: 0.55, ease: 'power3.inOut', overwrite: 'auto',
-                onComplete: function () {
-                    item.style.position = '';
-                    item.style.left = '';
-                    item.style.top = '';
-                    item.style.width = '';
-                    item.style.height = '';
-                    item.style.margin = '';
-                    item.style.zIndex = '';
-                    gsap.set(autres, { clearProps: 'opacity' });
-                    document.body.classList.remove('pm-projet-split');
-                    document.documentElement.style.removeProperty('--pm-panneau');
-                    item.__retourProjet = false;
-                    var rb = document.getElementById('pmFRetour');
-                    if (rb) rb.style.display = '';
-                }
-            });
+        /* on pose la carte à sa taille de grille et on l'anime par transform */
+        item.style.position = 'fixed';
+        item.style.left = B.left + 'px';
+        item.style.top = B.top + 'px';
+        item.style.width = B.width + 'px';
+        item.style.height = B.height + 'px';
+        item.style.margin = '0';
+        item.style.zIndex = '5';
+        gsap.set(item, {
+            x: A.left - B.left, y: A.top - B.top,
+            scaleX: A.width / B.width, scaleY: A.height / B.height,
+            transformOrigin: '0 0'
+        });
+        gsap.to(item, {
+            x: 0, y: 0, scaleX: 1, scaleY: 1,
+            duration: 0.7, ease: 'power3.inOut', overwrite: 'auto',
+            onComplete: function () {
+                gsap.set(item, { clearProps: 'transform' });
+                item.style.position = '';
+                item.style.left = '';
+                item.style.top = '';
+                item.style.width = '';
+                item.style.height = '';
+                item.style.margin = '';
+                item.style.zIndex = '';
+                document.body.classList.remove('pm-projet-split');
+                document.documentElement.style.removeProperty('--pm-panneau');
+                item.__retourProjet = false;
+                var rb = document.getElementById('pmFRetour');
+                if (rb) rb.style.display = '';
+            }
+        });
+        /* les autres cartes reviennent en glissant, l'une après l'autre */
+        gsap.killTweensOf(autres);
+        gsap.to(autres, {
+            opacity: 1, y: 0, scale: 1,
+            duration: 0.55, ease: 'power2.out', delay: 0.12, stagger: 0.05, overwrite: 'auto',
+            onComplete: function () {
+                gsap.set(autres, { clearProps: 'opacity,transform' });
+                autres.forEach(function (el) { el.style.pointerEvents = ''; });
+            }
+        });
     }
 
     /* ---------- le retour du téléphone ----------
