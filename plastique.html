@@ -201,18 +201,21 @@ body.pm-cartes-ouvertes .pm-vignette::after{
 .pm-booster.ouverte .pm-slab{opacity:1;}
 
 .pm-pile{position:absolute;left:50%;bottom:300px;margin-left:-162px;width:324px;height:82px;z-index:1;
-  overflow:hidden;opacity:0;pointer-events:none;}
+  overflow:hidden;opacity:0;pointer-events:none;counter-reset:carte;}
 .pm-booster.ouverte .pm-pile{opacity:1;}
 .pm-booster.cartes-sorties .pm-pile{opacity:0;}
 .pm-pile i{position:absolute;left:50%;top:12px;display:block;width:280px;height:373px;margin-left:-140px;
   background:var(--img) center top/cover no-repeat;border:3px solid var(--fam,#B26A75);border-radius:var(--radius-grand);
-  box-shadow:0 -2px 8px rgba(0,0,0,.4),inset 0 0 0 1px rgba(14,13,12,.65);transform-origin:top center;}
+  box-shadow:0 -2px 8px rgba(0,0,0,.4),inset 0 0 0 1px rgba(14,13,12,.65);transform-origin:top center;
+  overflow:hidden;counter-increment:carte;}
 /* le haut visible de la carte sortie du sachet : dégradé sombre et médaillon
-   du numéro, comme le bandeau de la carte de face */
-.pm-pile i::before{content:'';position:absolute;left:0;right:0;top:0;height:70px;
-  background:linear-gradient(180deg,rgba(14,13,12,.82) 0%,rgba(14,13,12,0) 100%);}
-.pm-pile i::after{content:'';position:absolute;left:12px;top:12px;width:24px;height:24px;border-radius:50%;
-  border:1.5px solid rgba(255,255,255,.72);background:rgba(14,13,12,.3);}
+   numéroté, comme le bandeau de la carte de face */
+.pm-pile i::before{content:'';position:absolute;left:0;right:0;top:0;height:64px;
+  background:linear-gradient(180deg,rgba(14,13,12,.74) 0%,rgba(14,13,12,0) 100%);}
+.pm-pile i::after{content:counter(carte,decimal-leading-zero);position:absolute;left:11px;top:11px;
+  display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;
+  border:1.2px solid rgba(255,255,255,.75);background:rgba(14,13,12,.4);
+  color:#fff;font-family:var(--font-bungee);font-size:.48rem;line-height:1;letter-spacing:.02em;}
 .pm-pile i:nth-child(1){transform:translateX(-8px) rotate(-4deg);}
 .pm-pile i:nth-child(2){transform:rotate(0deg);}
 .pm-pile i:nth-child(3){transform:translateX(8px) rotate(4deg);}
@@ -568,7 +571,7 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
             border-radius: var(--radius-petit);
         }
 </style>
-    <link rel="stylesheet" href="mobile.css?v=132" media="(max-width: 768px)">
+    <link rel="stylesheet" href="mobile.css?v=133" media="(max-width: 768px)">
 </head>
 <body class="pm-page sans-lightbox">
 <a class="lien-evitement" href="#pmRail">Aller au contenu</a>
