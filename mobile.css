@@ -2068,12 +2068,12 @@
     }
 
     .pm-booster.ouverte .pm-pile i::after {
-        left: 4.2cqw;
-        top: 4.2cqw;
-        width: 8.4cqw;
-        height: 8.4cqw;
-        border-width: 1px;
-        font-size: 2.4cqw;
+        right: -9cqw;
+        top: -9cqw;
+        width: 26cqw;
+        height: 26cqw;
+        padding: 2.4cqw 2.4cqw 0 0;
+        font-size: 2.2cqw;
     }
 
     /* la définition ne s'affiche que sous le sachet du milieu, lisible au
