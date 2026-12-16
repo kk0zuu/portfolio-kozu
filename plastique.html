@@ -412,7 +412,14 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
 @media (min-width: 769px){
   .pm-fenetre{top:4.5rem}
   .pm-fenetre .pm-retour{top:5.05rem}
+  /* projet ouvert depuis les cartes : la carte choisie reste visible à gauche
+     et la fenêtre projet occupe le panneau de droite */
+  body.pm-projet-split .pm-fenetre{left:var(--pm-panneau,55%);right:0;
+    border-left:1px solid rgba(255,255,255,.12);box-shadow:-18px 0 40px rgba(0,0,0,.35);}
+  body.pm-projet-split .pm-retour{top:5.05rem;left:calc(var(--pm-panneau,55%) + 1rem);}
 }
+body.pm-projet-split .pm-cartes-tete,
+body.pm-projet-split .pm-cartes-aide{opacity:0;pointer-events:none;transition:opacity .3s ease;}
 .pm-retour{position:fixed;top:1rem;left:clamp(1rem,3vw,2.4rem);z-index:1610;
   background:rgba(11,11,12,.85);border:1px solid rgba(255,255,255,.34);color:#fff;
   font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;padding:.62rem 1rem;cursor:none;
@@ -1390,12 +1397,12 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
                 if (e.target.closest('.pm-voir')) return;
                 if (timer) { clearTimeout(timer); timer = null; }
                 carte.classList.remove('retournee');
-                ouvrirProjet(cat, projet);
+                ouvrirProjet(cat, projet, item);
             });
 
             voir.addEventListener('click', function (e) {
                 e.stopPropagation();
-                ouvrirProjet(cat, projet);
+                ouvrirProjet(cat, projet, item);
             });
 
         });
@@ -2037,8 +2044,70 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
             '</article>';
     }
 
-    function ouvrirProjet(cat, p) {
+    /* projet ouvert depuis les cartes (PC) : la carte choisie bascule de
+       face à gauche, agrandie sous la barre du haut jusqu'au bas de l'écran ;
+       la fenêtre projet s'ouvre dans le panneau de droite. */
+    var projetCarte = null;
+    var projetAutres = [];
+
+    function geometrieProjet() {
+        var W = window.innerWidth, H = window.innerHeight;
+        var marge = Math.max(16, Math.round(W * 0.025));
+        var gap = Math.max(24, Math.round(W * 0.025));
+        var haut = 72; /* 4.5rem : juste sous la barre du haut */
+        var bas = 12;
+        var dispoH = H - haut - bas;
+        var dispoW = W - marge * 2 - gap;
+        /* la carte prend toute la hauteur possible, sans jamais dépasser
+           ~46 % de la largeur pour que le panneau projet reste plus large */
+        var largeur = Math.min(dispoH * 0.75, dispoW / 2.15);
+        var hauteur = largeur * 4 / 3;
+        return {
+            largeur: largeur,
+            hauteur: hauteur,
+            left: marge,
+            top: haut + (dispoH - hauteur) / 2,
+            panneau: Math.round(marge + largeur + gap)
+        };
+    }
+
+    function preparerSplit(item) {
+        var g = geometrieProjet();
+        document.documentElement.style.setProperty('--pm-panneau', g.panneau + 'px');
+        document.body.classList.add('pm-projet-split');
+        /* le bouton retour sort de la fenêtre transformée pour rester fixe
+           pendant que le panneau glisse */
+        var rb = document.getElementById('pmFRetour');
+        if (rb) document.body.appendChild(rb);
+        projetCarte = item;
+        projetAutres = Array.prototype.slice.call(grille.querySelectorAll('.pm-item')).filter(function (el) {
+            return el !== item;
+        });
+        gsap.set(projetAutres, { opacity: 0 });
+        gsap.to(item.querySelector('.pm-tilt'), { rotationX: 0, rotationY: 0, duration: 0.5, ease: 'power2.out', overwrite: 'auto' });
+        var r = item.getBoundingClientRect();
+        item.style.position = 'fixed';
+        item.style.left = r.left + 'px';
+        item.style.top = r.top + 'px';
+        item.style.width = r.width + 'px';
+        item.style.height = r.height + 'px';
+        item.style.margin = '0';
+        item.style.zIndex = '5';
+        gsap.to(item, {
+            left: g.left, top: g.top, width: g.largeur, height: g.hauteur,
+            duration: 0.8, ease: 'power3.inOut', overwrite: 'auto'
+        });
+    }
+
+    function ouvrirProjet(cat, p, item) {
+        if (fenetre.classList.contains('on')) return;
         corps.innerHTML = p.mise === 'serie' ? rendreSerie(cat, p) : rendrePlanche(cat, p);
+        var split = !MOBILE && item && cartesEl.classList.contains('on') && item.querySelector('.pm-carte');
+        if (split) {
+            /* la carte revient de face pendant qu'elle rejoint la gauche */
+            item.querySelector('.pm-carte').classList.remove('retournee');
+            preparerSplit(item);
+        }
         fenetre.classList.add('on');
         fenetre.setAttribute('aria-hidden', 'false');
         fenetre.scrollTop = 0;
@@ -2052,6 +2121,48 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
         if (document.activeElement && fenetre.contains(document.activeElement)) document.activeElement.blur();
         fenetre.setAttribute('aria-hidden', 'true');
         document.body.classList.remove('pm-projet-ouvert');
+        var item = projetCarte;
+        if (!item) return;
+        projetCarte = null;
+        var A = item.getBoundingClientRect();
+        /* on remet la carte dans la grille le temps de mesurer sa place */
+        item.style.position = '';
+        item.style.left = '';
+        item.style.top = '';
+        item.style.width = '';
+        item.style.height = '';
+        item.style.margin = '';
+        item.style.zIndex = '';
+        var B = item.getBoundingClientRect();
+        item.style.position = 'fixed';
+        item.style.left = A.left + 'px';
+        item.style.top = A.top + 'px';
+        item.style.width = A.width + 'px';
+        item.style.height = A.height + 'px';
+        item.style.margin = '0';
+        item.style.zIndex = '5';
+        var autres = projetAutres;
+        projetAutres = [];
+        gsap.fromTo(item,
+            { left: A.left, top: A.top, width: A.width, height: A.height },
+            {
+                left: B.left, top: B.top, width: B.width, height: B.height,
+                duration: 0.55, ease: 'power3.inOut', overwrite: 'auto',
+                onComplete: function () {
+                    item.style.position = '';
+                    item.style.left = '';
+                    item.style.top = '';
+                    item.style.width = '';
+                    item.style.height = '';
+                    item.style.margin = '';
+                    item.style.zIndex = '';
+                    gsap.set(autres, { clearProps: 'opacity' });
+                    document.body.classList.remove('pm-projet-split');
+                    document.documentElement.style.removeProperty('--pm-panneau');
+                    var rb = document.getElementById('pmFRetour');
+                    if (rb && rb.parentNode === document.body) fenetre.insertBefore(rb, fenetre.firstChild);
+                }
+            });
     }
 
     /* ---------- le retour du téléphone ----------
