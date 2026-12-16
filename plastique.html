@@ -205,16 +205,14 @@ body.pm-cartes-ouvertes .pm-vignette::after{
 .pm-booster.ouverte .pm-pile{opacity:1;}
 .pm-booster.cartes-sorties .pm-pile{opacity:0;}
 .pm-pile i{position:absolute;left:50%;top:12px;display:block;width:280px;height:373px;margin-left:-140px;
-  background:var(--papier,#F4EFE5);border:2px solid #1A1816;border-radius:var(--radius-grand);
-  box-shadow:0 -2px 8px rgba(0,0,0,.4),inset 0 0 0 4px var(--fam,#B26A75),inset 0 0 0 5.5px rgba(26,24,22,.55);
-  transform-origin:top center;}
-/* le haut visible de la carte sortie du sachet : bandeau de titre suggéré,
-   fenêtre image encastrée, même carton et même liseré que la carte de face */
-.pm-pile i::before{content:'';position:absolute;left:5px;right:5px;top:36px;bottom:5px;
-  background:var(--img) center top/cover no-repeat;border:1.5px solid rgba(26,24,22,.8);
-  border-radius:var(--radius-petit);}
-.pm-pile i::after{content:'';position:absolute;left:14px;top:15px;width:42%;height:5px;border-radius:3px;
-  background:rgba(26,24,22,.5);}
+  background:var(--img) center top/cover no-repeat;border:3px solid var(--fam,#B26A75);border-radius:var(--radius-grand);
+  box-shadow:0 -2px 8px rgba(0,0,0,.4),inset 0 0 0 1px rgba(14,13,12,.65);transform-origin:top center;}
+/* le haut visible de la carte sortie du sachet : dégradé sombre et médaillon
+   du numéro, comme le bandeau de la carte de face */
+.pm-pile i::before{content:'';position:absolute;left:0;right:0;top:0;height:70px;
+  background:linear-gradient(180deg,rgba(14,13,12,.82) 0%,rgba(14,13,12,0) 100%);}
+.pm-pile i::after{content:'';position:absolute;left:12px;top:12px;width:24px;height:24px;border-radius:50%;
+  border:1.5px solid rgba(255,255,255,.72);background:rgba(14,13,12,.3);}
 .pm-pile i:nth-child(1){transform:translateX(-8px) rotate(-4deg);}
 .pm-pile i:nth-child(2){transform:rotate(0deg);}
 .pm-pile i:nth-child(3){transform:translateX(8px) rotate(4deg);}
@@ -295,45 +293,67 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
 .pm-carte.retournee{transform:rotateY(180deg);}
 /* angles de carte à jouer : un arrondi court, pris dans le cadre noir ;
    les boosters (sachets) gardent leurs angles droits. */
-/* carte de collection : carton ivoire, liseré de la famille (--fam), grain de
-   papier, fenêtre image encastrée et cartouche meta. Les variables --fam et
-   --fam-clair sont posées sur .pm-item et sur .pm-booster. */
+/* carte de collection : image plein cadre, cadre de la famille (--fam),
+   bandeau titre en dégradé sombre avec médaillon du numéro, plaque meta sobre
+   en bas, étincelles blanches, grain de papier et irisation discrète.
+   Les variables --fam et --fam-clair sont posées sur .pm-item et .pm-booster. */
 .pm-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
-  border:2px solid #1A1816;border-radius:var(--radius-grand);overflow:hidden;
-  background:var(--papier,#F4EFE5);color:#1A1816;
-  display:flex;flex-direction:column;gap:.36rem;padding:.72rem .62rem .62rem;
+  border:3px solid var(--fam,#B26A75);border-radius:var(--radius-grand);overflow:hidden;
+  background:#181614;color:#F1ECE2;
   box-shadow:
     8px 8px 0 rgba(0,0,0,.85),
-    0 16px 30px rgba(0,0,0,.32),
-    inset 0 0 0 4px var(--fam,#B26A75),
-    inset 0 0 0 5.5px rgba(26,24,22,.55),
-    inset 0 1px 0 rgba(255,255,255,.55);}
-/* grain de papier : un bruit fin désaturé, posé en calque sur toute la carte */
+    0 16px 30px rgba(0,0,0,.34),
+    inset 0 0 0 1px rgba(14,13,12,.65);}
+/* grain de papier : un bruit fin désaturé, posé sur toute la carte */
 .pm-face::before{content:'';position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:inherit;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
   background-size:170px 170px;opacity:.13;mix-blend-mode:overlay;}
-.pm-face img{flex:1 1 auto;min-height:0;width:100%;height:auto;object-fit:cover;display:block;
-  border:1.5px solid rgba(26,24,22,.8);border-radius:var(--radius-petit);background:#1B1917;
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),inset 0 2px 10px rgba(0,0,0,.28);
-  filter:saturate(.94) contrast(.98);}
-.pm-tete{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:.45rem;
-  height:2.2rem;padding:0 .12rem;}
-.pm-nom{display:block;font-family:var(--font-display);font-size:.8rem;line-height:1.05;
-  text-transform:uppercase;letter-spacing:.015em;color:#1A1816;}
-.pm-num{flex:none;font-family:var(--font-bungee);font-size:.56rem;line-height:1;letter-spacing:.06em;
-  color:#1A1816;background:rgba(26,24,22,.06);border:1.5px solid rgba(26,24,22,.65);
-  padding:.2rem .38rem;border-radius:var(--radius-xs);}
-.pm-pied{flex:0 0 auto;display:flex;align-items:center;gap:.45rem;min-height:2.2rem;padding:.36rem .5rem;
-  background:rgba(26,24,22,.055);border:1px solid rgba(26,24,22,.28);border-radius:var(--radius-petit);
-  color:#1A1816;box-shadow:inset 0 1px 0 rgba(255,255,255,.45);}
-.pm-etoile{flex:none;width:11px;height:11px;background:var(--fam,#B26A75);clip-path:var(--etoile-cinq);}
-.pm-meta{font-size:.64rem;line-height:1.25;letter-spacing:.01em;color:#2B2825;}
-/* reflet de carte brillante : une bande douce qui suit le pointeur (--glx est
-   posée par brancherCartes), sans voile permanent sur l'image */
+/* voile sombre du bas, derrière la plaque meta */
+.pm-face::after{content:'';position:absolute;left:0;right:0;bottom:0;height:44%;z-index:1;pointer-events:none;
+  background:linear-gradient(0deg,rgba(14,13,12,.86) 0%,rgba(14,13,12,.4) 52%,rgba(14,13,12,0) 100%);}
+.pm-face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;
+  filter:saturate(.96) contrast(.98);}
+/* bandeau titre : dégradé sombre, médaillon du numéro, label de série et nom */
+.pm-tete{position:absolute;left:0;right:0;top:0;z-index:2;display:flex;align-items:center;gap:.5rem;
+  padding:.62rem .55rem 2.4rem;
+  background:linear-gradient(180deg,rgba(14,13,12,.86) 0%,rgba(14,13,12,.42) 58%,rgba(14,13,12,0) 100%);}
+.pm-num{flex:none;display:grid;place-items:center;width:2.05rem;height:2.05rem;border-radius:50%;
+  border:1px solid rgba(255,255,255,.72);background:rgba(14,13,12,.32);
+  font-family:var(--font-bungee);font-size:.56rem;line-height:1;letter-spacing:.04em;color:#fff;
+  box-shadow:inset 0 0 0 2px rgba(14,13,12,.25);}
+.pm-titres{min-width:0;display:flex;flex-direction:column;gap:.16rem;}
+.pm-serie-carte{display:block;font-family:var(--font-bungee);font-size:.46rem;line-height:1.1;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--fam-clair,#E3A9B0);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pm-nom{display:block;font-family:var(--font-display);font-size:.84rem;line-height:1.06;
+  text-transform:uppercase;letter-spacing:.015em;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.55);}
+/* plaque meta sobre, en verre sombre, en bas de la carte */
+.pm-pied{position:absolute;left:.55rem;right:.55rem;bottom:.55rem;z-index:2;
+  display:flex;align-items:center;gap:.45rem;min-height:2.15rem;padding:.38rem .55rem;
+  background:rgba(14,13,12,.72);border:1px solid rgba(241,236,226,.22);border-radius:var(--radius-petit);
+  color:#F1ECE2;box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
+  -webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);}
+.pm-etoile{flex:none;width:11px;height:11px;background:var(--fam-clair,#E3A9B0);clip-path:var(--etoile-cinq);}
+.pm-meta{font-size:.62rem;line-height:1.25;letter-spacing:.015em;color:#EDE7DC;}
+/* étincelles blanches discrètes, au-dessus de la plaque */
+.pm-etincelles{position:absolute;right:.62rem;bottom:3.3rem;z-index:2;display:flex;align-items:flex-end;
+  gap:.26rem;pointer-events:none;}
+.pm-etincelles i{display:block;background:#fff;clip-path:var(--etoile-cinq);opacity:.82;
+  filter:drop-shadow(0 0 4px rgba(255,255,255,.45));}
+.pm-etincelles i:nth-child(1){width:11px;height:11px;}
+.pm-etincelles i:nth-child(2){width:7px;height:7px;opacity:.6;}
+.pm-etincelles i:nth-child(3){width:5px;height:5px;opacity:.42;}
+/* irisation de carte brillante : une bande colorée et douce qui suit le pointeur
+   (--glx est posée par brancherCartes), sans voile permanent sur l'image */
 .pm-reflet{position:absolute;inset:0;z-index:4;pointer-events:none;border-radius:inherit;
-  background:linear-gradient(112deg,rgba(255,255,255,0) calc(var(--glx,32%) - 22%),
-    rgba(255,255,255,.16) calc(var(--glx,32%) - 6%),rgba(255,255,255,.42) var(--glx,32%),
-    rgba(255,255,255,.16) calc(var(--glx,32%) + 6%),rgba(255,255,255,0) calc(var(--glx,32%) + 22%));
+  background:linear-gradient(112deg,
+    rgba(255,255,255,0) calc(var(--glx,32%) - 28%),
+    rgba(255,180,214,.14) calc(var(--glx,32%) - 16%),
+    rgba(255,246,196,.24) calc(var(--glx,32%) - 5%),
+    rgba(255,255,255,.34) var(--glx,32%),
+    rgba(176,230,255,.2) calc(var(--glx,32%) + 8%),
+    rgba(204,178,255,.14) calc(var(--glx,32%) + 18%),
+    rgba(255,255,255,0) calc(var(--glx,32%) + 30%));
   mix-blend-mode:screen;opacity:0;transition:opacity .3s ease;}
 /* survol d'une carte de face : une clarté jaune, douce et diffuse, qui monte
    vite mais sans à-coup (0,26 s, sortie adoucie). Elle s'éteint dès que la
@@ -344,28 +364,25 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
 .pm-item:hover .pm-carte:not(.retournee) > .pm-face:first-child{
   box-shadow:
     8px 8px 0 rgba(0,0,0,.85),
-    0 16px 30px rgba(0,0,0,.32),
-    0 0 32px 6px rgba(255,240,90,.3),
-    inset 0 0 0 4px var(--fam,#B26A75),
-    inset 0 0 0 5.5px rgba(26,24,22,.55),
-    inset 0 1px 0 rgba(255,255,255,.55);}
-.pm-item:hover .pm-carte:not(.retournee) > .pm-face:first-child .pm-reflet{opacity:1;}
+    0 16px 30px rgba(0,0,0,.34),
+    0 0 32px 6px rgba(255,240,90,.28),
+    inset 0 0 0 1px rgba(14,13,12,.65);}
+.pm-item:hover .pm-carte:not(.retournee) > .pm-face:first-child .pm-reflet{opacity:.95;}
 @media (prefers-reduced-motion: reduce){
   .pm-face:first-child{transition:none;}
   .pm-reflet{display:none;}
 }
-/* dos : même carton sombre, liseré de la famille et trame diagonale discrète */
-.pm-face--dos{transform:rotateY(180deg);color:#E9E2D5;padding:1.35rem 1.2rem 1.15rem;gap:.55rem;
-  background-color:#181614;
+/* dos : même cadre de famille, carton sombre tramé, texte clair */
+.pm-face--dos{transform:rotateY(180deg);padding:1.35rem 1.2rem 1.15rem;gap:.55rem;
+  background-color:#171513;
   background-image:
     repeating-linear-gradient(125deg,rgba(255,255,255,.035) 0 1px,transparent 1px 11px),
-    linear-gradient(160deg,rgba(255,255,255,.05),rgba(0,0,0,.15));
+    radial-gradient(circle at 50% 30%,rgba(255,255,255,.06),transparent 60%);
   box-shadow:
     8px 8px 0 rgba(0,0,0,.85),
-    0 16px 30px rgba(0,0,0,.32),
-    inset 0 0 0 4px #181614,
-    inset 0 0 0 5.5px var(--fam,#B26A75),
-    inset 0 0 0 8px rgba(233,226,213,.07);}
+    0 16px 30px rgba(0,0,0,.34),
+    inset 0 0 0 1px rgba(14,13,12,.65),
+    inset 0 0 0 3px rgba(241,236,226,.08);}
 .pm-dos-serie{display:flex;align-items:center;gap:.4rem;font-family:var(--font-bungee);font-size:.52rem;
   letter-spacing:.12em;text-transform:uppercase;color:rgba(233,226,213,.78);}
 .pm-dos-serie .pm-etoile{background:var(--fam-clair,#E3A9B0);}
@@ -549,7 +566,7 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
             border-radius: var(--radius-petit);
         }
 </style>
-    <link rel="stylesheet" href="mobile.css?v=130" media="(max-width: 768px)">
+    <link rel="stylesheet" href="mobile.css?v=131" media="(max-width: 768px)">
 </head>
 <body class="pm-page sans-lightbox">
 <a class="lien-evitement" href="#pmRail">Aller au contenu</a>
@@ -1305,9 +1322,11 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
                 '<div class="pm-tilt">' +
                     '<div class="pm-carte">' +
                         '<div class="pm-face">' +
-                            '<div class="pm-tete"><span class="pm-nom">' + p.nom + '</span>' +
-                                '<span class="pm-num">' + deux(k + 1) + '</span></div>' +
                             '<img src="' + p.img + '" alt="' + p.nom + '">' +
+                            '<span class="pm-etincelles" aria-hidden="true"><i></i><i></i><i></i></span>' +
+                            '<div class="pm-tete"><span class="pm-num">' + deux(k + 1) + '</span>' +
+                                '<div class="pm-titres"><span class="pm-serie-carte">Série ' + cat.num + ' · ' + cat.nom + '</span>' +
+                                '<span class="pm-nom">' + p.nom + '</span></div></div>' +
                             '<div class="pm-pied"><span class="pm-etoile" aria-hidden="true"></span>' +
                                 '<span class="pm-meta">' + p.meta + '</span></div>' +
                             '<span class="pm-reflet" aria-hidden="true"></span>' +
