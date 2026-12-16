@@ -293,7 +293,7 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
 .pm-retour-cartes:hover{background:var(--color-neon-pink);border-color:var(--color-neon-pink);color:#0B0B0C;}
 .pm-grille{flex:0 0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,300px));justify-content:center;gap:2rem;
   padding:clamp(1.2rem,3vh,2rem) clamp(1rem,3vw,2.4rem) 1.4rem;max-width:1180px;width:100%;margin:auto auto 0;align-self:center;}
-.pm-item{perspective:1200px;}
+.pm-item{position:relative;perspective:1200px;}
 .pm-tilt{transform-style:preserve-3d;}
 .pm-carte{position:relative;width:100%;aspect-ratio:3/4;transform-style:preserve-3d;
   transition:transform .72s cubic-bezier(.22,.61,.36,1);cursor:none;}
@@ -367,13 +367,14 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
 .pm-face:first-child{transition:box-shadow .3s cubic-bezier(.22,.9,.28,1);}
 /* la clarté jaune reste derrière la carte : une ombre lumineuse qui déborde
    tout autour, sans voile posé sur l'image */
-.pm-item:hover .pm-carte:not(.retournee) > .pm-face:first-child{
+body:not(.pm-projet-split) .pm-item:hover .pm-carte:not(.retournee) > .pm-face:first-child{
   box-shadow:
     8px 8px 0 rgba(0,0,0,.85),
     0 16px 30px rgba(0,0,0,.34),
     0 0 32px 6px rgba(255,240,90,.28),
     inset 0 0 0 1px rgba(14,13,12,.65);}
-.pm-item:hover .pm-carte:not(.retournee) > .pm-face:first-child .pm-reflet{opacity:.95;}
+body:not(.pm-projet-split) .pm-item:hover .pm-carte:not(.retournee) > .pm-face:first-child .pm-reflet{opacity:.95;}
+body.pm-projet-split .pm-item .pm-reflet{display:none;}
 @media (prefers-reduced-motion: reduce){
   .pm-face:first-child{transition:none;}
   .pm-reflet{display:none;}
@@ -416,10 +417,18 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
      et la fenêtre projet occupe le panneau de droite */
   body.pm-projet-split .pm-fenetre{left:var(--pm-panneau,55%);right:0;
     border-left:1px solid rgba(255,255,255,.12);box-shadow:-18px 0 40px rgba(0,0,0,.35);}
-  body.pm-projet-split .pm-retour{top:5.05rem;left:calc(var(--pm-panneau,55%) + 1rem);}
 }
 body.pm-projet-split .pm-cartes-tete,
 body.pm-projet-split .pm-cartes-aide{opacity:0;pointer-events:none;transition:opacity .3s ease;}
+/* voile « Retour » posé sur la carte quand son projet est ouvert : un clic
+   sur la carte referme la fiche et ramène au choix des cartes */
+.pm-carte-retour{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;
+  border-radius:var(--radius-grand);background:rgba(11,11,12,.42);
+  -webkit-backdrop-filter:blur(1.5px);backdrop-filter:blur(1.5px);
+  color:#fff;font-family:var(--font-bungee);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;
+  text-shadow:0 1px 10px rgba(0,0,0,.6);pointer-events:none;}
+.pm-carte-retour span{display:inline-flex;align-items:center;gap:.45rem;padding:.55rem .9rem;
+  border:1px solid rgba(255,255,255,.55);border-radius:var(--radius-petit);background:rgba(11,11,12,.45);}
 .pm-retour{position:fixed;top:1rem;left:clamp(1rem,3vw,2.4rem);z-index:1610;
   background:rgba(11,11,12,.85);border:1px solid rgba(255,255,255,.34);color:#fff;
   font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;padding:.62rem 1rem;cursor:none;
@@ -1364,7 +1373,7 @@ body.pm-projet-split .pm-cartes-aide{opacity:0;pointer-events:none;transition:op
             var timer = null;
 
             item.addEventListener('pointermove', function (e) {
-                if (MOBILE || carte.classList.contains('retournee')) return;
+                if (MOBILE || projetCarte === item || carte.classList.contains('retournee')) return;
                 var r = item.getBoundingClientRect();
                 var px = (e.clientX - r.left) / r.width - 0.5;
                 var py = (e.clientY - r.top) / r.height - 0.5;
@@ -1373,10 +1382,17 @@ body.pm-projet-split .pm-cartes-aide{opacity:0;pointer-events:none;transition:op
                 gsap.to(tilt, { rotationY: px * 15, rotationX: -py * 15, duration: 0.35, ease: 'power2.out', transformPerspective: 1000, overwrite: 'auto' });
             });
             item.addEventListener('pointerleave', function () {
+                if (projetCarte === item) return;
                 gsap.to(tilt, { rotationY: 0, rotationX: 0, duration: 0.5, ease: 'power2.out', overwrite: 'auto' });
             });
 
             item.addEventListener('click', function (e) {
+                if (item.__retourProjet) return;
+                /* carte du projet ouvert : un clic ramène au choix des cartes */
+                if (projetCarte === item && document.body.classList.contains('pm-projet-split')) {
+                    fermerProjetAvecHistorique();
+                    return;
+                }
                 if (e.target.closest('.pm-voir')) return;
                 /* mobile : pas de double-appui, la carte se retourne tout de
                    suite — sauf si l'appui vient de faire glisser la pile */
@@ -1394,6 +1410,7 @@ body.pm-projet-split .pm-cartes-aide{opacity:0;pointer-events:none;transition:op
 
             item.addEventListener('dblclick', function (e) {
                 if (MOBILE) return;
+                if (projetCarte === item || item.__retourProjet) return;
                 if (e.target.closest('.pm-voir')) return;
                 if (timer) { clearTimeout(timer); timer = null; }
                 carte.classList.remove('retournee');
@@ -2060,7 +2077,7 @@ body.pm-projet-split .pm-cartes-aide{opacity:0;pointer-events:none;transition:op
         var dispoW = W - marge * 2 - gap;
         /* la carte prend toute la hauteur possible, sans jamais dépasser
            ~46 % de la largeur pour que le panneau projet reste plus large */
-        var largeur = Math.min(dispoH * 0.75, dispoW / 2.15);
+        var largeur = Math.min(dispoH * 0.75, dispoW / 2.7);
         var hauteur = largeur * 4 / 3;
         return {
             largeur: largeur,
@@ -2075,16 +2092,21 @@ body.pm-projet-split .pm-cartes-aide{opacity:0;pointer-events:none;transition:op
         var g = geometrieProjet();
         document.documentElement.style.setProperty('--pm-panneau', g.panneau + 'px');
         document.body.classList.add('pm-projet-split');
-        /* le bouton retour sort de la fenêtre transformée pour rester fixe
-           pendant que le panneau glisse */
+        /* le bouton « ← Cartes » de la fenêtre est remplacé par le voile
+           « Retour » posé sur la carte */
         var rb = document.getElementById('pmFRetour');
-        if (rb) document.body.appendChild(rb);
+        if (rb) rb.style.display = 'none';
         projetCarte = item;
         projetAutres = Array.prototype.slice.call(grille.querySelectorAll('.pm-item')).filter(function (el) {
             return el !== item;
         });
         gsap.set(projetAutres, { opacity: 0 });
         gsap.to(item.querySelector('.pm-tilt'), { rotationX: 0, rotationY: 0, duration: 0.5, ease: 'power2.out', overwrite: 'auto' });
+        var voileRetour = document.createElement('div');
+        voileRetour.className = 'pm-carte-retour';
+        voileRetour.setAttribute('aria-hidden', 'true');
+        voileRetour.innerHTML = '<span>← Retour</span>';
+        item.appendChild(voileRetour);
         var r = item.getBoundingClientRect();
         item.style.position = 'fixed';
         item.style.left = r.left + 'px';
@@ -2124,6 +2146,9 @@ body.pm-projet-split .pm-cartes-aide{opacity:0;pointer-events:none;transition:op
         var item = projetCarte;
         if (!item) return;
         projetCarte = null;
+        item.__retourProjet = true;
+        var voileRetour = item.querySelector('.pm-carte-retour');
+        if (voileRetour) voileRetour.remove();
         var A = item.getBoundingClientRect();
         /* on remet la carte dans la grille le temps de mesurer sa place */
         item.style.position = '';
@@ -2159,8 +2184,9 @@ body.pm-projet-split .pm-cartes-aide{opacity:0;pointer-events:none;transition:op
                     gsap.set(autres, { clearProps: 'opacity' });
                     document.body.classList.remove('pm-projet-split');
                     document.documentElement.style.removeProperty('--pm-panneau');
+                    item.__retourProjet = false;
                     var rb = document.getElementById('pmFRetour');
-                    if (rb && rb.parentNode === document.body) fenetre.insertBefore(rb, fenetre.firstChild);
+                    if (rb) rb.style.display = '';
                 }
             });
     }
