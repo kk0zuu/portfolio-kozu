@@ -294,6 +294,7 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
 .pm-grille{flex:0 0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,300px));justify-content:center;gap:2rem;
   padding:clamp(1.2rem,3vh,2rem) clamp(1rem,3vw,2.4rem) 1.4rem;max-width:1180px;width:100%;margin:auto auto 0;align-self:center;}
 .pm-item{position:relative;perspective:1200px;}
+.pm-placeholder{visibility:hidden;pointer-events:none;}
 .pm-tilt{transform-style:preserve-3d;}
 .pm-carte{position:relative;width:100%;aspect-ratio:3/4;transform-style:preserve-3d;
   transition:transform .72s cubic-bezier(.22,.61,.36,1);cursor:none;}
@@ -301,7 +302,7 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
 /* entrée dans un projet depuis le dos : la carte continue sa rotation dans
    le même sens que le premier retournement (180° → 360°) */
 @keyframes pm-tourne-projet{from{transform:rotateY(180deg);}to{transform:rotateY(360deg);}}
-.pm-carte.tourne-projet{animation:pm-tourne-projet .78s cubic-bezier(.22,.61,.36,1) both;}
+.pm-carte.tourne-projet{animation:pm-tourne-projet .95s cubic-bezier(.22,.61,.36,1) both;}
 /* angles de carte à jouer : un arrondi court, pris dans le cadre noir ;
    les boosters (sachets) gardent leurs angles droits. */
 /* carte de collection : image plein cadre, cadre de la famille (--fam),
@@ -2077,6 +2078,7 @@ body.pm-projet-split .pm-cartes{overflow:hidden;}
        la fenêtre projet s'ouvre dans le panneau de droite. */
     var projetCarte = null;
     var projetAutres = [];
+    var projetPlaceholder = null;
 
     function geometrieProjet() {
         var W = window.innerWidth, H = window.innerHeight;
@@ -2115,7 +2117,7 @@ body.pm-projet-split .pm-cartes{overflow:hidden;}
         gsap.killTweensOf(projetAutres);
         gsap.to(projetAutres, {
             opacity: 0, y: 320, scale: 0.96,
-            duration: 0.52, ease: 'power3.in', stagger: 0.05, overwrite: 'auto'
+            duration: 0.68, ease: 'power2.in', stagger: 0.06, overwrite: 'auto'
         });
         projetAutres.forEach(function (el) { el.style.pointerEvents = 'none'; });
         gsap.to(item.querySelector('.pm-tilt'), { rotationX: 0, rotationY: 0, duration: 0.5, ease: 'power2.out', overwrite: 'auto' });
@@ -2127,6 +2129,15 @@ body.pm-projet-split .pm-cartes{overflow:hidden;}
         /* la carte se pose à sa taille finale puis grossit depuis sa place
            dans la grille (transform seulement, plus fluide) */
         var r = item.getBoundingClientRect();
+        /* un jeton invisible garde la place de la carte dans la grille :
+           les autres cartes ne bougent pas d'un pixel avant de glisser */
+        var ph = document.createElement('div');
+        ph.className = 'pm-placeholder';
+        ph.setAttribute('aria-hidden', 'true');
+        ph.style.width = r.width + 'px';
+        ph.style.height = r.height + 'px';
+        grille.insertBefore(ph, item);
+        projetPlaceholder = ph;
         item.style.position = 'fixed';
         item.style.left = g.left + 'px';
         item.style.top = g.top + 'px';
@@ -2139,11 +2150,11 @@ body.pm-projet-split .pm-cartes{overflow:hidden;}
             scaleX: r.width / g.largeur, scaleY: r.height / g.hauteur,
             rotation: 1.4, transformOrigin: '0 0'
         });
-        /* élan vif vers la gauche, petite respiration en arrivant puis pose */
+        /* départ souple vers la gauche, petite respiration en arrivant puis pose */
         gsap.timeline({ overwrite: 'auto' })
-            .to(item, { x: 0, y: 0, rotation: 0, duration: 0.66, ease: 'power3.out' }, 0)
-            .to(item, { scaleX: 1.055, scaleY: 1.055, duration: 0.5, ease: 'power3.out' }, 0)
-            .to(item, { scaleX: 1, scaleY: 1, duration: 0.38, ease: 'power2.inOut' }, 0.5);
+            .to(item, { x: 0, y: 0, rotation: 0, duration: 1, ease: 'power2.inOut' }, 0)
+            .to(item, { scaleX: 1.04, scaleY: 1.04, duration: 0.85, ease: 'power2.out' }, 0)
+            .to(item, { scaleX: 1, scaleY: 1, duration: 0.42, ease: 'power2.inOut' }, 0.8);
     }
 
     function retournerFaceProjet(carteEl) {
@@ -2160,7 +2171,7 @@ body.pm-projet-split .pm-cartes{overflow:hidden;}
             carteEl.removeEventListener('animationend', fin);
         }
         carteEl.addEventListener('animationend', fin);
-        setTimeout(fin, 900);
+        setTimeout(fin, 1100);
     }
 
     function ouvrirProjet(cat, p, item) {
@@ -2194,25 +2205,11 @@ body.pm-projet-split .pm-cartes{overflow:hidden;}
         var A = item.getBoundingClientRect();
         gsap.killTweensOf(item);
         gsap.set(item, { clearProps: 'transform' });
-        /* on remet la carte dans la grille le temps de mesurer sa place */
-        item.style.position = '';
-        item.style.left = '';
-        item.style.top = '';
-        item.style.width = '';
-        item.style.height = '';
-        item.style.margin = '';
-        item.style.zIndex = '';
-        var B = item.getBoundingClientRect();
-        item.style.position = 'fixed';
-        item.style.left = A.left + 'px';
-        item.style.top = A.top + 'px';
-        item.style.width = A.width + 'px';
-        item.style.height = A.height + 'px';
-        item.style.margin = '0';
-        item.style.zIndex = '5';
         var autres = projetAutres;
         projetAutres = [];
-        /* on pose la carte à sa taille de grille et on l'anime par transform */
+        /* la place de la carte dans la grille est tenue par le jeton : on
+           connaît déjà la destination, sans toucher au flux */
+        var B = projetPlaceholder ? projetPlaceholder.getBoundingClientRect() : item.getBoundingClientRect();
         item.style.position = 'fixed';
         item.style.left = B.left + 'px';
         item.style.top = B.top + 'px';
@@ -2235,7 +2232,7 @@ body.pm-projet-split .pm-cartes{overflow:hidden;}
             gsap.fromTo(carteEl,
                 { rotationY: 0 },
                 {
-                    rotationY: -360, duration: 0.72, ease: 'power3.inOut', overwrite: 'auto',
+                    rotationY: -360, duration: 1.1, ease: 'power2.inOut', overwrite: 'auto',
                     onComplete: function () {
                         gsap.set(carteEl, { clearProps: 'transform' });
                         carteEl.style.transition = '';
@@ -2244,7 +2241,7 @@ body.pm-projet-split .pm-cartes{overflow:hidden;}
         }
         gsap.to(item, {
             x: 0, y: 0, scaleX: 1, scaleY: 1, rotation: 0,
-            duration: 0.72, ease: 'power3.inOut', overwrite: 'auto',
+            duration: 1.1, ease: 'power2.inOut', overwrite: 'auto',
             onComplete: function () {
                 gsap.set(item, { clearProps: 'transform' });
                 item.style.position = '';
@@ -2254,6 +2251,7 @@ body.pm-projet-split .pm-cartes{overflow:hidden;}
                 item.style.height = '';
                 item.style.margin = '';
                 item.style.zIndex = '';
+                if (projetPlaceholder) { projetPlaceholder.remove(); projetPlaceholder = null; }
                 document.body.classList.remove('pm-projet-split');
                 document.documentElement.style.removeProperty('--pm-panneau');
                 item.__retourProjet = false;
@@ -2265,7 +2263,7 @@ body.pm-projet-split .pm-cartes{overflow:hidden;}
         gsap.killTweensOf(autres);
         gsap.to(autres, {
             opacity: 1, y: 0, scale: 1,
-            duration: 0.65, ease: 'power3.out', delay: 0.1, stagger: 0.06, overwrite: 'auto',
+            duration: 0.8, ease: 'power2.out', delay: 0.22, stagger: 0.07, overwrite: 'auto',
             onComplete: function () {
                 gsap.set(autres, { clearProps: 'opacity,transform' });
                 autres.forEach(function (el) { el.style.pointerEvents = ''; });
