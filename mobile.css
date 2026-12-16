@@ -2244,38 +2244,51 @@
         /* la carte garde la courbe du bureau (--radius-grand) */
         border-radius: var(--radius-grand);
         box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.85);
+        padding: 0.42rem;
+        gap: 0.3rem;
     }
 
-    /* un nom de famille long débordait de la carte : il se coupe */
-    .pm-badge {
-        top: 0.5rem;
-        left: 0.5rem;
-        max-width: calc(100% - 1rem);
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-        font-size: 0.5rem;
-        padding: 0.18rem 0.4rem;
+    .pm-face img {
+        border-width: 2px;
+        border-radius: var(--radius-petit);
+    }
+
+    .pm-tete {
+        height: 1.95rem;
+        gap: 0.35rem;
+    }
+
+    .pm-nom {
+        font-size: 0.76rem;
+        line-height: 1.04;
+    }
+
+    .pm-num {
+        font-size: 0.6rem;
+        padding: 0.2rem 0.34rem;
         border-radius: var(--radius-xs);
     }
 
     .pm-pied {
-        padding: 1.4rem 0.85rem 0.8rem;
-    }
-
-    .pm-nom {
-        font-size: 0.94rem;
-        line-height: 1.12;
+        min-height: 2.1rem;
+        padding: 0.38rem 0.5rem;
+        gap: 0.4rem;
+        border-radius: var(--radius-sm);
     }
 
     .pm-meta {
-        font-size: 0.68rem;
-        line-height: 1.3;
+        font-size: 0.62rem;
+        line-height: 1.22;
     }
 
     .pm-face--dos {
-        padding: 1rem;
-        gap: 0.5rem;
+        padding: 1.2rem 1rem 1rem;
+        gap: 0.45rem;
+        box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.85), inset 0 0 0 3px #0B0B0C, inset 0 0 0 5px var(--fam, #FF00FF);
+    }
+
+    .pm-dos-serie {
+        font-size: 0.48rem;
     }
 
     .pm-dos-titre {
@@ -2286,6 +2299,11 @@
     .pm-dos-txt {
         font-size: 0.78rem;
         line-height: 1.4;
+    }
+
+    /* pas de reflet au doigt : il n'y a pas de survol */
+    .pm-reflet {
+        display: none;
     }
 
     /* la fiche technique de la carte est répétée dans le projet */

@@ -287,9 +287,31 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
 .pm-carte.retournee{transform:rotateY(180deg);}
 /* angles de carte à jouer : un arrondi court, pris dans le cadre noir ;
    les boosters (sachets) gardent leurs angles droits. */
+/* carte de collection : cadre de la couleur de la famille (--fam), bandeau
+   de titre (nom + numéro), fenêtre image encadrée, plaque meta sombre en bas.
+   Les variables --fam, --fam-encre et --fam-clair sont posées sur .pm-item. */
 .pm-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
-  border:3px solid #000;border-radius: var(--radius-grand);box-shadow:10px 10px 0 rgba(0,0,0,.9);overflow:hidden;background:#fff;}
-.pm-face img{width:100%;height:100%;object-fit:cover;display:block;}
+  border:3px solid #000;border-radius: var(--radius-grand);box-shadow:10px 10px 0 rgba(0,0,0,.9);
+  overflow:hidden;background:var(--fam,#FF00FF);color:var(--fam-encre,#0B0B0C);
+  display:flex;flex-direction:column;gap:.38rem;padding:.5rem;}
+.pm-face img{flex:1 1 auto;min-height:0;width:100%;height:auto;object-fit:cover;display:block;
+  border:2px solid #0B0B0C;border-radius:var(--radius);background:#151517;}
+.pm-tete{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:.45rem;
+  height:2.15rem;padding:0 .15rem;}
+.pm-nom{display:block;font-family:var(--font-display);font-size:.82rem;line-height:1.06;
+  text-transform:uppercase;letter-spacing:.01em;}
+.pm-num{flex:none;font-family:var(--font-bungee);font-size:.68rem;line-height:1;letter-spacing:.06em;
+  color:#fff;background:#0B0B0C;padding:.24rem .4rem;border-radius:var(--radius-xs);}
+.pm-pied{flex:0 0 auto;display:flex;align-items:center;gap:.45rem;min-height:2.3rem;padding:.42rem .55rem;
+  background:#0B0B0C;color:#F2F2F2;border-radius:var(--radius-petit);}
+.pm-etoile{flex:none;width:11px;height:11px;background:var(--fam-clair,#FF8CFF);clip-path:var(--etoile-cinq);}
+.pm-meta{font-size:.64rem;line-height:1.25;letter-spacing:.01em;}
+/* reflet qui traverse la carte au survol : la bande claire suit le pointeur
+   (--glx est posée par brancherCartes), sans voile permanent sur l'image */
+.pm-reflet{position:absolute;inset:0;z-index:4;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(112deg,rgba(255,255,255,0) calc(var(--glx,32%) - 18%),
+    rgba(255,255,255,.3) var(--glx,32%),rgba(255,255,255,0) calc(var(--glx,32%) + 18%));
+  opacity:0;transition:opacity .3s ease;}
 /* survol d'une carte de face : une clarté jaune, douce et diffuse, qui monte
    vite mais sans à-coup (0,26 s, sortie adoucie). Elle s'éteint dès que la
    carte est retournée — c'est le dos qu'on lit, plus la face. */
@@ -298,17 +320,16 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
    tout autour, sans voile posé sur l'image */
 .pm-item:hover .pm-carte:not(.retournee) > .pm-face:first-child{
   box-shadow:10px 10px 0 rgba(0,0,0,.9),0 0 34px 7px rgba(255,240,90,.34);}
+.pm-item:hover .pm-carte:not(.retournee) > .pm-face:first-child .pm-reflet{opacity:1;}
 @media (prefers-reduced-motion: reduce){
   .pm-face:first-child{transition:none;}
+  .pm-reflet{display:none;}
 }
-.pm-badge{position:absolute;top:.75rem;left:.75rem;font-family:var(--font-bungee);font-size:.55rem;letter-spacing:.08em;
-  text-transform:uppercase;background:#0B0B0C;color:#fff;padding:.24rem .55rem;}
-.pm-pied{position:absolute;left:0;right:0;bottom:0;padding:1.5rem .85rem .75rem;color:#fff;
-  background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.85));}
-.pm-nom{display:block;font-family:var(--font-display);font-size:1rem;text-transform:uppercase;line-height:1.14;}
-.pm-meta{font-size:.72rem;opacity:.85;}
-.pm-face--dos{transform:rotateY(180deg);background:#0B0B0C;color:#EDEDED;padding:1.15rem;display:flex;flex-direction:column;gap:.55rem;}
-.pm-dos-titre{font-family:var(--font-display);font-size:.92rem;text-transform:uppercase;color:var(--color-neon-pink);line-height:1.15;}
+.pm-face--dos{transform:rotateY(180deg);background:#0B0B0C;color:#EDEDED;padding:1.35rem 1.15rem 1.15rem;
+  gap:.55rem;box-shadow:10px 10px 0 rgba(0,0,0,.9),inset 0 0 0 4px #0B0B0C,inset 0 0 0 6px var(--fam,#FF00FF);}
+.pm-dos-serie{display:flex;align-items:center;gap:.4rem;font-family:var(--font-bungee);font-size:.52rem;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--fam-clair,#FF8CFF);}
+.pm-dos-titre{font-family:var(--font-display);font-size:.92rem;text-transform:uppercase;color:var(--fam-clair,#FF8CFF);line-height:1.15;}
 .pm-dos-txt{font-size:.8rem;line-height:1.5;color:#CFCFCF;}
 .pm-dos-meta{font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:#8A8A8A;margin-top:auto;}
 .pm-voir{margin-top:.5rem;display:inline-block;font-family:var(--font-bungee);font-size:.6rem;letter-spacing:.08em;
@@ -488,7 +509,7 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
             border-radius: var(--radius-petit);
         }
 </style>
-    <link rel="stylesheet" href="mobile.css?v=128" media="(max-width: 768px)">
+    <link rel="stylesheet" href="mobile.css?v=129" media="(max-width: 768px)">
 </head>
 <body class="pm-page sans-lightbox">
 <a class="lien-evitement" href="#pmRail">Aller au contenu</a>
@@ -1225,17 +1246,35 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
     }
 
     /* ---------- cartes qui sortent du paquet ---------- */
+    /* couleur de cadre par famille : fond du cadre, encre du bandeau de titre
+       (noire sur les fonds clairs, blanche sur le violet) et teinte claire
+       pour l'étoile et le titre du dos */
+    var FAMILLES = {
+        sceno:   { fond: '#FF00FF', encre: '#0B0B0C', clair: '#FF8CFF' },
+        produit: { fond: '#FFE84A', encre: '#0B0B0C', clair: '#FFF3A0' },
+        couture: { fond: '#8FE45B', encre: '#0B0B0C', clair: '#C8F7A8' },
+        dessins: { fond: '#9C1DBD', encre: '#FFFFFF', clair: '#E0A6FF' }
+    };
+    function styleFamille(cat) {
+        var f = (cat && FAMILLES[cat.id]) || FAMILLES.sceno;
+        return '--fam:' + f.fond + ';--fam-encre:' + f.encre + ';--fam-clair:' + f.clair + ';';
+    }
+
     function constructionsCartes(cat) {
         grille.innerHTML = cat.projets.map(function (p, k) {
-            return '<div class="pm-item" data-k="' + k + '">' +
+            return '<div class="pm-item" data-k="' + k + '" style="' + styleFamille(cat) + '">' +
                 '<div class="pm-tilt">' +
                     '<div class="pm-carte">' +
                         '<div class="pm-face">' +
+                            '<div class="pm-tete"><span class="pm-nom">' + p.nom + '</span>' +
+                                '<span class="pm-num">' + deux(k + 1) + '</span></div>' +
                             '<img src="' + p.img + '" alt="' + p.nom + '">' +
-                            '<span class="pm-badge">' + cat.nom + '</span>' +
-                            '<div class="pm-pied"><span class="pm-nom">' + p.nom + '</span><span class="pm-meta">' + p.meta + '</span></div>' +
+                            '<div class="pm-pied"><span class="pm-etoile" aria-hidden="true"></span>' +
+                                '<span class="pm-meta">' + p.meta + '</span></div>' +
+                            '<span class="pm-reflet" aria-hidden="true"></span>' +
                         '</div>' +
                         '<div class="pm-face pm-face--dos">' +
+                            '<span class="pm-dos-serie"><span class="pm-etoile" aria-hidden="true"></span>Série ' + cat.num + '</span>' +
                             '<span class="pm-dos-titre">' + p.nom + '</span>' +
                             '<p class="pm-dos-txt">' + p.court + '</p>' +
                             '<span class="pm-dos-meta">' + p.meta + '</span>' +
@@ -1261,6 +1300,8 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
                 var r = item.getBoundingClientRect();
                 var px = (e.clientX - r.left) / r.width - 0.5;
                 var py = (e.clientY - r.top) / r.height - 0.5;
+                /* le reflet suit le pointeur le long de la carte */
+                item.style.setProperty('--glx', (32 + px * 56).toFixed(1) + '%');
                 gsap.to(tilt, { rotationY: px * 15, rotationX: -py * 15, duration: 0.35, ease: 'power2.out', transformPerspective: 1000, overwrite: 'auto' });
             });
             item.addEventListener('pointerleave', function () {
@@ -1308,8 +1349,8 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
        rang. Une famille d'une seule carte reçoit deux dos vides derrière
        elle : la pile reste une pile, prête pour les projets qui viendront.
        ====================================================================== */
-    function dosVide() {
-        return '<div class="pm-item pm-item--dos" aria-hidden="true">' +
+    function dosVide(cat) {
+        return '<div class="pm-item pm-item--dos" aria-hidden="true" style="' + styleFamille(cat) + '">' +
                    '<div class="pm-tilt"><div class="pm-carte"><div class="pm-face pm-face--vide"></div></div></div>' +
                '</div>';
     }
@@ -1554,7 +1595,7 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
     }
 
     function monterPile(cat, sansEntree) {
-        if (cat.projets.length === 1) grille.insertAdjacentHTML('beforeend', dosVide() + dosVide());
+        if (cat.projets.length === 1) grille.insertAdjacentHTML('beforeend', dosVide(cat) + dosVide(cat));
         pileEls = Array.prototype.slice.call(grille.querySelectorAll('.pm-item'));
         pileAnime = false;
         pilePlacer(0);
