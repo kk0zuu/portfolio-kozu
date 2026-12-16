@@ -428,7 +428,7 @@ body.pm-projet-split .pm-cartes{overflow:hidden;}
   color:#fff;font-family:var(--font-bungee);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;
   text-shadow:0 1px 10px rgba(0,0,0,.6);pointer-events:none;
   opacity:0;transition:opacity .25s ease;}
-.pm-item:hover .pm-carte-retour{opacity:1;}
+.pm-item.retour-pret:hover .pm-carte-retour{opacity:1;}
 .pm-carte-retour span{display:inline-flex;align-items:center;gap:.45rem;padding:.55rem .9rem;
   border:1px solid rgba(255,255,255,.55);border-radius:var(--radius-petit);background:rgba(11,11,12,.45);}
 @media (prefers-reduced-motion: reduce){
@@ -2140,8 +2140,14 @@ body.pm-projet-split .pm-cartes{overflow:hidden;}
             scaleX: r.width / g.largeur, scaleY: r.height / g.hauteur,
             rotation: 1.4, transformOrigin: '0 0'
         });
-        /* départ souple vers la gauche, petite respiration en arrivant puis pose */
-        gsap.timeline({ overwrite: 'auto' })
+        /* départ souple vers la gauche, petite respiration en arrivant puis pose ;
+           le voile « Retour » ne s'active qu'une fois la carte arrivée */
+        gsap.timeline({
+            overwrite: 'auto',
+            onComplete: function () {
+                if (projetCarte === item) item.classList.add('retour-pret');
+            }
+        })
             .to(item, { x: 0, y: 0, rotation: 0, duration: 1, ease: 'power2.inOut' }, 0)
             .to(item, { scaleX: 1.04, scaleY: 1.04, duration: 0.85, ease: 'power2.out' }, 0)
             .to(item, { scaleX: 1, scaleY: 1, duration: 0.42, ease: 'power2.inOut' }, 0.8);
@@ -2190,6 +2196,7 @@ body.pm-projet-split .pm-cartes{overflow:hidden;}
         if (!item) return;
         projetCarte = null;
         item.__retourProjet = true;
+        item.classList.remove('retour-pret');
         var voileRetour = item.querySelector('.pm-carte-retour');
         if (voileRetour) voileRetour.remove();
         var A = item.getBoundingClientRect();
