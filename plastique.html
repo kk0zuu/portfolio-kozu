@@ -320,14 +320,15 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
   filter:saturate(.84) contrast(.96) sepia(.06) brightness(1.01);}
 /* bandeau titre : dégradé sombre, médaillon du numéro, label de série et nom */
 .pm-tete{position:absolute;left:0;right:0;top:0;z-index:2;display:flex;align-items:center;gap:.62rem;
-  padding:1rem 3.4rem 2.7rem 1rem;
+  padding:1rem 4.6rem 2.7rem 1rem;
   background:linear-gradient(180deg,rgba(14,13,12,.86) 0%,rgba(14,13,12,.42) 58%,rgba(14,13,12,0) 100%);}
-/* pastille numéro : étoile stylisée irrégulière, dans le coin haut droit ;
-   elle dépasse du cadre et le coin de la carte la coupe. */
-.pm-num{position:absolute;right:-14px;top:-14px;display:flex;align-items:center;justify-content:center;
-  width:74px;height:74px;padding:14px 14px 0 0;
-  background:var(--fam-clair,#E3A9B0);color:#1A1816;
-  clip-path:polygon(50% 0%,61% 30%,86% 12%,72% 42%,100% 50%,70% 60%,84% 86%,56% 72%,44% 100%,38% 68%,10% 82%,26% 54%,0% 42%,32% 36%,20% 10%,44% 28%);
+/* pastille numéro : étoile géométrique à cinq pics, légèrement irrégulière et
+   inclinée, exactement de la couleur du cadre ; elle remplit le coin haut
+   droit et le cadre de la carte la coupe. */
+.pm-num{position:absolute;right:-26px;top:-26px;display:flex;align-items:center;justify-content:center;
+  width:100px;height:100px;padding:8px 8px 0 0;transform:rotate(-10deg);
+  background:var(--fam,#B26A75);color:#141312;
+  clip-path:polygon(50% 0%,63.5% 31.4%,97.6% 34.6%,68.1% 55.9%,79.4% 90.5%,50% 72%,20.6% 90.5%,31% 56.2%,2.4% 34.6%,35.9% 30.6%);
   filter:drop-shadow(0 1px 4px rgba(0,0,0,.35));
   font-family:var(--font-bungee);font-size:.62rem;line-height:1;letter-spacing:.02em;}
 .pm-titres{min-width:0;display:flex;flex-direction:column;gap:.16rem;}
@@ -567,7 +568,7 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
             border-radius: var(--radius-petit);
         }
 </style>
-    <link rel="stylesheet" href="mobile.css?v=134" media="(max-width: 768px)">
+    <link rel="stylesheet" href="mobile.css?v=135" media="(max-width: 768px)">
 </head>
 <body class="pm-page sans-lightbox">
 <a class="lien-evitement" href="#pmRail">Aller au contenu</a>
