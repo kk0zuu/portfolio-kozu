@@ -424,6 +424,8 @@ body.pm-projet-split .pm-item .pm-reflet{display:none;}
 }
 body.pm-projet-split .pm-cartes-tete,
 body.pm-projet-split .pm-cartes-aide{opacity:0;pointer-events:none;transition:opacity .3s ease;}
+/* pas de barre de défilement pendant que les cartes glissent hors écran */
+body.pm-projet-split .pm-cartes{overflow:hidden;}
 /* voile « Retour » posé sur la carte quand son projet est ouvert : un clic
    sur la carte referme la fiche et ramène au choix des cartes */
 .pm-carte-retour{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;
@@ -2109,11 +2111,11 @@ body.pm-projet-split .pm-cartes-aide{opacity:0;pointer-events:none;transition:op
         projetAutres = Array.prototype.slice.call(grille.querySelectorAll('.pm-item')).filter(function (el) {
             return el !== item;
         });
-        /* les autres cartes s'effacent en reculant doucement */
+        /* les autres cartes glissent vers le bas hors de l'écran */
         gsap.killTweensOf(projetAutres);
         gsap.to(projetAutres, {
-            opacity: 0, y: 26, scale: 0.93,
-            duration: 0.45, ease: 'power2.in', stagger: 0.045, overwrite: 'auto'
+            opacity: 0, y: 320, scale: 0.96,
+            duration: 0.52, ease: 'power3.in', stagger: 0.05, overwrite: 'auto'
         });
         projetAutres.forEach(function (el) { el.style.pointerEvents = 'none'; });
         gsap.to(item.querySelector('.pm-tilt'), { rotationX: 0, rotationY: 0, duration: 0.5, ease: 'power2.out', overwrite: 'auto' });
@@ -2135,12 +2137,13 @@ body.pm-projet-split .pm-cartes-aide{opacity:0;pointer-events:none;transition:op
         gsap.set(item, {
             x: r.left - g.left, y: r.top - g.top,
             scaleX: r.width / g.largeur, scaleY: r.height / g.hauteur,
-            transformOrigin: '0 0'
+            rotation: 1.4, transformOrigin: '0 0'
         });
-        gsap.to(item, {
-            x: 0, y: 0, scaleX: 1, scaleY: 1,
-            duration: 0.85, ease: 'power3.inOut', overwrite: 'auto'
-        });
+        /* élan vif vers la gauche, petite respiration en arrivant puis pose */
+        gsap.timeline({ overwrite: 'auto' })
+            .to(item, { x: 0, y: 0, rotation: 0, duration: 0.66, ease: 'power3.out' }, 0)
+            .to(item, { scaleX: 1.055, scaleY: 1.055, duration: 0.5, ease: 'power3.out' }, 0)
+            .to(item, { scaleX: 1, scaleY: 1, duration: 0.38, ease: 'power2.inOut' }, 0.5);
     }
 
     function retournerFaceProjet(carteEl) {
@@ -2219,11 +2222,11 @@ body.pm-projet-split .pm-cartes-aide{opacity:0;pointer-events:none;transition:op
         gsap.set(item, {
             x: A.left - B.left, y: A.top - B.top,
             scaleX: A.width / B.width, scaleY: A.height / B.height,
-            transformOrigin: '0 0'
+            rotation: -1.2, transformOrigin: '0 0'
         });
         gsap.to(item, {
-            x: 0, y: 0, scaleX: 1, scaleY: 1,
-            duration: 0.7, ease: 'power3.inOut', overwrite: 'auto',
+            x: 0, y: 0, scaleX: 1, scaleY: 1, rotation: 0,
+            duration: 0.72, ease: 'power3.inOut', overwrite: 'auto',
             onComplete: function () {
                 gsap.set(item, { clearProps: 'transform' });
                 item.style.position = '';
@@ -2244,7 +2247,7 @@ body.pm-projet-split .pm-cartes-aide{opacity:0;pointer-events:none;transition:op
         gsap.killTweensOf(autres);
         gsap.to(autres, {
             opacity: 1, y: 0, scale: 1,
-            duration: 0.55, ease: 'power2.out', delay: 0.12, stagger: 0.05, overwrite: 'auto',
+            duration: 0.65, ease: 'power3.out', delay: 0.1, stagger: 0.06, overwrite: 'auto',
             onComplete: function () {
                 gsap.set(autres, { clearProps: 'opacity,transform' });
                 autres.forEach(function (el) { el.style.pointerEvents = ''; });
