@@ -2285,13 +2285,16 @@
     }
 
     .pm-tete {
-        padding: 0.72rem 0.72rem 2.1rem;
+        padding: 0.72rem 2.7rem 2.1rem 0.72rem;
         gap: 0.45rem;
     }
 
     .pm-num {
-        width: 1.8rem;
-        height: 1.8rem;
+        right: -10px;
+        top: -10px;
+        width: 58px;
+        height: 58px;
+        padding: 10px 10px 0 0;
         font-size: 0.5rem;
     }
 
@@ -2304,10 +2307,6 @@
         line-height: 1.04;
     }
 
-    .pm-etincelles {
-        right: 0.7rem;
-        bottom: 0.65rem;
-    }
 
     .pm-face--dos {
         padding: 1.2rem 1rem 1rem;

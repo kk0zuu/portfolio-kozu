@@ -320,12 +320,16 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
   filter:saturate(.84) contrast(.96) sepia(.06) brightness(1.01);}
 /* bandeau titre : dégradé sombre, médaillon du numéro, label de série et nom */
 .pm-tete{position:absolute;left:0;right:0;top:0;z-index:2;display:flex;align-items:center;gap:.62rem;
-  padding:1rem 1rem 2.7rem;
+  padding:1rem 3.4rem 2.7rem 1rem;
   background:linear-gradient(180deg,rgba(14,13,12,.86) 0%,rgba(14,13,12,.42) 58%,rgba(14,13,12,0) 100%);}
-.pm-num{flex:none;display:grid;place-items:center;width:2.05rem;height:2.05rem;border-radius:50%;
-  border:1px solid rgba(255,255,255,.72);background:rgba(14,13,12,.32);
-  font-family:var(--font-bungee);font-size:.56rem;line-height:1;letter-spacing:.04em;color:#fff;
-  box-shadow:inset 0 0 0 2px rgba(14,13,12,.25);}
+/* pastille numéro : étoile stylisée irrégulière, dans le coin haut droit ;
+   elle dépasse du cadre et le coin de la carte la coupe. */
+.pm-num{position:absolute;right:-14px;top:-14px;display:flex;align-items:center;justify-content:center;
+  width:74px;height:74px;padding:14px 14px 0 0;
+  background:var(--fam-clair,#E3A9B0);color:#1A1816;
+  clip-path:polygon(50% 0%,61% 30%,86% 12%,72% 42%,100% 50%,70% 60%,84% 86%,56% 72%,44% 100%,38% 68%,10% 82%,26% 54%,0% 42%,32% 36%,20% 10%,44% 28%);
+  filter:drop-shadow(0 1px 4px rgba(0,0,0,.35));
+  font-family:var(--font-bungee);font-size:.62rem;line-height:1;letter-spacing:.02em;}
 .pm-titres{min-width:0;display:flex;flex-direction:column;gap:.16rem;}
 .pm-serie-carte{display:block;font-family:var(--font-bungee);font-size:.46rem;line-height:1.1;
   letter-spacing:.12em;text-transform:uppercase;color:var(--fam-clair,#E3A9B0);
@@ -340,14 +344,6 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
   -webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);}
 .pm-etoile{flex:none;width:11px;height:11px;background:var(--fam-clair,#E3A9B0);clip-path:var(--etoile-cinq);}
 .pm-meta{font-size:.62rem;line-height:1.25;letter-spacing:.015em;color:#EDE7DC;}
-/* étincelles blanches discrètes, dans le coin bas de la face */
-.pm-etincelles{position:absolute;right:.95rem;bottom:.85rem;z-index:2;display:flex;align-items:flex-end;
-  gap:.26rem;pointer-events:none;}
-.pm-etincelles i{display:block;background:#fff;clip-path:var(--etoile-cinq);opacity:.82;
-  filter:drop-shadow(0 0 4px rgba(255,255,255,.45));}
-.pm-etincelles i:nth-child(1){width:11px;height:11px;}
-.pm-etincelles i:nth-child(2){width:7px;height:7px;opacity:.6;}
-.pm-etincelles i:nth-child(3){width:5px;height:5px;opacity:.42;}
 /* irisation de carte brillante : une bande colorée et douce qui suit le pointeur
    (--glx est posée par brancherCartes), sans voile permanent sur l'image */
 .pm-reflet{position:absolute;inset:0;z-index:4;pointer-events:none;border-radius:inherit;
@@ -571,7 +567,7 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
             border-radius: var(--radius-petit);
         }
 </style>
-    <link rel="stylesheet" href="mobile.css?v=133" media="(max-width: 768px)">
+    <link rel="stylesheet" href="mobile.css?v=134" media="(max-width: 768px)">
 </head>
 <body class="pm-page sans-lightbox">
 <a class="lien-evitement" href="#pmRail">Aller au contenu</a>
@@ -1328,7 +1324,6 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
                     '<div class="pm-carte">' +
                         '<div class="pm-face">' +
                             '<img src="' + p.img + '" alt="' + p.nom + '">' +
-                            '<span class="pm-etincelles" aria-hidden="true"><i></i><i></i><i></i></span>' +
                             '<div class="pm-tete"><span class="pm-num">' + deux(k + 1) + '</span>' +
                                 '<div class="pm-titres"><span class="pm-serie-carte">Série ' + cat.num + ' · ' + cat.nom + '</span>' +
                                 '<span class="pm-nom">' + p.nom + '</span></div></div>' +
