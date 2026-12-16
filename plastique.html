@@ -205,8 +205,16 @@ body.pm-cartes-ouvertes .pm-vignette::after{
 .pm-booster.ouverte .pm-pile{opacity:1;}
 .pm-booster.cartes-sorties .pm-pile{opacity:0;}
 .pm-pile i{position:absolute;left:50%;top:12px;display:block;width:280px;height:373px;margin-left:-140px;
-  background:#fff center/cover no-repeat;border:2px solid #0B0B0C;border-radius:var(--radius-grand);
-  box-shadow:0 -2px 8px rgba(0,0,0,.4);transform-origin:top center;}
+  background:var(--papier,#F4EFE5);border:2px solid #1A1816;border-radius:var(--radius-grand);
+  box-shadow:0 -2px 8px rgba(0,0,0,.4),inset 0 0 0 4px var(--fam,#B26A75),inset 0 0 0 5.5px rgba(26,24,22,.55);
+  transform-origin:top center;}
+/* le haut visible de la carte sortie du sachet : bandeau de titre suggéré,
+   fenêtre image encastrée, même carton et même liseré que la carte de face */
+.pm-pile i::before{content:'';position:absolute;left:5px;right:5px;top:36px;bottom:5px;
+  background:var(--img) center top/cover no-repeat;border:1.5px solid rgba(26,24,22,.8);
+  border-radius:var(--radius-petit);}
+.pm-pile i::after{content:'';position:absolute;left:14px;top:15px;width:42%;height:5px;border-radius:3px;
+  background:rgba(26,24,22,.5);}
 .pm-pile i:nth-child(1){transform:translateX(-8px) rotate(-4deg);}
 .pm-pile i:nth-child(2){transform:rotate(0deg);}
 .pm-pile i:nth-child(3){transform:translateX(8px) rotate(4deg);}
@@ -287,31 +295,46 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
 .pm-carte.retournee{transform:rotateY(180deg);}
 /* angles de carte à jouer : un arrondi court, pris dans le cadre noir ;
    les boosters (sachets) gardent leurs angles droits. */
-/* carte de collection : cadre de la couleur de la famille (--fam), bandeau
-   de titre (nom + numéro), fenêtre image encadrée, plaque meta sombre en bas.
-   Les variables --fam, --fam-encre et --fam-clair sont posées sur .pm-item. */
+/* carte de collection : carton ivoire, liseré de la famille (--fam), grain de
+   papier, fenêtre image encastrée et cartouche meta. Les variables --fam et
+   --fam-clair sont posées sur .pm-item et sur .pm-booster. */
 .pm-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
-  border:3px solid #000;border-radius: var(--radius-grand);box-shadow:10px 10px 0 rgba(0,0,0,.9);
-  overflow:hidden;background:var(--fam,#FF00FF);color:var(--fam-encre,#0B0B0C);
-  display:flex;flex-direction:column;gap:.38rem;padding:.5rem;}
+  border:2px solid #1A1816;border-radius:var(--radius-grand);overflow:hidden;
+  background:var(--papier,#F4EFE5);color:#1A1816;
+  display:flex;flex-direction:column;gap:.36rem;padding:.72rem .62rem .62rem;
+  box-shadow:
+    8px 8px 0 rgba(0,0,0,.85),
+    0 16px 30px rgba(0,0,0,.32),
+    inset 0 0 0 4px var(--fam,#B26A75),
+    inset 0 0 0 5.5px rgba(26,24,22,.55),
+    inset 0 1px 0 rgba(255,255,255,.55);}
+/* grain de papier : un bruit fin désaturé, posé en calque sur toute la carte */
+.pm-face::before{content:'';position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:inherit;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-size:170px 170px;opacity:.13;mix-blend-mode:overlay;}
 .pm-face img{flex:1 1 auto;min-height:0;width:100%;height:auto;object-fit:cover;display:block;
-  border:2px solid #0B0B0C;border-radius:var(--radius);background:#151517;}
+  border:1.5px solid rgba(26,24,22,.8);border-radius:var(--radius-petit);background:#1B1917;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),inset 0 2px 10px rgba(0,0,0,.28);
+  filter:saturate(.94) contrast(.98);}
 .pm-tete{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:.45rem;
-  height:2.15rem;padding:0 .15rem;}
-.pm-nom{display:block;font-family:var(--font-display);font-size:.82rem;line-height:1.06;
-  text-transform:uppercase;letter-spacing:.01em;}
-.pm-num{flex:none;font-family:var(--font-bungee);font-size:.68rem;line-height:1;letter-spacing:.06em;
-  color:#fff;background:#0B0B0C;padding:.24rem .4rem;border-radius:var(--radius-xs);}
-.pm-pied{flex:0 0 auto;display:flex;align-items:center;gap:.45rem;min-height:2.3rem;padding:.42rem .55rem;
-  background:#0B0B0C;color:#F2F2F2;border-radius:var(--radius-petit);}
-.pm-etoile{flex:none;width:11px;height:11px;background:var(--fam-clair,#FF8CFF);clip-path:var(--etoile-cinq);}
-.pm-meta{font-size:.64rem;line-height:1.25;letter-spacing:.01em;}
-/* reflet qui traverse la carte au survol : la bande claire suit le pointeur
-   (--glx est posée par brancherCartes), sans voile permanent sur l'image */
+  height:2.2rem;padding:0 .12rem;}
+.pm-nom{display:block;font-family:var(--font-display);font-size:.8rem;line-height:1.05;
+  text-transform:uppercase;letter-spacing:.015em;color:#1A1816;}
+.pm-num{flex:none;font-family:var(--font-bungee);font-size:.56rem;line-height:1;letter-spacing:.06em;
+  color:#1A1816;background:rgba(26,24,22,.06);border:1.5px solid rgba(26,24,22,.65);
+  padding:.2rem .38rem;border-radius:var(--radius-xs);}
+.pm-pied{flex:0 0 auto;display:flex;align-items:center;gap:.45rem;min-height:2.2rem;padding:.36rem .5rem;
+  background:rgba(26,24,22,.055);border:1px solid rgba(26,24,22,.28);border-radius:var(--radius-petit);
+  color:#1A1816;box-shadow:inset 0 1px 0 rgba(255,255,255,.45);}
+.pm-etoile{flex:none;width:11px;height:11px;background:var(--fam,#B26A75);clip-path:var(--etoile-cinq);}
+.pm-meta{font-size:.64rem;line-height:1.25;letter-spacing:.01em;color:#2B2825;}
+/* reflet de carte brillante : une bande douce qui suit le pointeur (--glx est
+   posée par brancherCartes), sans voile permanent sur l'image */
 .pm-reflet{position:absolute;inset:0;z-index:4;pointer-events:none;border-radius:inherit;
-  background:linear-gradient(112deg,rgba(255,255,255,0) calc(var(--glx,32%) - 18%),
-    rgba(255,255,255,.3) var(--glx,32%),rgba(255,255,255,0) calc(var(--glx,32%) + 18%));
-  opacity:0;transition:opacity .3s ease;}
+  background:linear-gradient(112deg,rgba(255,255,255,0) calc(var(--glx,32%) - 22%),
+    rgba(255,255,255,.16) calc(var(--glx,32%) - 6%),rgba(255,255,255,.42) var(--glx,32%),
+    rgba(255,255,255,.16) calc(var(--glx,32%) + 6%),rgba(255,255,255,0) calc(var(--glx,32%) + 22%));
+  mix-blend-mode:screen;opacity:0;transition:opacity .3s ease;}
 /* survol d'une carte de face : une clarté jaune, douce et diffuse, qui monte
    vite mais sans à-coup (0,26 s, sortie adoucie). Elle s'éteint dès que la
    carte est retournée — c'est le dos qu'on lit, plus la face. */
@@ -319,23 +342,40 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
 /* la clarté jaune reste derrière la carte : une ombre lumineuse qui déborde
    tout autour, sans voile posé sur l'image */
 .pm-item:hover .pm-carte:not(.retournee) > .pm-face:first-child{
-  box-shadow:10px 10px 0 rgba(0,0,0,.9),0 0 34px 7px rgba(255,240,90,.34);}
+  box-shadow:
+    8px 8px 0 rgba(0,0,0,.85),
+    0 16px 30px rgba(0,0,0,.32),
+    0 0 32px 6px rgba(255,240,90,.3),
+    inset 0 0 0 4px var(--fam,#B26A75),
+    inset 0 0 0 5.5px rgba(26,24,22,.55),
+    inset 0 1px 0 rgba(255,255,255,.55);}
 .pm-item:hover .pm-carte:not(.retournee) > .pm-face:first-child .pm-reflet{opacity:1;}
 @media (prefers-reduced-motion: reduce){
   .pm-face:first-child{transition:none;}
   .pm-reflet{display:none;}
 }
-.pm-face--dos{transform:rotateY(180deg);background:#0B0B0C;color:#EDEDED;padding:1.35rem 1.15rem 1.15rem;
-  gap:.55rem;box-shadow:10px 10px 0 rgba(0,0,0,.9),inset 0 0 0 4px #0B0B0C,inset 0 0 0 6px var(--fam,#FF00FF);}
+/* dos : même carton sombre, liseré de la famille et trame diagonale discrète */
+.pm-face--dos{transform:rotateY(180deg);color:#E9E2D5;padding:1.35rem 1.2rem 1.15rem;gap:.55rem;
+  background-color:#181614;
+  background-image:
+    repeating-linear-gradient(125deg,rgba(255,255,255,.035) 0 1px,transparent 1px 11px),
+    linear-gradient(160deg,rgba(255,255,255,.05),rgba(0,0,0,.15));
+  box-shadow:
+    8px 8px 0 rgba(0,0,0,.85),
+    0 16px 30px rgba(0,0,0,.32),
+    inset 0 0 0 4px #181614,
+    inset 0 0 0 5.5px var(--fam,#B26A75),
+    inset 0 0 0 8px rgba(233,226,213,.07);}
 .pm-dos-serie{display:flex;align-items:center;gap:.4rem;font-family:var(--font-bungee);font-size:.52rem;
-  letter-spacing:.12em;text-transform:uppercase;color:var(--fam-clair,#FF8CFF);}
-.pm-dos-titre{font-family:var(--font-display);font-size:.92rem;text-transform:uppercase;color:var(--fam-clair,#FF8CFF);line-height:1.15;}
-.pm-dos-txt{font-size:.8rem;line-height:1.5;color:#CFCFCF;}
-.pm-dos-meta{font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:#8A8A8A;margin-top:auto;}
-.pm-voir{margin-top:.5rem;display:inline-block;font-family:var(--font-bungee);font-size:.6rem;letter-spacing:.08em;
-  text-transform:uppercase;background:var(--color-neon-green);color:#0B0B0C;border:2px solid var(--color-neon-green);
-  padding:.45rem .8rem;cursor:none;text-align:center;}
-.pm-voir:hover{background:var(--color-neon-pink);border-color:var(--color-neon-pink);}
+  letter-spacing:.12em;text-transform:uppercase;color:rgba(233,226,213,.78);}
+.pm-dos-serie .pm-etoile{background:var(--fam-clair,#E3A9B0);}
+.pm-dos-titre{font-family:var(--font-display);font-size:.92rem;text-transform:uppercase;color:var(--fam-clair,#E3A9B0);line-height:1.15;}
+.pm-dos-txt{font-size:.8rem;line-height:1.5;color:#CFC8BC;}
+.pm-dos-meta{font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:#9A948A;margin-top:auto;}
+.pm-voir{margin-top:.5rem;display:inline-block;font-family:var(--font-bungee);font-size:.56rem;letter-spacing:.1em;
+  text-transform:uppercase;background:var(--fam-clair,#E3A9B0);color:#1A1816;border:1.5px solid rgba(233,226,213,.22);
+  padding:.5rem .8rem;cursor:none;text-align:center;}
+.pm-voir:hover{background:#F4EFE5;border-color:#F4EFE5;}
 .pm-cartes-aide{flex:0 0 auto;margin-bottom:auto;padding:0 clamp(1rem,3vw,2.4rem) 2.4rem;text-align:center;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:#D6D6D6;text-shadow:0 1px 10px rgba(0,0,0,.55);}
 
 /* ---------- fenêtre projet (seul slide-up) ---------- */
@@ -509,7 +549,7 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
             border-radius: var(--radius-petit);
         }
 </style>
-    <link rel="stylesheet" href="mobile.css?v=129" media="(max-width: 768px)">
+    <link rel="stylesheet" href="mobile.css?v=130" media="(max-width: 768px)">
 </head>
 <body class="pm-page sans-lightbox">
 <a class="lien-evitement" href="#pmRail">Aller au contenu</a>
@@ -779,11 +819,24 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
 
     function deux(n) { return (n < 10 ? '0' : '') + n; }
 
+    /* palette de chaque famille : tons sourds de carton imprimé */
+    var FAMILLES = {
+        sceno:   { fond: '#B26A75', clair: '#E3A9B0' },
+        produit: { fond: '#C7A05A', clair: '#EBD3A4' },
+        couture: { fond: '#7F9C7A', clair: '#B9D3B4' },
+        dessins: { fond: '#8C739E', clair: '#C9B5DA' }
+    };
+    function styleFamille(cat) {
+        var f = (cat && FAMILLES[cat.id]) || FAMILLES.sceno;
+        return '--fam:' + f.fond + ';--fam-clair:' + f.clair + ';';
+    }
+
     /* ---------- construction du rail ---------- */
     CATS.forEach(function (cat, i) {
         var b = document.createElement('div');
         b.className = 'pm-booster';
         b.setAttribute('data-i', i);
+        b.style.cssText = styleFamille(cat);
         b.innerHTML =
             '<div class="pm-pack">' +
                 '<span class="pm-serie">Série ' + cat.num + '</span>' +
@@ -797,9 +850,9 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
                 '<span class="pm-indice">attrape et glisse jusqu\'à l\'autre bord</span>' +
             '</div>' +
             '<div class="pm-pile">' +
-                '<i style="background-image:url(' + cat.projets[0].img + ')"></i>' +
-                '<i style="background-image:url(' + (cat.projets[1] || cat.projets[0]).img + ')"></i>' +
-                '<i style="background-image:url(' + cat.projets[cat.projets.length - 1].img + ')"></i>' +
+                '<i style="--img:url(' + cat.projets[0].img + ')"></i>' +
+                '<i style="--img:url(' + (cat.projets[1] || cat.projets[0]).img + ')"></i>' +
+                '<i style="--img:url(' + cat.projets[cat.projets.length - 1].img + ')"></i>' +
             '</div>' +
             '<p class="pm-def">' + cat.def + '</p>';
         piste.appendChild(b);
@@ -1246,20 +1299,6 @@ body.pm-cartes-ouvertes .pm-retour-focus{opacity:0;visibility:hidden;pointer-eve
     }
 
     /* ---------- cartes qui sortent du paquet ---------- */
-    /* couleur de cadre par famille : fond du cadre, encre du bandeau de titre
-       (noire sur les fonds clairs, blanche sur le violet) et teinte claire
-       pour l'étoile et le titre du dos */
-    var FAMILLES = {
-        sceno:   { fond: '#FF00FF', encre: '#0B0B0C', clair: '#FF8CFF' },
-        produit: { fond: '#FFE84A', encre: '#0B0B0C', clair: '#FFF3A0' },
-        couture: { fond: '#8FE45B', encre: '#0B0B0C', clair: '#C8F7A8' },
-        dessins: { fond: '#9C1DBD', encre: '#FFFFFF', clair: '#E0A6FF' }
-    };
-    function styleFamille(cat) {
-        var f = (cat && FAMILLES[cat.id]) || FAMILLES.sceno;
-        return '--fam:' + f.fond + ';--fam-encre:' + f.encre + ';--fam-clair:' + f.clair + ';';
-    }
-
     function constructionsCartes(cat) {
         grille.innerHTML = cat.projets.map(function (p, k) {
             return '<div class="pm-item" data-k="' + k + '" style="' + styleFamille(cat) + '">' +
